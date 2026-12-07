@@ -39,9 +39,11 @@ const A={
   newMeso(){const last=mSorted().at(-1);const st=last?fd(mEnd(last)):fd(monday(today()));
     modal('Nuevo mesociclo',`<label class="f">Nombre<input class="inp" id="mN" value="Mesociclo ${P.mesos.length+1}"></label><div class="row"><label class="f">Inicio<input class="inp" type="date" id="mS" value="${st}"></label><label class="f">Semanas<input class="inp" id="mW" inputmode="numeric" value="4" style="width:6em"></label></div>`,
     [{l:'Cancelar'},{l:'Crear',pri:true,f:r=>{const n=Math.max(1,Math.min(30,parseInt(r.querySelector('#mW').value)||4));snap();const m=blankMeso(r.querySelector('#mN').value||'Mesociclo',r.querySelector('#mS').value||st,n);P.mesos.push(m);P.ui.meso=m.id;commit()}}])},
-  dupMeso(){const m=selMeso();mut(()=>{const c=cloneFresh(m);c.name=m.name+' (copia)';c.start=fd(mEnd(mSorted().at(-1)));P.mesos.push(c);P.ui.meso=c.id})},
+  dupMeso(){const m=selMeso();mut(()=>{const c=cloneFresh(m);c.archived=false;c.name=m.name+' (copia)';c.start=fd(mEnd(mSorted().at(-1)));P.mesos.push(c);P.ui.meso=c.id})},
   delMeso(){const m=selMeso();confirmM('Eliminar mesociclo',`Se eliminará «${m.name}» con sus semanas, ejercicios y microciclos. Sus objetivos pasan a «sin asignar». Puedes deshacerlo con Deshacer.`,()=>mut(()=>{P.goals.forEach(g=>{if(g.mesoId===m.id)g.mesoId=''});P.mesos=P.mesos.filter(x=>x!==m);P.ui.meso=null}))},
-  wkAdd(){const m=selMeso();mut(()=>m.weeks.push(blankWeek((N(m.weeks.at(-1)?.label)??m.weeks.length)+1)))},
+  wkAdd(){const m=selMeso();mut(()=>m.weeks.push(blankWeek(m.weeks.length+1)))},
+  archMeso(){const m=selMeso();if(!m)return;const arch=!m.archived;mut(()=>{m.archived=arch;if(arch&&!P.ui.showArch){P.ui.meso=null;P.ui.week=null}})},
+  toggleArch(){P.ui.showArch=!P.ui.showArch;touch();render()},
   wkDel(){const m=selMeso();if(m.weeks.length>1)mut(()=>{m.weeks.pop();delete m.micro[m.weeks.length]})},
   addDistRow(){mut(()=>P.distRows.push({k:'r'+uid(),l:'Nueva fila'}))},
   gTab(d){P.ui.goalTab=d.v;touch();render()},
