@@ -49,11 +49,6 @@ const selMeso=()=>P.mesos.find(m=>m.id===P.ui.meso)||curMeso();
 const ST={past:'Pasado',act:'Actual',fut:'Futuro'};
 const stTag=s=>`<span class="tag ${s==='act'?'act':s==='fut'?'fut':''}">${ST[s]}</span>`;
 const mLabel=m=>m.archived?'Archivado':m===nextMeso()?'Siguiente':ST[mStatus(m)];
-function mesoChips(){
-  const cur=selMeso(),all=mSorted(),arch=all.filter(m=>m.archived),show=!!P.ui.showArch;
-  const vis=all.filter(m=>!m.archived||show||(cur&&m.id===cur.id));
-  return `<div class="chips">${vis.map(m=>`<button class="chip ${cur&&m.id===cur.id?'on':''}" style="${m.archived?'opacity:.65':''}" data-a="pickMeso" data-id="${m.id}">${esc(m.name)}<small>${mLabel(m)} · ${fmtD(m.start)}</small></button>`).join('')}<button class="chip" data-a="newMeso">+ Mesociclo</button>${arch.length?`<button class="chip" style="border-style:dashed" data-a="toggleArch">${show?'Ocultar archivados':`Archivados (${arch.length})`}</button>`:''}</div>`;
-}
 
 /* ---------- cálculos ---------- */
 const useHrv=()=>P.ui.ciHrv!==false;
@@ -93,6 +88,7 @@ const methLabel=mk=>{if(!mk)return '';const [f,s]=mk.split('|');const F=METH.fin
 const objLabel=o=>OBJMAP[o]!=null?OBJS[OBJMAP[o]]:(o||'');
 const mkRow=()=>({id:uid(),vam:null,td:'',vel:null});
 const newTask=(model='rodaje')=>{if(model==='carrera')model='rodaje';return {id:uid(),model,type:model==='hiit'?'hiit':'carrera',mk:MDEF[model]||'',obj:'',done:true,element:'',work:'',intensity:'',sets:null,rest:'',vam:null,vel:null,reps:null,td:'',repRest:'',setRest:'',dist:null,time:'',zone:'',rows:[mkRow(),mkRow()]}};
+const isSerM=e=>e.model==='velocidad'&&String(e.mk||'').startsWith('series|');
 const etype=e=>(e.model?e.model==='hiit':e.type==='hiit'||/hiit|tabata/i.test((e.method||'')+' '+(e.element||'')))?'hiit':'carrera';
 /* conversión de formatos anteriores */
 function ensureTask(e){if(e.ph)return false;const meth=(e.method||'')+' '+(e.element||'');if(!e.type)e.type=etype(e);
@@ -118,7 +114,7 @@ const spd=(pct,man,date)=>N(man)??(N(pct)&&vamAt(date)?vamAt(date)*N(pct)/100:nu
 function legOf(td,sp){const p=parseTD(td);if(!p)return {d:null,t:null};if(p.d!=null)return {d:p.d,t:sp?p.d/sp*60:null};return {t:p.t,d:sp?sp*p.t/60:null}}
 function planTot(e,date){const m=e.model;const R=v=>parseTD(v)?.t??parseMin(v);
   if(m==='hiit'){const w=parseTD(e.work),s=N(e.sets)||1,rest=R(e.rest)||0;const t=w&&w.t!=null?w.t*s+rest*Math.max(0,s-1):null;return {dist:w&&w.d!=null?w.d*s:null,time:t,speed:null}}
-  if(m==='velocidad'){const sp=spd(e.vam,e.vel,date);const L=legOf(e.td,sp);const r=N(e.reps)||1,s=N(e.sets)||1;const rr=R(e.repRest)||0,sr=R(e.setRest)||0;
+  if(m==='velocidad'){const sp=spd(e.vam,e.vel,date);const L=legOf(e.td,sp);const r=N(e.reps)||1,s=isSerM(e)?1:(N(e.sets)||1);const rr=R(e.repRest)||0,sr=R(e.setRest)||0;
     return {dist:L.d!=null?L.d*r*s:null,time:L.t!=null?L.t*r*s+rr*Math.max(0,r-1)*s+sr*Math.max(0,s-1):null,work:L.t!=null?L.t*r*s:null,speed:sp}}
   if(m==='rodaje'){const sp=spd(e.vam,e.vel,date);let d=N(e.dist),t=parseMin(e.time);if(d!=null&&t==null&&sp)t=d/sp*60;if(d==null&&t!=null&&sp)d=sp*t/60;return {dist:d,time:t,speed:sp??(d&&t?d/(t/60):null)}}
   if(m==='variable'){let d=0,t=0,hd=false,ht=false;(e.rows||[]).forEach(r=>{const L=legOf(r.td,spd(r.vam,r.vel,date));if(L.d!=null){d+=L.d;hd=true}if(L.t!=null){t+=L.t;ht=true}});return {dist:hd?d:null,time:ht?t:null,speed:hd&&ht&&t?d/(t/60):null}}
@@ -132,8 +128,9 @@ function realFrom(e){const r={};PFIELDS.forEach(k=>r[k]=e[k]??null);r.rows=(e.ro
 function ensureReal(e){if(e.real)return false;e.real=realFrom(e);return true}
 function presc(e,date){const m=e.model;const pace=sp=>sp?`${r1(sp)} km/h · ${mmss(60/sp)}/km`:'';
   if(m==='hiit')return [`${N(e.sets)?e.sets+' × ':''}${fmtTD(e.work)||'?'}`,e.element||'',e.intensity?'@ '+e.intensity:'',e.rest?`(rec. ${e.rest})`:''].filter(Boolean).join(' ');
-  if(m==='velocidad'){const sp=spd(e.vam,e.vel,date);const S=N(e.sets),Rp=N(e.reps);const core=`${Rp?Rp+' × ':''}${fmtTD(e.td)||'?'}`;
-    return [`${S>1?S+' × (':''}${core}${S>1?')':''}`,N(e.vam)?`@ ${e.vam} % VAM`:'',sp?`(${pace(sp)})`:'',e.repRest?`· r: ${e.repRest}`:'',S>1&&e.setRest?`· R: ${e.setRest}`:''].filter(Boolean).join(' ')}
+  if(m==='velocidad'){const sp=spd(e.vam,e.vel,date);const S=isSerM(e)?null:N(e.sets),Rp=N(e.reps);const core=`${Rp?Rp+' × ':''}${fmtTD(e.td)||'?'}`;
+    const L=legOf(e.td,sp),rep=parseTD(e.td)?.d!=null&&L.t!=null?` · ${mmss(L.t)}/rep.`:'';
+    return [`${S>1?S+' × (':''}${core}${S>1?')':''}`,N(e.vam)?`@ ${e.vam} % VAM`:'',sp?`(${pace(sp)}${rep})`:'',e.repRest?`· r: ${e.repRest}`:'',S>1&&e.setRest?`· R: ${e.setRest}`:''].filter(Boolean).join(' ')}
   if(m==='rodaje'){const T=planTot(e,date);return [T.dist!=null?r2(T.dist)+' km':'',T.time!=null?`(${mmss(T.time)})`:'',N(e.vam)?`@ ${e.vam} % VAM`:'',T.speed?`(${pace(T.speed)})`:'',e.zone?`· ${e.zone}`:''].filter(Boolean).join(' ')||'—'}
   return (e.rows||[]).filter(r=>r.td||r.vam).map(r=>{const sp=spd(r.vam,r.vel,date);return `${fmtTD(r.td)||'?'}${N(r.vam)?` @ ${r.vam} % VAM`:''}${sp?` (${mmss(60/sp)}/km)`:''}`}).join(' + ')||'—'}
 const prescFull=(e,date)=>{const sub=((e.mk||'').split('|')[1]||'').toLowerCase();const meth=e.model==='hiit'?'HIIT':e.model==='velocidad'?methLabel(e.mk):'Continuo '+sub;return `${meth}: ${presc(e,date)}${e.obj?' — '+objLabel(e.obj):''}`};
