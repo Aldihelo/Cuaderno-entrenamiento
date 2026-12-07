@@ -1,18 +1,30 @@
 "use strict";
-V.programacion=()=>{const sub=P.ui.progTab||'dist';const m=selMeso();
-  const head=`<h1>Programación del entrenamiento</h1><p class="lead">Elige el mesociclo y después el apartado. Los pasados puedes archivarlos para que no estorben; siguen disponibles en «Archivados».</p><div class="sec">${mesoChips()}</div>`;
-  if(!m)return head+`<div class="empty sec">Crea un mesociclo para empezar.</div>`;
-  const mi=P.mesos.indexOf(m),st=mStatus(m),nx=nextMeso();
-  const f={obj:V.objetivos,dist:V.planificacion,ej:V.ejercicios,micro:V.microciclo}[sub]||V.planificacion;
-  const inner=f().replace('<h1>','<h2 class="sub-h">').replace('</h1>','</h2>');
-  return head+`<div class="sec card"><div class="row" style="align-items:end">
-   <label class="f" style="flex:1 1 200px">Nombre<input class="inp" style="font-weight:700" data-b="mesos.${mi}.name" value="${esc(m.name)}"></label>
-   <label class="f">Inicio (lunes)<input class="inp" type="date" data-b="mesos.${mi}.start" value="${esc(m.start)}"></label>
-   <div class="f" style="font-size:13px;color:var(--mut);font-weight:600">Semanas<div class="row"><button class="btn sm" data-a="wkDel" aria-label="Quitar semana">−</button><b>${m.weeks.length}</b><button class="btn sm" data-a="wkAdd" aria-label="Añadir semana">+</button></div></div>
-   <span class="tag ${!m.archived&&st==='act'?'act':!m.archived&&st==='fut'?'fut':''}">${esc(mLabel(m))}</span><span class="muted small">${fmtDY(m.start)} – ${fmtDY(fd(addD(mEnd(m),-1)))}</span>
-   <span style="margin-left:auto" class="row">${st!=='act'&&!m.archived&&m.id!==curMeso().id?`<button class="btn sm" data-a="pickMeso" data-id="${curMeso().id}">Ir al actual</button>`:''}${nx&&nx.id!==m.id&&st!=='fut'?`<button class="btn sm" data-a="pickMeso" data-id="${nx.id}">Programar el siguiente →</button>`:''}<button class="btn sm" data-a="dupMeso">Duplicar</button>${st==='past'||m.archived?`<button class="btn sm" data-a="archMeso">${m.archived?'Desarchivar':'Archivar'}</button>`:''}<button class="btn sm ghost" data-a="delMeso">Eliminar</button></span>
-  </div></div>
-  <div class="sec chips">${[['obj','Objetivos'],['dist','Distribución de sesiones'],['ej','Ejercicios principales'],['micro','Microciclo']].map(([k,l])=>`<button class="chip ${sub===k?'on':''}" data-a="progTab" data-v="${k}">${l}</button>`).join('')}</div><div class="sec">${inner}</div>`};
+V.programacion=()=>{const sub=P.ui.progTab||'dist';const sel=selMeso();
+  const all=mSorted(),vis=all.filter(m=>!m.archived),arch=all.filter(m=>m.archived),past=vis.filter(m=>mStatus(m)==='past'),show=!!P.ui.showArch;
+  const open=sel&&!P.ui.mesoClosed&&(!sel.archived||show)?sel.id:null;
+  const card=m=>{const st=mStatus(m),isOpen=m.id===open,mi=P.mesos.indexOf(m);
+    const head=`<div class="dayhead" style="cursor:default;padding:0 14px 0 0;gap:8px"><button data-a="mesoOpen" data-id="${m.id}" aria-expanded="${isOpen}" style="flex:1;display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:14px 16px;min-height:56px"><span class="chev" aria-hidden="true">▸</span><span class="dn">${esc(m.name)}</span><span class="tag">${esc(mLabel(m))}</span><span class="small dmeta">${fmtDY(m.start)} – ${fmtDY(fd(addD(mEnd(m),-1)))} · ${m.weeks.length} semanas</span></button>${st==='past'||m.archived?`<button class="btn sm" data-a="archMeso" data-id="${m.id}">${m.archived?'Desarchivar':'Archivar'}</button>`:''}</div>`;
+    if(!isOpen)return `<div class="day" style="${m.archived?'opacity:.75':''}">${head}</div>`;
+    const f={obj:V.objetivos,dist:V.planificacion,ej:V.ejercicios,micro:V.microciclo}[sub]||V.planificacion;
+    const inner=f().replace('<h1>','<h2 class="sub-h">').replace('</h1>','</h2>');
+    return `<div class="day open">${head}<div class="daybody">
+     <div class="row" style="align-items:end">
+      <label class="f" style="flex:1 1 200px">Nombre<input class="inp" style="font-weight:700" data-b="mesos.${mi}.name" value="${esc(m.name)}"></label>
+      <label class="f">Inicio (lunes)<input class="inp" type="date" data-b="mesos.${mi}.start" value="${esc(m.start)}"></label>
+      <div class="f" style="font-size:13px;color:var(--mut);font-weight:600">Semanas<div class="row"><button class="btn sm" data-a="wkDel" aria-label="Quitar semana">−</button><b>${m.weeks.length}</b><button class="btn sm" data-a="wkAdd" aria-label="Añadir semana">+</button></div></div>
+      <span style="margin-left:auto" class="row"><button class="btn sm" data-a="dupMeso">Duplicar</button><button class="btn sm ghost" data-a="delMeso">Eliminar</button></span>
+     </div>
+     <div class="sec chips">${[['obj','Objetivos'],['dist','Distribución de sesiones'],['ej','Ejercicios principales'],['micro','Microciclo']].map(([k,l])=>`<button class="chip ${sub===k?'on':''}" data-a="progTab" data-v="${k}">${l}</button>`).join('')}</div>
+     <div class="sec">${inner}</div></div></div>`};
+  return `<h1>Programación del entrenamiento</h1><p class="lead">Cada mesociclo contiene sus objetivos, su distribución de sesiones, sus ejercicios principales y su microciclo. Pulsa un mesociclo para abrirlo.</p>
+  <div class="sec row"><button class="btn pri" data-a="newMeso">+ Mesociclo</button>${past.length?`<button class="btn" data-a="archPast">Archivar los pasados (${past.length})</button>`:''}</div>
+  ${vis.length?`<div class="sec">${vis.map(card).join('')}</div>`:`<div class="empty sec">${all.length?'Todos los mesociclos están archivados.':'Crea un mesociclo para empezar.'}</div>`}
+  ${arch.length?`<div class="sec"><button class="btn sm" data-a="toggleArch">${show?'Ocultar':'Ver'} mesociclos archivados (${arch.length})</button>${show?arch.map(card).join(''):''}</div>`:''}`};
+XA.mesoOpen=d=>{if(P.ui.meso===d.id&&!P.ui.mesoClosed)P.ui.mesoClosed=true;else{P.ui.meso=d.id;P.ui.mesoClosed=false;P.ui.week=null}touch();render()};
+XA.pickMeso=d=>{P.ui.meso=d.id;P.ui.mesoClosed=false;P.ui.week=null;touch();render()};
+XA.archMeso=d=>{const m=d.id?P.mesos.find(x=>x.id===d.id):selMeso();if(!m)return;const arch=!m.archived;mut(()=>{m.archived=arch;if(arch&&P.ui.meso===m.id&&!P.ui.showArch)P.ui.meso=null})};
+XA.archPast=()=>{const ps=P.mesos.filter(m=>mStatus(m)==='past'&&!m.archived);if(!ps.length)return;confirmM('Archivar mesociclos pasados',`Se archivarán ${ps.length} mesociclo${ps.length>1?'s':''} pasado${ps.length>1?'s':''}. No se borra nada: podrás verlos y desarchivarlos con «Ver mesociclos archivados».`,()=>mut(()=>{ps.forEach(m=>m.archived=true);if(ps.some(m=>m.id===P.ui.meso))P.ui.meso=null}),'Archivar')};
+XA.newMeso=()=>{P.ui.mesoClosed=false;A_newMeso()};
 V.planificacion=()=>{
   const m=selMeso();if(!m)return '';
   const mi=P.mesos.indexOf(m),cw=curWeek(m);
@@ -85,18 +97,18 @@ const CATCOL={fuerza:'var(--red)',activacion:'#0e9fb0',resistencia:'var(--blue)'
 const dwd=(m,w,di,d)=>d.wd!=null?N(d.wd):d.date?dd(wkDate(m,w),pd(d.date)):Math.min(di,6);
 const dayDate=(m,w,di,d)=>fd(addD(wkDate(m,w),dwd(m,w,di,d)));
 function rmAt(name,date){const ev=P.vbt.filter(e=>nk(e.ex)===nk(name)&&e.date&&rmBest(e)!=null).sort((a,b)=>a.date.localeCompare(b.date));let r=null;for(const e of ev)if(e.date<=date)r=e;r=r||ev[0];return r?rmBest(r):null}
-function itemRow(m,w,ib,it,date){
-  const vb=it.mode==='vbt',ce=it.mode==='ce';
+function itemRow(m,w,ib,it,date,actBlk){
+  const vb=it.mode==='vbt',ce=it.mode==='ce';const noInt=actBlk||it.role==='act';
   const rm=vb&&N(it.dLoad)!=null&&N(it.dRm)==null?rmAt(it.name,date):null;const auto=rm?N(it.dLoad)/rm*100:null;
   return `<tr>
    <td><select class="ti" data-b="${ib}.role">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${it.role===k?'selected':''}>${l}</option>`).join('')}</select></td>
    <td><input class="ti xw" list="exList" data-b="${ib}.name" value="${esc(it.name)}">${planHint(m,w,it.name)}</td>
    <td><input class="ti nr" style="min-width:3em" data-b="${ib}.ser" value="${esc(it.ser??'')}"></td>
    <td><input class="ti" style="min-width:4em" data-b="${ib}.reps" value="${esc(it.reps??'')}"></td>
-   <td><div class="ints"><div class="seg mini"><button class="pend ${ce?'on':''}" data-a="itMode" data-p="${ib}" data-v="ce">C.E.</button><button class="pend ${vb?'on':''}" data-a="itMode" data-p="${ib}" data-v="vbt">%RM · %PV</button></div>
+   ${actBlk?'':noInt?'<td class="muted small c">—</td><td class="muted small c">—</td>':`<td><div class="ints"><div class="seg mini"><button class="pend ${ce?'on':''}" data-a="itMode" data-p="${ib}" data-v="ce">C.E.</button><button class="pend ${vb?'on':''}" data-a="itMode" data-p="${ib}" data-v="vbt">%RM · %PV</button></div>
      ${ce?`<span class="ce"><input class="ti" data-b="${ib}.ceE" data-t="n" value="${esc(it.ceE??'')}" aria-label="Reps efectivas">(<input class="ti" data-b="${ib}.ceT" data-t="n" value="${esc(it.ceT??'')}" aria-label="Reps totales">)</span>`:''}
      ${vb?`<span class="ce"><input class="ti" data-b="${ib}.rm" data-t="n" value="${esc(it.rm??'')}" aria-label="%RM">%<span class="muted small" style="margin:0 4px">PV</span><input class="ti" data-b="${ib}.pv" data-t="n" value="${esc(it.pv??'')}" aria-label="%PV">%</span>`:''}</div></td>
-   <td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="kg"></td>
+   <td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="kg"></td>`}
    <td style="white-space:nowrap"><button class="btn sm ghost" data-a="itUp" data-p="${ib}" aria-label="Subir">↑</button><button class="btn sm ghost" data-a="itDel" data-p="${ib}" aria-label="Quitar">✕</button></td></tr>`;
 }
 V.microciclo=()=>{
@@ -121,8 +133,8 @@ V.microciclo=()=>{
         ${b.org==='vertical'?`<label class="f">Desc. entre vueltas<input class="inp" style="width:7em" data-b="${bb}.rOut" value="${esc(b.rOut)}" placeholder="2'"></label>`:''}`:''}
         <span class="row" style="margin-left:auto"><button class="btn sm" data-a="blkUp" data-d="${di}" data-i="${bi}" aria-label="Subir bloque">↑</button><button class="btn sm ghost" data-a="blkDel" data-d="${di}" data-i="${bi}">Quitar bloque</button></span></div>`;
       if(b.cat==='resistencia')return `<div class="blk" style="--bc:${CATCOL[b.cat]}">${hd}${(b.endu||[]).map((e,ei)=>enduPlan(`${bb}.endu.${ei}`,e,date)).join('')}<button class="btn sm" style="margin-top:8px" data-a="enduItAdd" data-p="${bb}">+ Tarea de resistencia</button></div>`;
-      return `<div class="blk" style="--bc:${CATCOL[b.cat]||'var(--mut)'}">${hd}<div class="scroll" style="margin-top:8px"><table class="t"><thead><tr><th>Tipo</th><th>Ejercicio</th><th class="n">Series</th><th>Reps</th><th>Intensidad</th><th>Carga</th><th></th></tr></thead><tbody>
-       ${(b.items||[]).map((it,ii)=>itemRow(m,w,`${bb}.items.${ii}`,it,date)).join('')}
+      return `<div class="blk" style="--bc:${CATCOL[b.cat]||'var(--mut)'}">${hd}<div class="scroll" style="margin-top:8px"><table class="t"><thead><tr><th>Tipo</th><th>Ejercicio</th><th class="n">Series</th><th>Reps</th>${b.cat==='activacion'?'':'<th>Intensidad</th><th>Carga</th>'}<th></th></tr></thead><tbody>
+       ${(b.items||[]).map((it,ii)=>itemRow(m,w,`${bb}.items.${ii}`,it,date,b.cat==='activacion')).join('')}
        </tbody></table></div><button class="btn sm" style="margin-top:8px" data-a="itAdd" data-p="${bb}">+ Ejercicio</button></div>`}).join('')}
      <div class="row" style="margin-top:14px"><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="fuerza">+ Bloque de fuerza</button><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="activacion">+ Activación / movilidad</button><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="resistencia">+ Resistencia</button><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="flexibilidad">+ Flexibilidad</button></div>
     </div></div>`}).join('');
