@@ -1,26 +1,30 @@
 "use strict";
-V.programacion=()=>{const sub=P.ui.progTab||'dist';const f={obj:V.objetivos,dist:V.planificacion,ej:V.ejercicios,micro:V.microciclo}[sub]||V.planificacion;
+V.programacion=()=>{const sub=P.ui.progTab||'dist';const m=selMeso();
+  const head=`<h1>Programación del entrenamiento</h1><p class="lead">Elige el mesociclo y después el apartado. Los pasados puedes archivarlos para que no estorben; siguen disponibles en «Archivados».</p><div class="sec">${mesoChips()}</div>`;
+  if(!m)return head+`<div class="empty sec">Crea un mesociclo para empezar.</div>`;
+  const mi=P.mesos.indexOf(m),st=mStatus(m),nx=nextMeso();
+  const f={obj:V.objetivos,dist:V.planificacion,ej:V.ejercicios,micro:V.microciclo}[sub]||V.planificacion;
   const inner=f().replace('<h1>','<h2 class="sub-h">').replace('</h1>','</h2>');
-  return `<h1>Programación del entrenamiento</h1><div class="sec chips">${[['obj','Objetivos'],['dist','Distribución de sesiones'],['ej','Ejercicios principales'],['micro','Microciclo']].map(([k,l])=>`<button class="chip ${sub===k?'on':''}" data-a="progTab" data-v="${k}">${l}</button>`).join('')}</div><div class="sec">${inner}</div>`};
-V.planificacion=()=>{
-  const m=selMeso();if(!m)return `<h1>Planificación</h1><div class="sec">${mesoChips()}</div><div class="empty sec">Crea un mesociclo para empezar.</div>`;
-  const mi=P.mesos.indexOf(m),cw=curWeek(m);
-  return `<h1>Distribución de sesiones</h1><p class="lead">Semanas de cada mesociclo: número de sesiones y unidades, descargas y evaluaciones.</p>
-  <div class="sec">${mesoChips()}</div>
-  <div class="sec card"><div class="row" style="align-items:end">
-   <label class="f" style="flex:1 1 200px">Nombre<input class="inp" data-b="mesos.${mi}.name" value="${esc(m.name)}"></label>
+  return head+`<div class="sec card"><div class="row" style="align-items:end">
+   <label class="f" style="flex:1 1 200px">Nombre<input class="inp" style="font-weight:700" data-b="mesos.${mi}.name" value="${esc(m.name)}"></label>
    <label class="f">Inicio (lunes)<input class="inp" type="date" data-b="mesos.${mi}.start" value="${esc(m.start)}"></label>
-   <div class="f" style="font-size:13px;color:var(--mut);font-weight:600">Semanas<div class="row"><button class="btn sm" data-a="wkDel">−</button><b>${m.weeks.length}</b><button class="btn sm" data-a="wkAdd">+</button></div></div>
-   ${stTag(mStatus(m))}<span class="muted small">termina ${fmtDY(fd(addD(mEnd(m),-1)))}</span>
-   <span style="margin-left:auto" class="row"><button class="btn sm" data-a="dupMeso">Duplicar</button><button class="btn sm ghost" data-a="delMeso">Eliminar</button></span>
-  </div>
-  <div class="scroll sec" style="margin-top:16px"><table class="t"><thead><tr><th>Semana</th>${m.weeks.map((k,i)=>`<th class="c" style="${i===cw?'color:var(--red)':''}"><input class="ti" style="width:3.6em;text-align:center;font-weight:700" data-b="mesos.${mi}.weeks.${i}.label" value="${esc(k.label)}"><div class="small">${fmtD(wkDate(m,i))}</div></th>`).join('')}<th class="n">Promedio</th></tr></thead><tbody>
+   <div class="f" style="font-size:13px;color:var(--mut);font-weight:600">Semanas<div class="row"><button class="btn sm" data-a="wkDel" aria-label="Quitar semana">−</button><b>${m.weeks.length}</b><button class="btn sm" data-a="wkAdd" aria-label="Añadir semana">+</button></div></div>
+   <span class="tag ${!m.archived&&st==='act'?'act':!m.archived&&st==='fut'?'fut':''}">${esc(mLabel(m))}</span><span class="muted small">${fmtDY(m.start)} – ${fmtDY(fd(addD(mEnd(m),-1)))}</span>
+   <span style="margin-left:auto" class="row">${st!=='act'&&!m.archived&&m.id!==curMeso().id?`<button class="btn sm" data-a="pickMeso" data-id="${curMeso().id}">Ir al actual</button>`:''}${nx&&nx.id!==m.id&&st!=='fut'?`<button class="btn sm" data-a="pickMeso" data-id="${nx.id}">Programar el siguiente →</button>`:''}<button class="btn sm" data-a="dupMeso">Duplicar</button>${st==='past'||m.archived?`<button class="btn sm" data-a="archMeso">${m.archived?'Desarchivar':'Archivar'}</button>`:''}<button class="btn sm ghost" data-a="delMeso">Eliminar</button></span>
+  </div></div>
+  <div class="sec chips">${[['obj','Objetivos'],['dist','Distribución de sesiones'],['ej','Ejercicios principales'],['micro','Microciclo']].map(([k,l])=>`<button class="chip ${sub===k?'on':''}" data-a="progTab" data-v="${k}">${l}</button>`).join('')}</div><div class="sec">${inner}</div>`};
+V.planificacion=()=>{
+  const m=selMeso();if(!m)return '';
+  const mi=P.mesos.indexOf(m),cw=curWeek(m);
+  return `<h1>Distribución de sesiones</h1><p class="lead">Semanas de ${esc(m.name)}: número de sesiones y unidades, descargas y evaluaciones.</p>
+  <div class="sec card">
+  <div class="scroll"><table class="t"><thead><tr><th>Semana</th>${m.weeks.map((k,i)=>`<th class="c" style="${i===cw?'color:var(--red)':''}"><b>S${i+1}</b><div class="small">${fmtD(wkDate(m,i))}</div></th>`).join('')}<th class="n">Promedio</th></tr></thead><tbody>
    <tr><td><b>Descarga</b></td>${m.weeks.map((k,i)=>`<td class="c"><input type="checkbox" style="width:20px;height:20px" data-b="mesos.${mi}.weeks.${i}.deload" data-t="bool" ${k.deload?'checked':''}></td>`).join('')}<td></td></tr>
    <tr><td><b>Evaluación</b></td>${m.weeks.map((k,i)=>`<td class="c"><input type="checkbox" style="width:20px;height:20px" data-b="mesos.${mi}.weeks.${i}.eval" data-t="bool" ${k.eval?'checked':''}></td>`).join('')}<td></td></tr>
    ${P.distRows.map((r,ri)=>`<tr><td><input class="ti" style="min-width:7em;font-weight:600" data-b="distRows.${ri}.l" value="${esc(r.l)}"></td>${m.weeks.map((k,i)=>`<td class="${k.deload?'dl':''}"><input class="ti nr" inputmode="decimal" data-b="mesos.${mi}.weeks.${i}.v.${r.k}" data-t="n" value="${esc(k.v[r.k]??'')}"></td>`).join('')}<td class="n calc">${r1(avg(m.weeks.map(k=>k.v[r.k])))}</td></tr>`).join('')}
    <tr><td><b>Notas</b></td>${m.weeks.map((k,i)=>`<td><input class="ti" style="min-width:6em" data-b="mesos.${mi}.weeks.${i}.note" value="${esc(k.note)}" placeholder="—"></td>`).join('')}<td></td></tr>
   </tbody></table></div>
-  <div class="row" style="margin-top:10px"><button class="btn sm" data-a="addDistRow">+ Fila</button><span class="small muted">Las filas (Nº SS, Nº UE F…) son comunes a todos los mesociclos del perfil. El promedio ignora las semanas vacías.</span></div></div>`;
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-a="addDistRow">+ Fila</button><span class="small muted">Las semanas se numeran desde 1 en cada mesociclo. Las filas (Nº SS, Nº UE F…) son comunes a todos los mesociclos del perfil. El promedio ignora las semanas vacías.</span></div></div>`;
 };
 
 function goalCard(g){
@@ -39,20 +43,15 @@ function goalCard(g){
   </div>`;
 }
 V.objetivos=()=>{
-  const sub=P.ui.goalTab||'act';const byM=id=>P.goals.filter(g=>g.mesoId===id);
-  const past=mSorted().filter(m=>mStatus(m)==='past').reverse(),cm=P.mesos.find(m=>mStatus(m)==='act'),fm=mSorted().filter(m=>mStatus(m)==='fut');
-  const nPast=past.reduce((s,m)=>s+byM(m.id).length,0),nFut=P.goals.filter(g=>!g.mesoId).length+fm.reduce((s,m)=>s+byM(m.id).length,0);
-  const mInfo=(m,post)=>{const mi=P.mesos.indexOf(m);return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"><label class="f">Información adicional del mesociclo<textarea class="inp" data-b="mesos.${mi}.infoAdd">${esc(m.infoAdd)}</textarea></label>${post?`<label class="f">Información posterior (balance)<textarea class="inp" data-b="mesos.${mi}.infoPost">${esc(m.infoPost)}</textarea></label>`:''}</div>`};
-  let body='';
-  if(sub==='past')body=past.length?past.map(m=>{const g=byM(m.id);const ok=g.filter(x=>x.status==='ok').length;return `<div class="sec"><div class="row sp"><h2>${esc(m.name)} <span class="muted small" style="font-weight:500">${fmtDY(m.start)} – ${fmtDY(fd(addD(mEnd(m),-1)))} · ${ok}/${g.length} cumplidos</span></h2><button class="btn sm" data-a="gAdd" data-m="${m.id}">+ Objetivo</button></div><div style="display:grid;gap:10px;margin-top:10px">${g.map(goalCard).join('')||'<p class="muted">Sin objetivos.</p>'}</div><div style="margin-top:10px">${mInfo(m,true)}</div></div>`}).join(''):'<div class="empty sec">No hay mesociclos pasados.</div>';
-  if(sub==='act')body=cm?`<div class="sec"><div class="row sp"><h2>${esc(cm.name)} <span class="muted small" style="font-weight:500">semana ${curWeek(cm)+1} de ${cm.weeks.length}</span></h2><button class="btn sm pri" data-a="gAdd" data-m="${cm.id}">+ Objetivo</button></div><div style="display:grid;gap:10px;margin-top:10px">${byM(cm.id).map(goalCard).join('')||'<div class="empty">Sin objetivos en el mesociclo actual.</div>'}</div><div style="margin-top:10px">${mInfo(cm,true)}</div></div>`:'<div class="empty sec">Ningún mesociclo en curso hoy. Revisa las fechas en Planificación.</div>';
-  if(sub==='fut')body=`<div class="sec"><div class="row sp"><h2>Sin asignar</h2><button class="btn sm pri" data-a="gAdd" data-m="">+ Objetivo futuro</button></div><div style="display:grid;gap:10px;margin-top:10px">${P.goals.filter(g=>!g.mesoId).map(goalCard).join('')||'<div class="empty">Sin objetivos futuros.</div>'}</div></div>`+fm.map(m=>`<div class="sec"><div class="row sp"><h2>${esc(m.name)} <span class="muted small" style="font-weight:500">empieza ${fmtDY(m.start)}</span></h2><button class="btn sm" data-a="gAdd" data-m="${m.id}">+ Objetivo</button></div><div style="display:grid;gap:10px;margin-top:10px">${byM(m.id).map(goalCard).join('')||'<p class="muted">Sin objetivos.</p>'}</div></div>`).join('');
-  return `<h1>Objetivos</h1><p class="lead">Pasados por mesociclo, los del mesociclo actual y los futuros con lo que hace falta para alcanzarlos.</p>
-  <div class="sec chips"><button class="chip ${sub==='past'?'on':''}" data-a="gTab" data-v="past">Pasados<small>${nPast}</small></button><button class="chip ${sub==='act'?'on':''}" data-a="gTab" data-v="act">Actuales<small>${cm?byM(cm.id).length:0}</small></button><button class="chip ${sub==='fut'?'on':''}" data-a="gTab" data-v="fut">Futuros<small>${nFut}</small></button></div>${body}`;
+  const m=selMeso();if(!m)return '';const mi=P.mesos.indexOf(m);const g=P.goals.filter(x=>x.mesoId===m.id),un=P.goals.filter(x=>!x.mesoId);const ok=g.filter(x=>x.status==='ok').length;
+  return `<h1>Objetivos</h1><p class="lead">Objetivos de ${esc(m.name)}${g.length?` · ${ok}/${g.length} cumplidos`:''}.${mStatus(m)==='fut'?' Al ser un mesociclo futuro, en cada objetivo puedes anotar qué hace falta para alcanzarlo.':''}</p>
+  <div class="sec"><div class="row sp"><h2>Objetivos del mesociclo</h2><button class="btn sm pri" data-a="gAdd" data-m="${m.id}">+ Objetivo</button></div><div style="display:grid;gap:10px;margin-top:10px">${g.map(goalCard).join('')||'<div class="empty">Sin objetivos en este mesociclo.</div>'}</div></div>
+  <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))"><label class="f">Información adicional del mesociclo<textarea class="inp" data-b="mesos.${mi}.infoAdd">${esc(m.infoAdd)}</textarea></label><label class="f">Información posterior (balance)<textarea class="inp" data-b="mesos.${mi}.infoPost">${esc(m.infoPost)}</textarea></label></div>
+  ${un.length?`<div class="sec"><h2>Sin mesociclo asignado</h2><p class="small muted" style="margin:4px 0 0">Asígnalos a un mesociclo con el desplegable «Mesociclo».</p><div style="display:grid;gap:10px;margin-top:10px">${un.map(goalCard).join('')}</div></div>`:''}`;
 };
 
 V.ejercicios=()=>{
-  const m=selMeso();if(!m)return `<h1>Ejercicios principales</h1><div class="empty sec">Crea un mesociclo primero.</div>`;
+  const m=selMeso();if(!m)return '';
   const mi=P.mesos.indexOf(m),n=m.weeks.length,W=[...Array(n).keys()],cw=curWeek(m);
   const metric=P.ui.exMetric||'ir',scope=P.ui.exScope||'meso';const byN={};
   (scope==='all'?mSorted():[m]).forEach(x=>x.main.forEach(e=>{const k=nk(e.name);if(!k||(metric==='ir'&&e.mode==='ce'))return;byN[k]=byN[k]||{name:e.name,unit:metric==='ir'?' %RM':' % PV',pts:[]};(e[metric]||[]).forEach((v,i)=>{if(N(v)!=null&&i<x.weeks.length)byN[k].pts.push([+wkDate(x,i),N(v)])})}));
@@ -69,8 +68,7 @@ V.ejercicios=()=>{
      ${ce?`<tr><td>C. esfuerzo <span class="small muted">ef.(tot.)</span></td>${W.map(i=>`<td><span class="ce"><input class="ti" inputmode="numeric" data-b="${b}.ceE.${i}" data-t="n" value="${esc(e.ceE?.[i]??'')}">(<input class="ti" inputmode="numeric" data-b="${b}.ceT.${i}" data-t="n" value="${esc(e.ceT?.[i]??'')}">)</span></td>`).join('')}<td></td></tr>`:''}`}).join('');
   const endu=m.endu.map((r,ri)=>`<tr><td><input class="ti w" data-b="mesos.${mi}.endu.${ri}.label" value="${esc(r.label)}"></td>${W.map(i=>`<td><input class="ti" style="min-width:5em" data-b="mesos.${mi}.endu.${ri}.v.${i}" value="${esc(r.v[i]??'')}"></td>`).join('')}<td><button class="btn sm ghost" data-a="enduDel" data-i="${ri}">Quitar</button></td></tr>`).join('');
   return `<h1>Ejercicios principales</h1><p class="lead">Intensidad relativa, velocidad objetivo y % de pérdida de velocidad por semana, o carácter del esfuerzo (repeticiones efectivas y totales) en los ejercicios donde no se puede medir la velocidad.</p>
-  <div class="sec">${mesoChips()}</div>
-  <div class="sec scroll"><table class="t"><thead><tr><th>${esc(m.name)}</th>${m.weeks.map((k,i)=>`<th class="n" style="${i===cw?'color:var(--red)':''}">S${esc(k.label)}${k.deload?' · D':''}${k.eval?' · E':''}</th>`).join('')}<th class="n">Promedio</th></tr></thead><tbody>
+  <div class="sec scroll"><table class="t"><thead><tr><th>${esc(m.name)}</th>${m.weeks.map((k,i)=>`<th class="n" style="${i===cw?'color:var(--red)':''}">S${i+1}${k.deload?' · D':''}${k.eval?' · E':''}</th>`).join('')}<th class="n">Promedio</th></tr></thead><tbody>
   ${rows||`<tr><td colspan="${n+2}" class="muted" style="padding:16px">Sin ejercicios principales en este mesociclo.</td></tr>`}
   <tr class="grp"><td colspan="${n+2}">Resistencia</td></tr>${endu}</tbody></table></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="exAdd">+ Ejercicio principal</button><button class="btn" data-a="enduAdd">+ Fila de resistencia</button><button class="btn" data-a="exCopyPrev">Copiar ejercicios del mesociclo anterior</button></div>
@@ -102,7 +100,7 @@ function itemRow(m,w,ib,it,date){
    <td style="white-space:nowrap"><button class="btn sm ghost" data-a="itUp" data-p="${ib}" aria-label="Subir">↑</button><button class="btn sm ghost" data-a="itDel" data-p="${ib}" aria-label="Quitar">✕</button></td></tr>`;
 }
 V.microciclo=()=>{
-  const m=selMeso();if(!m)return `<h1>Microciclo</h1><div class="empty sec">Crea un mesociclo primero.</div>`;
+  const m=selMeso();if(!m)return '';
   const mi=P.mesos.indexOf(m);let w=P.ui.week;if(w==null||w>=m.weeks.length||P.ui.weekMeso!==m.id)w=Math.max(0,curWeek(m));
   P.ui.week=w;P.ui.weekMeso=m.id;
   const days=m.micro[w]?.days||[];const base=`mesos.${mi}.micro.${w}.days`;
@@ -131,8 +129,7 @@ V.microciclo=()=>{
   const names=[...new Set(P.mesos.flatMap(x=>[...x.main.map(e=>e.name),...Object.values(x.micro).flatMap(c=>(c.days||[]).flatMap(d=>d.blocks.flatMap(b=>(b.items||[]).map(i=>i.name))))]).filter(Boolean))];
   const ms=mSorted();const hasNext=w<m.weeks.length-1||ms[ms.indexOf(m)+1];
   return `<h1>Microciclo</h1><p class="lead">Programación de cada semana: volumen e intensidad de los principales y del resto de ejercicios. Pulsa una sesión para desplegarla. Lo que se hace se registra en Entrenamiento.</p>
-  <div class="sec">${mesoChips()}</div>
-  <div class="sec chips">${m.weeks.map((k,i)=>`<button class="chip ${i===w?'on':''}" data-a="pickWeek" data-i="${i}">S${esc(k.label)}<small>${fmtD(wkDate(m,i))}${k.deload?' · descarga':''}${k.eval?' · eval.':''}${m.micro[i]?.days?.length?' · '+m.micro[i].days.length+' d':''}</small></button>`).join('')}</div>
+  <div class="sec chips">${m.weeks.map((k,i)=>`<button class="chip ${i===w?'on':''}" data-a="pickWeek" data-i="${i}">S${i+1}<small>${fmtD(wkDate(m,i))}${k.deload?' · descarga':''}${k.eval?' · eval.':''}${m.micro[i]?.days?.length?' · '+m.micro[i].days.length+' d':''}</small></button>`).join('')}</div>
   <div class="row" style="margin-top:14px"><button class="btn pri" data-a="dayAdd">+ Sesión</button><button class="btn" data-a="copyNext" ${hasNext&&days.length?'':'disabled'}>Copiar a la semana siguiente</button><button class="btn" data-a="copyTo" ${days.length?'':'disabled'}>Copiar esta semana a…</button><button class="btn" data-a="copyFrom">Traer otra semana…</button>${days.length?'<button class="btn ghost" data-a="clearWeek">Vaciar semana</button>':''}</div>
   ${dayHtml?`<div class="sec">${dayHtml}</div>`:'<div class="empty sec">Sin sesiones en esta semana. Añade una o trae otra semana.</div>'}
   <datalist id="exList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
