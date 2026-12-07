@@ -41,15 +41,18 @@ const blankProfile=name=>({id:newPid(),name,distRows:DIST_ROWS.map(r=>({...r})),
 const mEnd=m=>addD(pd(m.start),7*m.weeks.length);
 const mStatus=m=>{const t=today(),s=pd(m.start);if(!s)return 'fut';if(t<s)return 'fut';if(t>=mEnd(m))return 'past';return 'act'};
 const mSorted=()=>[...P.mesos].sort((a,b)=>(a.start||'').localeCompare(b.start||''));
-const curMeso=()=>P.mesos.find(m=>mStatus(m)==='act')||mSorted().filter(m=>mStatus(m)==='past').at(-1)||mSorted()[0];
+const curMeso=()=>{const ms=mSorted(),na=ms.filter(m=>!m.archived);return ms.find(m=>mStatus(m)==='act')||na.filter(m=>mStatus(m)==='past').at(-1)||na.find(m=>mStatus(m)==='fut')||ms.at(-1)};
+const nextMeso=()=>mSorted().find(m=>mStatus(m)==='fut'&&!m.archived);
 const curWeek=m=>m&&mStatus(m)==='act'?Math.floor(dd(pd(m.start),today())/7):-1;
 const wkDate=(m,i)=>addD(pd(m.start),7*i);
 const selMeso=()=>P.mesos.find(m=>m.id===P.ui.meso)||curMeso();
 const ST={past:'Pasado',act:'Actual',fut:'Futuro'};
 const stTag=s=>`<span class="tag ${s==='act'?'act':s==='fut'?'fut':''}">${ST[s]}</span>`;
+const mLabel=m=>m.archived?'Archivado':m===nextMeso()?'Siguiente':ST[mStatus(m)];
 function mesoChips(){
-  const cur=selMeso();
-  return `<div class="chips">${mSorted().map(m=>`<button class="chip ${cur&&m.id===cur.id?'on':''}" data-a="pickMeso" data-id="${m.id}">${esc(m.name)}<small>${ST[mStatus(m)]}</small></button>`).join('')}<button class="chip" data-a="newMeso">+ Mesociclo</button></div>`;
+  const cur=selMeso(),all=mSorted(),arch=all.filter(m=>m.archived),show=!!P.ui.showArch;
+  const vis=all.filter(m=>!m.archived||show||(cur&&m.id===cur.id));
+  return `<div class="chips">${vis.map(m=>`<button class="chip ${cur&&m.id===cur.id?'on':''}" style="${m.archived?'opacity:.65':''}" data-a="pickMeso" data-id="${m.id}">${esc(m.name)}<small>${mLabel(m)} · ${fmtD(m.start)}</small></button>`).join('')}<button class="chip" data-a="newMeso">+ Mesociclo</button>${arch.length?`<button class="chip" style="border-style:dashed" data-a="toggleArch">${show?'Ocultar archivados':`Archivados (${arch.length})`}</button>`:''}</div>`;
 }
 
 /* ---------- cálculos ---------- */
