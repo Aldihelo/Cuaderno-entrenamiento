@@ -6,5 +6,6 @@ const route=()=>{let h=location.hash.slice(1);if(ALIAS[h]){const a=ALIAS[h];if(P
 window.addEventListener('hashchange',route);
 
 
+const A_newMeso=A.newMeso;Object.assign(A,XA);
 window.__app={get ROLE(){return ROLE},get P(){return P},get TAB(){return TAB}};
 route();boot();
