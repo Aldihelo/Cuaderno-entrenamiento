@@ -4,21 +4,21 @@ Alcance: código del repositorio (rama `main` + cambios de esta PR), configuraci
 
 ## Estado (actualizado el 8-dic-2026)
 
-Aprobadas todas el 8-dic-2026. Código en la PR #2; SQL en `supabase/migrations/` (ensayado en una transacción que se deshizo; **pendiente de aplicar** en cuanto se confirme en Supabase).
+Aprobadas todas el 8-dic-2026. Código publicado (PR #2). SQL de `supabase/migrations/` **aplicado** en Supabase el 8-dic-2026; el asesor de seguridad solo mantiene el aviso de contraseñas filtradas (punto 6, plan Pro).
 
 | # | Estado |
 |---|---|
 | 1 | Pendiente: lo comprueba el administrador en el panel de Supabase |
-| 2 | SQL listo (`20261208_01`): enlace solo con correo confirmado y enlace al confirmar |
+| 2 | Hecho (`20261208_01`): enlace solo con correo confirmado y enlace al confirmar |
 | 3 | Hecho en el código (`app13.js`): `safeUrl()` al guardar, al editar y al mostrar |
 | 4 | Hecho: supabase-js 2.120.0 fijo con `integrity` (sha256) y `crossorigin` |
 | 5 | Hecho: CSP por `<meta>` y `referrer` estricto |
 | 6 | Formulario: mínimo 8. Panel de Supabase: subir el mínimo a 8 (pendiente). Protección de contraseñas filtradas: **solo en el plan Pro** de Supabase |
-| 7 | SQL listo (`20261208_01`): sin privilegios para `anon`; sin TRUNCATE/TRIGGER/REFERENCES para `authenticated` |
-| 8 | SQL listo (`20261208_02`) + interfaz: papelera 30 días y registro de actividad 1 año |
+| 7 | Hecho (`20261208_01`): sin privilegios para `anon`; sin TRUNCATE/TRIGGER/REFERENCES para `authenticated` |
+| 8 | Hecho (`20261208_02` + interfaz): papelera 30 días y registro de actividad 1 año |
 | 9 | Hecho: aviso antes de copiar |
 | 10 | Aceptado, sin cambios |
-| 11 | Hecho en el código + SQL listo (`20261208_03`): política de privacidad (`docs/PRIVACIDAD.md`), consentimiento al registrarse o al entrar, descarga de datos. Revisión legal recomendada |
+| 11 | Hecho (código + `20261208_03`): política de privacidad (`docs/PRIVACIDAD.md`), consentimiento al registrarse o al entrar, descarga de datos. Revisión legal recomendada |
 
 
 ## Resumen
