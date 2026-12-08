@@ -20,8 +20,8 @@ Aplicación web para planificar y registrar entrenamiento de fuerza y resistenci
 
 | Rol | Quién | Qué puede hacer |
 |---|---|---|
-| `admin` | El propietario (una cuenta) | Todo, incluido dar y quitar poderes de entrenador |
-| `entrenador` | Cuentas a las que el admin da poderes | Todo lo del admin **salvo** cambiar roles |
+| `admin` | El propietario (una cuenta) | Ve y gestiona **todos** los perfiles; crea y elimina perfiles; da y quita poderes de entrenador; asigna el entrenador de cada deportista |
+| `entrenador` | Cuentas a las que el admin da poderes | Solo los deportistas **que tiene asignados**: su programación, entrenamiento, evolución y valoraciones; y el repositorio de ejercicios. No crea ni elimina perfiles ni cambia roles |
 | `deportista` | Cualquier otra cuenta | Solo ve su propio perfil enlazado: Inicio y Entrenamiento (registrar sesiones y bienestar) |
 
 - URL pública: https://aldihelo.github.io/Cuaderno-entrenamiento/
@@ -29,7 +29,7 @@ Aplicación web para planificar y registrar entrenamiento de fuerza y resistenci
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 14 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 16 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA básica: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -69,6 +69,10 @@ js/app13.js           seguridad y privacidad: papelera, registro de actividad, c
 js/app14.js           navegación por deportista (gestores): fuera de un deportista, «Inicio» (V.general,
                       resumen de todos) y «Mis deportistas» (lista + «Usuarios registrados»);
                       dentro, sus pestañas Resumen/Programación/Entrenamiento/Evolución/Valoraciones
+js/app15.js           Evolución › Fuerza: «Registro de lo realizado» por sesiones (última semana / último mes)
+                      y selector de carga con todos los ejercicios principales y secundarios
+js/app16.js           entrenador asignado: COACHOF (entrenador de cada perfil), filtros de Inicio y Mis deportistas,
+                      «Asignados a mí / Todos» (admin), asignación en Deportistas y usuarios (solo admin)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
@@ -88,28 +92,28 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 
 | Tabla | Contenido | Acceso (RLS) |
 |---|---|---|
-| `usuarios` | id (= auth.users), email (único, sin distinguir mayúsculas), nombre, rol `admin`/`entrenador`/`deportista` | Ver: uno mismo o gestor. Modificar: solo `admin` |
-| `deportistas` | perfil: id, nombre, email (para enlazar), user_id, `datos` jsonb (mesos, goals, vbt, vam, manual, res, distRows, bio, vbtMvt…) | Ver: gestor o el propio deportista. Crear/editar/borrar: gestor |
-| `registros` | una fila por perfil y fecha: `datos` = sesiones del día | Gestor o el propio deportista |
-| `bienestar` | registros de bienestar (fatiga, sueño, estrés, dolor, HRV, RPE…) | Gestor o el propio deportista |
-| `garmin` | puntos de actividades TCX/GPX | Gestor o el propio deportista |
+| `usuarios` | id (= auth.users), email (único, sin distinguir mayúsculas), nombre, rol `admin`/`entrenador`/`deportista` | Ver: uno mismo o el admin. Modificar: solo `admin` |
+| `deportistas` | perfil: id, nombre, email (para enlazar), user_id, **entrenador_id**, `datos` jsonb (mesos, goals, vbt, vam, manual, res, distRows, bio, vbtMvt…) | Ver: admin, su entrenador o el propio deportista. Editar: admin o su entrenador (sin poder reasignarlo). Crear y eliminar: solo admin |
+| `registros` | una fila por perfil y fecha: `datos` = sesiones del día | Admin, su entrenador o el propio deportista |
+| `bienestar` | registros de bienestar (fatiga, sueño, estrés, dolor, HRV, RPE…) | Admin, su entrenador o el propio deportista |
+| `garmin` | puntos de actividades TCX/GPX | Admin, su entrenador o el propio deportista |
 | `ejercicios` | repositorio común: nombre (único), descripción, vídeo (solo http/https) | Ver: cualquier usuario con sesión. Editar: gestor |
-| `papelera` | copia completa de cada perfil eliminado (perfil + registros + bienestar + Garmin), 30 días | Ver y vaciar: gestor. Solo la rellena el disparador |
-| `auditoria` | registro de actividad: quién, cuándo, acción (alta/baja/restauración de perfiles, cambios de rol), 1 año | Ver: gestor. Solo la rellenan los disparadores |
-| `consentimientos` | usuario, versión de la política de privacidad y fecha de aceptación | Insertar: el propio usuario. Ver: el propio o gestor |
+| `papelera` | copia completa de cada perfil eliminado (perfil + registros + bienestar + Garmin), 30 días | Ver, vaciar y restaurar: admin. Solo la rellena el disparador |
+| `auditoria` | registro de actividad: quién, cuándo, acción (alta/baja/restauración de perfiles, cambios de rol y de entrenador), 1 año | Ver: admin. Solo la rellenan los disparadores |
+| `consentimientos` | usuario, versión de la política de privacidad y fecha de aceptación | Insertar: el propio usuario. Ver: el propio o el admin |
 
-- **Gestor** = `privado.es_admin()` (rol `admin` o `entrenador`). Solo admin = `privado.es_superadmin()`.
+- **Gestor** = `privado.es_admin()` (rol `admin` o `entrenador`). Solo admin = `privado.es_superadmin()`. **Su entrenador** = `privado.es_mi_entrenado(dep)`: el deportista tiene `entrenador_id` = quien llama y este sigue siendo gestor.
 - `public.cambiar_rol(p_id, p_rol)`: única vía para dar o quitar el rol `entrenador` (SECURITY INVOKER; comprueba que quien llama es admin y nunca toca a otro admin).
-- `public.restaurar_perfil(p_id)`: recupera un perfil de la papelera con todos sus datos (SECURITY INVOKER, solo gestores).
+- `public.restaurar_perfil(p_id)`: recupera un perfil de la papelera con todos sus datos (SECURITY INVOKER, solo admin).
 - Disparadores:
   - `nuevo_usuario` (alta en `auth.users`): crea su fila en `usuarios`; enlaza el perfil con ese correo **solo si el correo ya está confirmado**.
   - `al_confirmar_usuario` (confirmación del correo): enlaza entonces el perfil con ese correo.
   - `enlazar_deportista` (al guardar un perfil con correo): lo enlaza con la cuenta existente **confirmada**.
   - `al_borrar_deportista` (antes de borrar): copia el perfil y sus datos a `papelera`, purga lo de más de 30 días y lo anota en `auditoria`.
-  - `al_crear_deportista`, `al_cambiar_rol`, `al_vaciar_papelera`: anotan en `auditoria`.
+  - `al_crear_deportista`, `al_cambiar_rol`, `al_asignar_entrenador`, `al_vaciar_papelera`: anotan en `auditoria`.
   - Las funciones de disparador y de auditoría (`privado.*`) no se pueden llamar desde la API.
 - Permisos: el rol `anon` no tiene ningún privilegio sobre las tablas; `authenticated` no tiene TRUNCATE/TRIGGER/REFERENCES. Lo demás lo decide RLS.
-- En el cliente, el rol `entrenador` se trata como `admin` (`COACH=true`) para reutilizar toda la interfaz; las pantallas de roles usan `isSuper()`.
+- En el cliente, el rol `entrenador` se trata como `admin` (`COACH=true`) para reutilizar la interfaz; lo exclusivo del administrador usa `isSuper()`. El entrenador solo recibe de la base de datos sus deportistas asignados (y su propio perfil si es deportista), y la interfaz solo le deja abrir los suyos (`canOpenAth`).
 
 ### Datos de un perfil (`datos` jsonb)
 
@@ -121,17 +125,18 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 
 ## Funcionamiento (resumen por apartado)
 
-- **Navegación del entrenador y del administrador** (`app14.js`): fuera de un deportista solo hay dos pestañas, **Inicio** (`#general`, resumen de todos los deportistas; es donde se entra) y **Mis deportistas**. Programación, Entrenamiento, Evolución, Valoraciones y el Resumen (antes «Inicio») solo se ven **dentro de un deportista**, al pulsar en él: la barra muestra «← Mis deportistas», su nombre y sus pestañas, y todo lo que se ve es de ese deportista (cada perfil guarda sus propios datos). El selector de la cabecera solo aparece dentro y cambia de deportista sin cambiar de pestaña. Al recargar se mantiene la pestaña (la dirección `#programacion`, etc.). La vista del deportista (rol `deportista` o «Vista deportista») no cambia: Inicio y Entrenamiento.
+- **Entrenador asignado** (`app16.js`): cada perfil tiene un entrenador. **Inicio** y **Mis deportistas** muestran los deportistas asignados a la cuenta; el administrador puede cambiar a «Todos los deportistas». Los perfiles que crea el administrador quedan asignados a él; la migración asignó al administrador los perfiles que ya existían.
+- **Navegación del entrenador y del administrador** (`app14.js`): fuera de un deportista solo hay dos pestañas, **Inicio** (`#general`, resumen de sus deportistas; es donde se entra) y **Mis deportistas**. Programación, Entrenamiento, Evolución, Valoraciones y el Resumen (antes «Inicio») solo se ven **dentro de un deportista**, al pulsar en él: la barra muestra «← Mis deportistas», su nombre y sus pestañas, y todo lo que se ve es de ese deportista (cada perfil guarda sus propios datos). El selector de la cabecera solo aparece dentro y cambia de deportista sin cambiar de pestaña. Al recargar se mantiene la pestaña (la dirección `#programacion`, etc.). La vista del deportista (rol `deportista` o «Vista deportista») no cambia: Inicio y Entrenamiento.
 - **Inicio / Resumen**: datos del deportista, calendario mensual con estado de cada sesión, resumen semanal, tira de mesociclos y objetivos actuales.
 - **Inicio general** (gestores, `V.general`): tabla semanal de todos (sesiones, similitud, bienestar con z-score, sRPE, km, avisos) y la ficha de cada uno (datos, readiness, evaluación, últimas sesiones). Pulsar un deportista entra en su ficha.
-- **Mis deportistas** (gestores, `V.deportistas`): lista de deportistas (cuenta, mesociclo, último entreno, «Abrir ›»), «+ Añadir deportista» (cuenta registrada o perfil sin cuenta) y **Usuarios registrados**: todas las cuentas de Forja con buscador; «+ Añadir como deportista» crea su ficha enlazada a su cuenta (también la tuya).
+- **Mis deportistas** (gestores, `V.deportistas`): lista de sus deportistas (cuenta, mesociclo, último entreno, «Abrir ›»). Solo el admin ve además «+ Añadir deportista» (cuenta registrada o perfil sin cuenta) y **Usuarios registrados**: todas las cuentas de Forja con buscador; «+ Añadir como deportista» crea su ficha enlazada a su cuenta (también la tuya).
 - **Programación**: vista Mesociclos u Objetivos.
   - Mesociclo: distribución de sesiones (descarga en gris, evaluación/autoevaluación, filas opcionales), ejercicios principales (+ resistencia del mesociclo: capacidad/potencia y método) y microciclo (sesiones, bloques, buscador del repositorio, sugerencia de carga por %RM, bloque de autoevaluación).
   - Microciclo automático: al empezar una semana sin microciclo se copia la anterior con lo realizado; manda lo marcado en ejercicios principales.
 - **Entrenamiento**: registro diario. Antes de registrar una sesión se pide el bienestar y se muestra la *readiness*. Sesión desde el plan, libre o de otro día del microciclo. Similitud con lo planificado, sRPE, resumen semanal (monotonía y tensión de Foster).
-- **Evolución**: fuerza realizada (%RM, cargas), resistencia (gráficas, histórico paginado 5/10/20, Garmin) y registros manuales.
+- **Evolución**: fuerza realizada (%RM; carga realizada y evaluaciones de **cualquier ejercicio principal o secundario**; **Registro de lo realizado** por sesiones de la última semana o del último mes, con ejercicios, similitud, RPE y sRPE), resistencia (gráficas, histórico paginado 5/10/20, Garmin) y registros manuales.
 - **Valoraciones**: VAM (tabla de ritmos), VBT manual (RM por % o Epley, perfil carga-velocidad con VMT) y autoevaluaciones.
-- **Deportistas y usuarios** (gestores): perfiles, cuentas sin perfil, roles (solo admin), **papelera** (restaurar o eliminar definitivamente) y **registro de actividad**. Si no queda ningún perfil, la papelera aparece en la pantalla de bienvenida.
+- **Deportistas y usuarios** (**solo admin**): **entrenador de cada deportista**, todos los perfiles, cuentas sin perfil, poderes de entrenador, **papelera** (restaurar o eliminar definitivamente) y **registro de actividad**. Si no queda ningún perfil, la papelera aparece en la pantalla de bienvenida.
 - **Privacidad**: al crear la cuenta hay que aceptar la política (casilla obligatoria). Quien entra sin haber aceptado la versión vigente (`PRIV_VER`) ve la política y debe aceptarla para continuar; si no acepta, sale. Se registra en `consentimientos`. «Privacidad y mis datos» muestra el texto y descarga un JSON con los datos (propios; el gestor también los del deportista activo).
 - **Menú**: Deportistas y usuarios, Repositorio de ejercicios, Privacidad y mis datos, Vista deportista, Actualizar, Salir.
 
@@ -173,7 +178,8 @@ Antes de proponer un cambio:
 | Fecha | Cambio | PR |
 |---|---|---|
 | 2026-12-08 | Navegación por deportista: fuera de un deportista, «Inicio» (resumen de todos) y «Mis deportistas»; Programación, Entrenamiento, Evolución y Valoraciones se abren pulsando en cada deportista. «Usuarios registrados» en Mis deportistas para añadir cualquier cuenta. | PR #3 |
-| 2026-12-08 | Seguridad y privacidad (auditoría): enlace de perfiles solo con correo confirmado, sin privilegios para `anon`, papelera de perfiles (30 días) y registro de actividad, vídeos solo http/https, supabase-js con versión fija y SRI, CSP, contraseña mínima de 8 en el formulario, aviso al copiar, política de privacidad con consentimiento y descarga de datos. | PR #2 (fusionada; SQL: aplicada `20261208_01`, pendientes `_02` y `_03`) |
+| 2026-12-08 | Seguridad y privacidad (auditoría): enlace de perfiles solo con correo confirmado, sin privilegios para `anon`, papelera de perfiles (30 días) y registro de actividad, vídeos solo http/https, supabase-js con versión fija y SRI, CSP, contraseña mínima de 8 en el formulario, aviso al copiar, política de privacidad con consentimiento y descarga de datos. | PR #2 (SQL `20261208_01`–`_03` aplicado) |
 | 2026-12-08 | CLAUDE.md, manual de usuario y auditoría de seguridad. «Perfiles…» y «Usuarios y permisos» se unen en «Deportistas y usuarios». «Mis deportistas» permite añadir cualquier cuenta registrada. Abrir un deportista lleva a su programación. | PR #1 |
 | 2026-12-08 | Ficha ampliada (deporte, experiencia, lesión, otra información, mesociclos completados); una cuenta por correo; rol entrenador; autoevaluación; objetivos fuera del mesociclo; distribución de sesiones; readiness; repositorio de ejercicios; microciclo automático; menú; nombre «Forja». | directo a `main` (antes de estas reglas) |
 | 2026-12-07 | Versión inicial: planificación, registro, evolución, valoraciones, Supabase y GitHub Pages. | directo a `main` |
+| 2026-12-08 | Entrenador asignado a cada deportista (RLS por entrenador; el admin ve todos; Deportistas y usuarios solo para el admin). Evolución: registro de lo realizado por sesiones (semana/mes) y carga de cualquier ejercicio. | PR #5 (SQL `20261208_04`) |
