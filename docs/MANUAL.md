@@ -1,6 +1,6 @@
-# Manual de usuario · Forja
+# Manual de usuario · ASCENDR
 
-Forja es tu cuaderno de entrenamiento: el entrenador programa y el deportista registra lo que hace. Funciona en el navegador del móvil y del ordenador: **https://aldihelo.github.io/Cuaderno-entrenamiento/**
+ASCENDR (antes «Forja») es tu cuaderno de entrenamiento: el entrenador programa y el deportista registra lo que hace. Funciona en el navegador del móvil y del ordenador: **https://aldihelo.github.io/Cuaderno-entrenamiento/**
 
 Para tenerla como una app, ábrela y elige «Añadir a pantalla de inicio» (móvil) o «Instalar» en la barra de direcciones (ordenador).
 
@@ -85,7 +85,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 **Inicio**: resumen de la semana de todos: sesiones registradas, similitud con el plan, bienestar (con su semáforo frente a lo habitual), carga sRPE, km y avisos. Debajo, la **ficha** de cada uno: edad, estatura, peso, deporte, experiencia, lesión, mesociclos completados, readiness del día, últimos datos de evaluación y últimas 5 sesiones. Pulsa en un deportista para entrar en su ficha.
 
 **Mis deportistas**: la lista de los deportistas que tienes asignados (cuenta, mesociclo y último entreno) con «Abrir ›». El administrador puede cambiar entre **«Asignados a mí»** y **«Todos los deportistas»** (también en Inicio), y tiene «+ Añadir deportista»; lo que crea queda asignado a él.
-- **Usuarios registrados** (administrador): todas las personas que han creado su cuenta en Forja, con un buscador. Pulsa **«+ Añadir como deportista»** para crear su ficha enlazada a su cuenta (puedes añadirte a ti mismo para llevar tu propio entrenamiento). Los que ya son deportistas muestran «Ya es deportista · Abrir».
+- **Usuarios registrados** (administrador): todas las personas que han creado su cuenta en ASCENDR, con un buscador. Pulsa **«+ Añadir como deportista»** para crear su ficha enlazada a su cuenta (puedes añadirte a ti mismo para llevar tu propio entrenamiento). Los que ya son deportistas muestran «Ya es deportista · Abrir».
 
 ### 3.3 Datos del deportista (Resumen de su ficha)
 Nacimiento (mes y año), estatura, peso y fecha del peso (calcula edad e IMC), deporte practicado, experiencia, lesión (sí/no y cuál) y otra información. Se muestran también los mesociclos completados.
