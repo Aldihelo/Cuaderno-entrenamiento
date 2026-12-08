@@ -1,6 +1,7 @@
 "use strict";
 /* ===== Navegación por deportista (entrenador y administrador) =====
-   - Fuera de un deportista solo se ve «Mis deportistas» (y el menú).
+   - Fuera de un deportista se ven «Inicio» (resumen de todos los deportistas) y «Mis deportistas»
+     (lista para abrir cada uno y añadir usuarios registrados).
    - Programación, Entrenamiento, Evolución, Valoraciones y su Resumen se abren pulsando en un deportista
      y muestran solo los datos de ese deportista.
    - En «Mis deportistas» se puede añadir como deportista a cualquier usuario registrado.
@@ -9,6 +10,8 @@ const ATH_TABS=[['inicio','Resumen'],['programacion','Programación'],['entrenam
 const inAthTab=()=>ATH_TABS.some(t=>t[0]===TAB);
 const isGestor=()=>!!ME&&isAdmin()&&!ASATH;
 let KEEPTAB=null,USQ='';
+const TOP_TABS=[['general','Inicio'],['deportistas','Mis deportistas']];
+TABS.push(['general','Inicio']);   // para que route() acepte #general
 
 /* Al cambiar de deportista con el selector dentro de su ficha, se queda en la misma pestaña */
 document.addEventListener('change',e=>{if(e.target.id==='profSel'&&isGestor()&&inAthTab())KEEPTAB=TAB},true);
@@ -22,13 +25,13 @@ function athNav(){const nav=$('#tabs');if(!nav)return;
       ATH_TABS.map(([k,l])=>`<a href="#${k}" class="${k===TAB?'on':''}">${l}</a>`).join('');
     if(ps){ps.style.display='';ps.title='Cambiar de deportista'}
   }else{
-    nav.innerHTML=`<a href="#deportistas" class="${TAB==='deportistas'?'on':''}">Mis deportistas</a>`;
+    nav.innerHTML=TOP_TABS.map(([k,l])=>`<a href="#${k}" class="${k===TAB?'on':''}">${l}</a>`).join('');
     if(ps)ps.style.display='none';if(ub)ub.style.display='none';if(vb)vb.style.display='none';
   }}
 {const _r5=render;render=function(){
   if(isGestor()){const h=location.hash.slice(1);
-    /* al entrar (sin pestaña elegida) se empieza en «Mis deportistas» */
-    if(TAB==='inicio'&&h!=='inicio'){TAB='deportistas';try{history.replaceState(null,'','#deportistas')}catch(e){}}
+    /* al entrar (sin pestaña elegida) se empieza en «Inicio» (resumen de todos) */
+    if(TAB==='inicio'&&h!=='inicio'){TAB='general';try{history.replaceState(null,'','#general')}catch(e){}}
     if(TAB==='deportistas'&&ME&&USERS===null&&!USLOAD){USLOAD=true;loadUsers().then(()=>{USLOAD=false;if(TAB==='deportistas')render()})}}
   _r5();
   if(isGestor()){athNav();
@@ -53,16 +56,32 @@ function regUsersSection(){
 A.addUserAth=d=>{const u=(USERS||[]).find(x=>x.id===d.id);if(!u||profOfUser(u))return;
   confirmM('Añadir como deportista',`Se creará la ficha de ${u.nombre||u.email} (${u.email}) y se abrirá su programación.`,()=>newProfileFor(u.nombre||u.email.split('@')[0],u.email),'Añadir')};
 document.addEventListener('input',e=>{if(e.target.id!=='usQ')return;USQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('#usQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}});
-{const _vd=V.deportistas;V.deportistas=function(){let h=_vd();
-  h=h.replace('Pulsa «Abrir» para ir al perfil.','Pulsa en un deportista para abrir su programación, entrenamiento, evolución y valoraciones.');
-  /* la lista de usuarios registrados va después de la tabla semanal */
-  const k=h.indexOf('<div class="sec"><h2>Ficha de cada deportista');
-  return k<0?h+regUsersSection():h.slice(0,k)+regUsersSection()+h.slice(k)}}
+{const _vd=V.deportistas;
+  /* Inicio: el resumen de todos los deportistas (la vista semanal de siempre) */
+  V.general=function(){let h=_vd();
+    h=h.replace(/<div class="sec row"><button class="btn pri" data-a="profNew">[\s\S]*?<\/div>/,'');
+    h=h.replace('<h1>Mis deportistas</h1>','<h1>Inicio</h1>');
+    h=h.replace('Pulsa «Abrir» para ir al perfil.','Pulsa en un deportista para entrar en su ficha.');
+    h=h.split('añádelos en Inicio del perfil').join('añádelos en el Resumen del deportista');
+    return h};
+  /* Mis deportistas: lista para abrir cada uno y añadir cualquier usuario registrado */
+  V.deportistas=function(){
+    const L=S.order.map(id=>S.profiles[id]).filter(Boolean).map(athSummary);
+    const rows=L.map(x=>`<tr><td><b>${esc(x.p.name)}</b>${bioTxt(x.p)?`<div class="small muted">${esc(bioTxt(x.p))}</div>`:''}</td>
+      <td class="small">${x.p.email?esc(x.p.email)+(x.p.linked?' · <span style="color:var(--ok)">enlazada</span>':' · sin enlazar'):'<span class="muted">sin cuenta</span>'}</td>
+      <td class="small">${x.m?`${esc(x.m.name)}${x.w>=0?` · S${x.w+1}/${x.m.weeks.length}`:` · ${esc(mLabel(x.m))}`}`:'—'}</td>
+      <td class="small">${x.lastLog?fmtD(x.lastLog):'—'}</td>
+      <td><button class="btn sm pri" data-a="openAth" data-id="${x.p.id}">Abrir ›</button></td></tr>`).join('');
+    return `<h1>Mis deportistas</h1><p class="lead">Pulsa en un deportista para entrar en su programación, entrenamiento, evolución y valoraciones.</p>
+     <div class="sec row"><button class="btn pri" data-a="profNew">+ Añadir deportista</button><span class="small muted">Una cuenta registrada o un perfil sin cuenta. También puedes añadirlos desde «Usuarios registrados», más abajo.</span></div>
+     <div class="sec scroll"><table class="t"><thead><tr><th>Deportista</th><th>Cuenta</th><th>Mesociclo</th><th>Último entreno</th><th></th></tr></thead><tbody>
+      ${rows||'<tr><td colspan="5" class="muted" style="padding:16px">Aún no hay deportistas. Añade uno de los usuarios registrados.</td></tr>'}</tbody></table></div>
+     ${regUsersSection()}`}}
 /* sin ningún perfil, app09 no deja pasar estas acciones: se atienden aquí */
 document.addEventListener('click',e=>{if(P)return;const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
   if(!['addUserAth','usersReload'].includes(a)||!A[a])return;if(el.tagName==='BUTTON')e.preventDefault();A[a](el.dataset)});
 /* toda la fila de un deportista abre su ficha */
-document.addEventListener('click',e=>{if(TAB!=='deportistas'||e.target.closest('button,a,input,select,textarea,summary'))return;
+document.addEventListener('click',e=>{if(!['deportistas','general'].includes(TAB)||e.target.closest('button,a,input,select,textarea,summary'))return;
   const tr=e.target.closest('main table.t tbody tr');if(!tr)return;const b=tr.querySelector('[data-a="openAth"]');if(b&&!tr.closest('#regUsers'))b.click()});
 
 document.head.insertAdjacentHTML('beforeend',`<style>
