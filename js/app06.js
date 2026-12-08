@@ -54,29 +54,72 @@ V.valoraciones=()=>{
      ${VAM_PCTS.map(p=>{const v=k*p/100,pace=60/v;return `<tr style="${p===100?'font-weight:700':''}"><td><b>${p} %</b></td><td class="n">${r1(v)}</td><td class="n calc">${mmss(pace)}</td>${SPLITS.map(s=>`<td class="n">${mmss(pace*s/1000)}</td>`).join('')}</tr>`}).join('')}
      </tbody></table></div><p class="small muted">Tiempo de paso = ritmo (min/km) × distancia, igual que en la hoja VAM.</p></div>`:''}`;
   }
-  const ents=[...P.vbt].map((e,i)=>({e,i})).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''));
   const exs=[...new Set(P.vbt.map(e=>e.ex).filter(Boolean))];
   const pick=(P.ui.vbtEx||[]).filter(x=>exs.includes(x));const shown=pick.length?pick:exs.slice(0,3);
-  AFTER.push(()=>lineChart($('#vbtChart'),shown.map(x=>({name:x,pts:P.vbt.filter(e=>e.ex===x&&e.date&&rmBest(e)!=null).map(e=>[+pd(e.date),rmBest(e)])})),{unit:' kg'}));
-  const cmp=exs.map(x=>{const a=P.vbt.filter(e=>e.ex===x&&e.date&&rmBest(e)!=null).sort((p,q)=>p.date.localeCompare(q.date));if(!a.length)return null;const f=rmBest(a[0]),l=rmBest(a.at(-1)),b=Math.max(...a.map(rmBest));return {x,n:a.length,f,l,b,fd:a[0].date,ld:a.at(-1).date}}).filter(Boolean);
-  return head+`<div class="sec card"><h3>Nuevo registro</h3><div class="row" style="margin-top:10px;align-items:end">
-   <label class="f">Fecha<input class="inp" type="date" id="nvDate" value="${fd(today())}"></label>
+  if(exs.length)AFTER.push(()=>lineChart($('#vbtChart'),shown.map(x=>({name:x,pts:vbtRM(x).map(r=>[+pd(r.date),r.rm])})),{unit:' kg'}));
+  const today_=fd(today());
+  const cards=exs.map((x,ci)=>{const ents=P.vbt.map((e,i)=>({e,i})).filter(o=>o.e.ex===x).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')||(N(b.e.load)??0)-(N(a.e.load)??0));
+    const rms=vbtRM(x);const f=rms[0],l=rms.at(-1),best=rms.length?Math.max(...rms.map(r=>r.rm)):null;
+    const qi=(id,l,w,ph='')=>`<label class="f">${l}<input class="inp" style="width:${w}" id="${id}${ci}" inputmode="decimal" placeholder="${ph}"></label>`;
+    return `<div class="card"><div class="row sp"><h3>${esc(x)}</h3><span class="small muted">${ents.length} registro${ents.length===1?'':'s'}${l?` · RM actual <b style="color:var(--ink)">${r1(l.rm)} kg</b> (${fmtD(l.date)})`:''}${rms.length>1?` · ${l.rm>=f.rm?'+':''}${r1((l.rm-f.rm)/f.rm*100)} % desde el primero · mejor ${r1(best)}`:''}</span></div>
+     <div class="row" style="margin-top:8px;align-items:end"><label class="f">Fecha<input class="inp" type="date" id="vqD${ci}" value="${today_}"></label>${qi('vqL','Carga kg','5.5em')}${qi('vqV','Vel. media m/s','5.5em')}${qi('vqI','% int.','4.5em')}${qi('vqP','% PV','4.5em')}${qi('vqE','Reps ef.','4.5em')}${qi('vqT','Reps tot.','4.5em')}<button class="btn pri" data-a="vbtAddTo" data-x="${esc(x)}" data-i="${ci}">+ Añadir registro</button></div>
+     <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:600">Ver y editar los registros (${ents.length})</summary><div class="scroll"><table class="t" style="margin-top:6px"><thead><tr><th>Fecha</th><th class="n">Carga kg</th><th class="n">Vel. media</th><th class="n">% int.</th><th class="n">% PV</th><th class="n">Reps ef.</th><th class="n">Reps tot.</th><th class="n">RM (carga/%)</th><th class="n">RM (Epley)</th><th></th></tr></thead><tbody>
+     ${ents.map(({e,i})=>{const b=`vbt.${i}`;return `<tr><td><input class="ti" type="date" data-b="${b}.date" value="${esc(e.date)}"></td>${['load','vel','int','pv','repE','repT'].map(k=>`<td><input class="ti nr" inputmode="decimal" data-b="${b}.${k}" data-t="n" value="${esc(e[k]??'')}"></td>`).join('')}<td class="n calc">${r1(rmFromInt(e))}</td><td class="n calc">${r1(rmFromReps(e))}</td><td><button class="btn sm ghost" data-a="vbtDel" data-i="${i}" aria-label="Eliminar">✕</button></td></tr>`}).join('')}
+     </tbody></table></div><p class="small muted" style="margin:6px 0 0"><button class="btn sm ghost" data-a="vbtRename" data-x="${esc(x)}">Renombrar ejercicio…</button></p></details></div>`}).join('');
+  return head+`<div class="sec card"><div class="row sp"><h3>Nuevo ejercicio</h3><label class="btn" style="cursor:pointer"><input type="file" id="vbtCsv" accept=".csv,.txt" style="position:absolute;opacity:0;width:1px;height:1px">Importar CSV del encoder (ADR u otro)</label></div><p class="small muted" style="margin:2px 0 0">Para añadir datos a un ejercicio que ya existe, usa «+ Añadir registro» en su tarjeta.</p><div class="row" style="margin-top:10px;align-items:end">
+   <label class="f">Fecha<input class="inp" type="date" id="nvDate" value="${today_}"></label>
    <label class="f">Ejercicio<input class="inp" style="width:12em" id="nvEx" list="vbtList"></label>
-   <label class="f">% intensidad<input class="inp" style="width:6em" id="nvInt" inputmode="decimal"></label>
    <label class="f">Carga (kg)<input class="inp" style="width:6em" id="nvLoad" inputmode="decimal"></label>
+   <label class="f">Vel. media (m/s)<input class="inp" style="width:6em" id="nvVel" inputmode="decimal"></label>
+   <label class="f">% intensidad<input class="inp" style="width:6em" id="nvInt" inputmode="decimal"></label>
    <label class="f">% PV<input class="inp" style="width:5em" id="nvPv" inputmode="decimal"></label>
    <label class="f">Reps efectivas<input class="inp" style="width:6em" id="nvE" inputmode="numeric"></label>
    <label class="f">Reps totales<input class="inp" style="width:6em" id="nvT" inputmode="numeric"></label>
-   <button class="btn pri" data-a="vbtAdd">Añadir</button></div></div>
-  <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-   <div class="card"><h3>RM estimado en el tiempo</h3><div class="chips" style="margin-top:8px">${exs.map(x=>`<button class="chip ${shown.includes(x)?'on':''}" data-a="vbtPick" data-v="${esc(x)}">${esc(x)}</button>`).join('')||'<span class="muted small">Añade registros para ver la evolución.</span>'}</div><div class="fig"><svg id="vbtChart"></svg></div>
-    <div class="legend">${shown.map((x,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(x)}</span>`).join('')}</div></div>
-   <div class="card"><h3>Comparativa</h3>${cmp.length?`<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>Ejercicio</th><th class="n">Registros</th><th class="n">Primer RM</th><th class="n">Último RM</th><th class="n">Cambio</th><th class="n">Mejor</th></tr></thead><tbody>${cmp.map(c=>`<tr><td><b>${esc(c.x)}</b></td><td class="n">${c.n}</td><td class="n">${r1(c.f)} <span class="small muted">${fmtD(c.fd)}</span></td><td class="n">${r1(c.l)} <span class="small muted">${fmtD(c.ld)}</span></td><td class="n calc" style="color:${c.l>=c.f?'var(--ok)':'var(--bad)'}">${c.l>=c.f?'+':''}${r1((c.l-c.f)/c.f*100)} %</td><td class="n">${r1(c.b)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Sin datos para comparar.</p>'}
-   <p class="small muted">RM estimado = carga ÷ % de intensidad. Si no hay % de intensidad, se usa la fórmula de Epley con las repeticiones totales posibles: carga × (1 + reps totales / 30).</p></div></div>
-  <div class="sec scroll"><table class="t"><thead><tr><th>Fecha</th><th>Ejercicio</th><th class="n">% int.</th><th class="n">Carga kg</th><th class="n">% PV</th><th class="n">Reps ef.</th><th class="n">Reps tot.</th><th class="n">RM (carga/%)</th><th class="n">RM (Epley)</th><th></th></tr></thead><tbody>
-  ${ents.map(({e,i})=>{const b=`vbt.${i}`;return `<tr><td><input class="ti" type="date" data-b="${b}.date" value="${esc(e.date)}"></td><td><input class="ti w" list="vbtList" data-b="${b}.ex" value="${esc(e.ex)}"></td>${['int','load','pv','repE','repT'].map(k=>`<td><input class="ti nr" inputmode="decimal" data-b="${b}.${k}" data-t="n" value="${esc(e[k]??'')}"></td>`).join('')}<td class="n calc">${r1(rmFromInt(e))}</td><td class="n calc">${r1(rmFromReps(e))}</td><td><button class="btn sm ghost" data-a="vbtDel" data-i="${i}">✕</button></td></tr>`}).join('')||'<tr><td colspan="10" class="muted" style="padding:16px">Sin registros VBT.</td></tr>'}
-  </tbody></table></div><datalist id="vbtList">${[...new Set([...exs,...P.mesos.flatMap(m=>m.main.map(e=>e.name))].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+   <button class="btn pri" data-a="vbtAdd">Crear</button></div></div>
+  ${exs.length?`<div class="sec card"><h3>RM estimado en el tiempo</h3><div class="chips" style="margin-top:8px">${exs.map(x=>`<button class="chip ${shown.includes(x)?'on':''}" data-a="vbtPick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="fig"><svg id="vbtChart"></svg></div>
+    <div class="legend">${shown.map((x,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(x)}</span>`).join('')}</div>
+    <p class="small muted" style="margin:6px 0 0">RM estimado = carga ÷ % de intensidad. Si no hay % de intensidad, fórmula de Epley con las repeticiones totales posibles: carga × (1 + reps totales / 30). Si un día hay varios registros del mismo ejercicio se toma el RM más alto.</p></div>
+   <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">${cards}</div>`:'<div class="empty sec">Aún no hay ejercicios. Crea el primero o importa un CSV del encoder.</div>'}
+  <datalist id="vbtList">${[...new Set([...exs,...P.mesos.flatMap(m=>m.main.map(e=>e.name))].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 };
+/* VBT: RM por día, añadir a un ejercicio existente, renombrar */
+function vbtRM(x){const by={};P.vbt.forEach(e=>{if(e.ex!==x||!e.date)return;const r=rmBest(e);if(r==null)return;if(by[e.date]==null||r>by[e.date])by[e.date]=r});return Object.keys(by).sort().map(d=>({date:d,rm:by[d]}))}
+const vbtNum=id=>{const el=$(id);return el?N(String(el.value).replace(',','.')):null};
+XA.vbtAdd=()=>{const ex=$('#nvEx').value.trim();if(!ex){$('#nvEx').focus();return}
+  mut(()=>P.vbt.push({id:uid(),date:$('#nvDate').value||fd(today()),ex,load:vbtNum('#nvLoad'),vel:vbtNum('#nvVel'),int:vbtNum('#nvInt'),pv:vbtNum('#nvPv'),repE:vbtNum('#nvE'),repT:vbtNum('#nvT')}))};
+XA.vbtAddTo=d=>{const i=d.i,g=k=>vbtNum('#'+k+i);const rec={id:uid(),date:$('#vqD'+i).value||fd(today()),ex:d.x,load:g('vqL'),vel:g('vqV'),int:g('vqI'),pv:g('vqP'),repE:g('vqE'),repT:g('vqT')};
+  if([rec.load,rec.vel,rec.int,rec.pv,rec.repE,rec.repT].every(v=>v==null)){$('#vqL'+i).focus();return}mut(()=>P.vbt.push(rec))};
+XA.vbtRename=d=>modal('Renombrar ejercicio',`<label class="f">Nombre<input class="inp" id="rnX" value="${esc(d.x)}"></label>`,[{l:'Cancelar'},{l:'Guardar',pri:true,f:r=>{const n=r.querySelector('#rnX').value.trim();if(!n)return false;mut(()=>P.vbt.forEach(e=>{if(e.ex===d.x)e.ex=n}))}}]);
+/* importación CSV de encoders (ADR, Vitruve, etc.) */
+function parseCSV(txt){txt=txt.replace(/^﻿/,'');const first=txt.split(/\r?\n/).find(l=>l.trim())||'';const cnt=c=>(first.match(new RegExp('\\'+c,'g'))||[]).length;
+  const sep=[';',',','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];if(q){if(ch==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(c=>c.trim()))rows.push(row.map(c=>c.trim()));row=[]}else cur+=ch}
+  row.push(cur);if(row.some(c=>c.trim()))rows.push(row.map(c=>c.trim()));return rows}
+const csvNum=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return null;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'');v=v.replace(',','.').replace(/[^\d.\-]/g,'');return v===''||isNaN(+v)?null:+v};
+function csvDate(v){v=String(v||'').trim();let m;if((m=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/)))return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if((m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))){let y=+m[3];if(y<100)y+=2000;return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}const d=new Date(v);return isNaN(d)?null:fd(d)}
+const CSVF=[['date','Fecha',/fecha|date|d[ií]a|day|time/i],['ex','Ejercicio',/ejerc|exerc|movim|lift/i],['load','Carga (kg)',/carga|load|peso|weight|kg/i],['vel','Velocidad media (m/s)',/(vel|veloc|speed).*(media|mean|avg|prom)|mean.*vel|^mv$|^v\.?\s?media|mcv|mpv/i],['set','Serie',/serie|^set/i],['rep','Repetición',/^rep|repet/i]];
+let CSVDATA=null;
+async function vbtCsvOpen(file){const rows=parseCSV(await file.text());if(rows.length<2){modal('No se pudo leer el CSV','<p>El archivo no tiene filas de datos.</p>',[{l:'Vale',pri:true}]);return}
+  const hdr=rows[0],data=rows.slice(1);CSVDATA={hdr,data,name:file.name};
+  const guess=f=>{const re=CSVF.find(x=>x[0]===f)[2];let i=hdr.findIndex(h=>re.test(h));if(f==='load'&&i>=0&&/vel/i.test(hdr[i]))i=-1;return i};
+  const sel=(f,l)=>{const g=guess(f);return `<label class="f">${l}<select class="inp" id="cm_${f}"><option value="-1">— No está en el archivo —</option>${hdr.map((h,i)=>`<option value="${i}" ${i===g?'selected':''}>${esc(h||'Columna '+(i+1))}</option>`).join('')}</select></label>`};
+  const prev=`<div class="scroll" style="max-height:180px;overflow:auto"><table class="t"><thead><tr>${hdr.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${data.slice(0,5).map(r=>`<tr>${r.map(c=>`<td class="small">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  modal('Importar CSV del encoder',`<p class="small muted" style="margin:0">${esc(file.name)} · ${data.length} filas. Indica qué columna corresponde a cada dato (las he intentado reconocer solas).</p>${prev}
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${CSVF.map(([f,l])=>sel(f,l)).join('')}</div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px"><label class="f">Ejercicio (si no viene en el archivo)<input class="inp" id="cm_exTxt" list="vbtList" placeholder="Sentadilla"></label><label class="f">Fecha (si no viene en el archivo)<input class="inp" type="date" id="cm_dTxt" value="${fd(today())}"></label></div>
+   <label class="row small" style="gap:6px;font-weight:600"><input type="checkbox" class="ck" id="cm_best" checked>Guardar solo la mejor repetición (mayor velocidad media) de cada carga y día</label>`,
+   [{l:'Cancelar'},{l:'Importar',pri:true,f:r=>vbtCsvImport(r)}])}
+function vbtCsvImport(r){const c=f=>+r.querySelector('#cm_'+f).value;const exT=r.querySelector('#cm_exTxt').value.trim(),dT=r.querySelector('#cm_dTxt').value,best=r.querySelector('#cm_best').checked;
+  if(c('load')<0&&c('vel')<0){alertTxt(r,'Elige al menos la columna de carga o la de velocidad.');return false}if(c('ex')<0&&!exT){alertTxt(r,'Indica el ejercicio.');return false}
+  let recs=CSVDATA.data.map(row=>({date:c('date')>=0?csvDate(row[c('date')]):dT,ex:c('ex')>=0?row[c('ex')]:exT,load:c('load')>=0?csvNum(row[c('load')]):null,vel:c('vel')>=0?csvNum(row[c('vel')]):null})).filter(x=>x.ex&&x.date&&(x.load!=null||x.vel!=null));
+  if(best){const by={};recs.forEach(x=>{const k=x.date+'|'+nk(x.ex)+'|'+x.load;if(!by[k]||(x.vel??-1)>(by[k].vel??-1))by[k]=x});recs=Object.values(by)}
+  if(!recs.length){alertTxt(r,'No se ha encontrado ninguna fila válida con esas columnas.');return false}
+  const names={};P.vbt.forEach(e=>{if(e.ex)names[nk(e.ex)]=e.ex});
+  mut(()=>recs.forEach(x=>P.vbt.push({id:uid(),date:x.date,ex:names[nk(x.ex)]||x.ex,load:x.load,vel:x.vel!=null?+x.vel.toFixed(3):null,int:null,pv:null,repE:null,repT:null,src:'csv'})));
+  setTimeout(()=>modal('CSV importado',`<p>Se han añadido ${recs.length} registro${recs.length>1?'s':''} a VBT.</p>`,[{l:'Vale',pri:true}]),50)}
+function alertTxt(r,t){let p=r.querySelector('#cm_err');if(!p){p=document.createElement('p');p.id='cm_err';p.className='small';p.style.cssText='color:var(--bad);font-weight:700;margin:0';r.querySelector('.box').insertBefore(p,r.querySelector('.box .row:last-child'))}p.textContent=t}
+document.addEventListener('change',e=>{if(e.target.id==='vbtCsv'&&P&&e.target.files[0]){vbtCsvOpen(e.target.files[0]);e.target.value=''}});
 
 /* ---------- render ---------- */
 function render(){
