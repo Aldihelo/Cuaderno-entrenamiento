@@ -79,7 +79,7 @@ function barChart(el,items,o={}){
 }
 
 /* ---------- vistas ---------- */
-const TABS=[['inicio','Inicio'],['programacion','Programación'],['entrenamiento','Entrenamiento'],['evolucion','Evolución'],['valoraciones','Valoraciones']];
+const TABS=[['inicio','Inicio'],['deportistas','Mis deportistas'],['programacion','Programación'],['entrenamiento','Entrenamiento'],['evolucion','Evolución'],['valoraciones','Valoraciones']];
 const TABS_ATH=[['inicio','Inicio'],['entrenamiento','Entrenamiento']];
 const tabs=()=>isAdmin()?TABS:TABS_ATH;
 const ALIAS={planificacion:['programacion','progTab','dist'],ejercicios:['programacion','progTab','ej'],microciclo:['programacion','progTab','micro'],carga:['entrenamiento','entTab','hist'],objetivos:['programacion','progTab','obj'],resistencia:['evolucion','evoTab','resistencia'],manual:['evolucion','evoTab','manual']};
@@ -113,7 +113,7 @@ V.inicio=()=>{
    <div class="tile"><b>${ws.planned?`${ws.done+ws.swap}/${ws.planned}`:'—'}</b><span>sesiones registradas esta semana${ws.sim!=null?` · similitud ${Math.round(ws.sim)} %`:''}</span></div>
    <div class="tile"><b>${last?dd(pd(last.r.date),today())+' d':'—'}</b><span>desde el último entreno de resistencia</span></div>
    <div class="tile"><b>${r1(kmW)} km</b><span>esta semana${kmP?` · ${kmW>=kmP?'+':''}${r1((kmW-kmP)/kmP*100)} % vs anterior (${r1(kmP)} km)`:''}</span></div>
-   <div class="tile"><b>${lastCi?r1(ciScore(lastCi)):'—'}</b><span>última puntuación de bienestar${lastCi?' · '+fmtD(lastCi.date):''}</span></div>
+   <div class="tile"><b style="color:${lastCi&&ciTL(lastCi).col!=='var(--line)'?ciTL(lastCi).col:'inherit'}">${lastCi?r1(ciScore(lastCi)):'—'}</b><span>último bienestar${lastCi?' · '+fmtD(lastCi.date)+' · '+esc(ciTL(lastCi).txt.toLowerCase()):''}</span></div>
    <div class="tile"><b>${g.filter(x=>x.status==='ok').length}/${g.length}</b><span>objetivos del mesociclo cumplidos</span></div>
   </div>
   <div class="sec card"><h3>Mesociclos</h3><div class="tl" style="margin-top:8px">${tl}</div>
