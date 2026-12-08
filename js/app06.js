@@ -10,26 +10,32 @@ async function importFiles(files){const got=[];for(const f of files){try{const t
 function trackCard(){return ''}
 
 V.manual=()=>{
-  const ents=[...P.manual].map((e,i)=>({e,i})).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''));
-  const disp={};P.manual.forEach(e=>{const k=nk(e.concept);if(k)disp[k]=disp[k]||e.concept});const keys=Object.keys(disp);
-  let pick=(P.ui.manEx||[]).filter(k=>keys.includes(k));if(!pick.length)pick=keys.slice(0,1);
-  AFTER.push(()=>lineChart($('#manChart'),pick.map(k=>{const u=P.manual.find(e=>nk(e.concept)===k&&e.unit)?.unit;return {name:disp[k],unit:u?' '+u:'',pts:P.manual.filter(e=>nk(e.concept)===k&&e.date&&N(e.value)!=null).map(e=>[+pd(e.date),N(e.value)])}})));
-  const stats=keys.map(k=>{const a=P.manual.filter(e=>nk(e.concept)===k&&e.date&&N(e.value)!=null).sort((x,y)=>x.date.localeCompare(y.date));if(!a.length)return null;const f=N(a[0].value),l=N(a.at(-1).value);return {k,n:a.length,f,l,fd:a[0].date,ld:a.at(-1).date,u:a.find(e=>e.unit)?.unit||''}}).filter(Boolean);
-  return `<div class="sec card"><h3>Nuevo registro manual</h3><div class="row" style="margin-top:10px;align-items:end">
-    <label class="f">Fecha<input class="inp" type="date" id="mnDate" value="${fd(today())}"></label>
+  const disp={},unit={};P.manual.forEach(e=>{const k=nk(e.concept);if(!k)return;disp[k]=disp[k]||e.concept;if(e.unit&&!unit[k])unit[k]=e.unit});const keys=Object.keys(disp);
+  const today_=fd(today());
+  const cards=keys.map((k,ci)=>{const ents=P.manual.map((e,i)=>({e,i})).filter(x=>nk(x.e.concept)===k).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||''));
+    const num=ents.filter(x=>x.e.date&&N(x.e.value)!=null).map(x=>x.e).sort((a,b)=>a.date.localeCompare(b.date));const u=unit[k]||'';
+    const f=num.length?N(num[0].value):null,l=num.length?N(num.at(-1).value):null;
+    if(num.length)AFTER.push(()=>lineChart($('#manC'+ci),[{name:disp[k],unit:u?' '+u:'',pts:num.map(e=>[+pd(e.date),N(e.value)])}]));
+    return `<div class="card"><div class="row sp"><h3>${esc(disp[k])}${u?` <span class="small muted" style="font-weight:500">(${esc(u)})</span>`:''}</h3><span class="small muted">${num.length} registro${num.length===1?'':'s'}${l!=null?` · último <b style="color:var(--ink)">${r2(l)} ${esc(u)}</b>`:''}${num.length>1&&f?` · ${(l>=f?'+':'')+r1((l-f)/Math.abs(f)*100)} % desde el primero`:''}</span></div>
+     ${num.length?`<div class="fig" style="min-height:200px"><svg id="manC${ci}"></svg></div>`:''}
+     <div class="row" style="margin-top:8px;align-items:end"><label class="f">Fecha<input class="inp" type="date" id="mqD${ci}" value="${today_}"></label><label class="f">Nuevo valor${u?' ('+esc(u)+')':''}<input class="inp" style="width:7em" id="mqV${ci}" inputmode="decimal"></label><label class="f" style="flex:1 1 160px">Nota<input class="inp" id="mqN${ci}"></label><button class="btn pri" data-a="manAddTo" data-k="${esc(k)}" data-i="${ci}">+ Añadir valor</button></div>
+     <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:600">Ver y editar los registros (${ents.length})</summary><div class="scroll"><table class="t" style="margin-top:6px"><thead><tr><th>Fecha</th><th class="n">Valor</th><th>Nota</th><th></th></tr></thead><tbody>
+     ${ents.map(({e,i})=>`<tr><td><input class="ti" type="date" data-b="manual.${i}.date" value="${esc(e.date)}"></td><td><input class="ti nr" inputmode="decimal" data-b="manual.${i}.value" data-t="n" value="${esc(e.value??'')}"></td><td><input class="ti xw" data-b="manual.${i}.note" value="${esc(e.note)}"></td><td><button class="btn sm ghost" data-a="manDel" data-i="${i}" aria-label="Eliminar">✕</button></td></tr>`).join('')}
+     </tbody></table></div><p class="small muted" style="margin:6px 0 0">Para cambiar el nombre o la unidad de todo el concepto: <button class="btn sm ghost" data-a="manRename" data-k="${esc(k)}">Renombrar concepto…</button></p></details></div>`}).join('');
+  return `<div class="sec card"><h3>Nuevo concepto</h3><p class="small muted" style="margin:2px 0 0">Para añadir más datos a un concepto que ya existe, usa «+ Añadir valor» en su tarjeta.</p><div class="row" style="margin-top:10px;align-items:end">
     <label class="f" style="flex:1 1 200px">Concepto<input class="inp" id="mnC" list="manList" placeholder="Peso corporal, CMJ, dolor…"></label>
-    <label class="f">Valor<input class="inp" style="width:7em" id="mnV" inputmode="decimal"></label>
     <label class="f">Unidad<input class="inp" style="width:6em" id="mnU" placeholder="kg, cm…"></label>
-    <label class="f" style="flex:1 1 200px">Nota<input class="inp" id="mnN"></label>
-    <button class="btn pri" data-a="manAdd">Añadir</button></div></div>
-  <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))">
-   <div class="card"><h3>Evolución</h3><div class="chips" style="margin-top:8px">${keys.map(k=>`<button class="chip ${pick.includes(k)?'on':''}" data-a="manPick" data-v="${esc(k)}">${esc(disp[k])}</button>`).join('')||'<span class="small muted">Añade un registro para ver su evolución.</span>'}</div><div class="fig"><svg id="manChart"></svg></div>
-    <div class="legend">${pick.map((k,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(disp[k])}</span>`).join('')}</div></div>
-   <div class="card"><h3>Resumen por concepto</h3>${stats.length?`<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>Concepto</th><th class="n">Registros</th><th class="n">Primero</th><th class="n">Último</th><th class="n">Cambio</th></tr></thead><tbody>${stats.map(s=>`<tr><td><b>${esc(disp[s.k])}</b></td><td class="n">${s.n}</td><td class="n">${r2(s.f)} ${esc(s.u)} <span class="small muted">${fmtD(s.fd)}</span></td><td class="n">${r2(s.l)} ${esc(s.u)} <span class="small muted">${fmtD(s.ld)}</span></td><td class="n calc">${s.f?(s.l>=s.f?'+':'')+r1((s.l-s.f)/Math.abs(s.f)*100)+' %':'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Sin datos.</p>'}</div></div>
-  <div class="sec scroll"><table class="t"><thead><tr><th>Fecha</th><th>Concepto</th><th class="n">Valor</th><th>Unidad</th><th>Nota</th><th></th></tr></thead><tbody>
-  ${ents.map(({e,i})=>`<tr><td><input class="ti" type="date" data-b="manual.${i}.date" value="${esc(e.date)}"></td><td><input class="ti w" list="manList" data-b="manual.${i}.concept" value="${esc(e.concept)}"></td><td><input class="ti nr" inputmode="decimal" data-b="manual.${i}.value" data-t="n" value="${esc(e.value??'')}"></td><td><input class="ti" style="min-width:4em" data-b="manual.${i}.unit" value="${esc(e.unit)}"></td><td><input class="ti xw" data-b="manual.${i}.note" value="${esc(e.note)}"></td><td><button class="btn sm ghost" data-a="manDel" data-i="${i}" aria-label="Eliminar">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted" style="padding:16px">Sin registros manuales.</td></tr>'}
-  </tbody></table></div><datalist id="manList">${Object.values(disp).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+    <label class="f">Fecha<input class="inp" type="date" id="mnDate" value="${today_}"></label>
+    <label class="f">Primer valor<input class="inp" style="width:7em" id="mnV" inputmode="decimal"></label>
+    <label class="f" style="flex:1 1 160px">Nota<input class="inp" id="mnN"></label>
+    <button class="btn pri" data-a="manAdd">Crear</button></div></div>
+  ${keys.length?`<div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))">${cards}</div>`:'<div class="empty sec">Aún no hay conceptos. Crea el primero arriba.</div>'}
+  <datalist id="manList">${Object.values(disp).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 };
+XA.manAddTo=d=>{const i=d.i,k=d.k;const v=N(($('#mqV'+i).value||'').replace(',','.'));if(v==null){$('#mqV'+i).focus();return}const ex=P.manual.find(e=>nk(e.concept)===k);if(!ex)return;
+  mut(()=>P.manual.push({id:uid(),date:$('#mqD'+i).value||fd(today()),concept:ex.concept,value:v,unit:ex.unit||'',note:$('#mqN'+i).value}))};
+XA.manRename=d=>{const ex=P.manual.find(e=>nk(e.concept)===d.k);if(!ex)return;const u=(P.manual.find(e=>nk(e.concept)===d.k&&e.unit)||{}).unit||'';
+  modal('Renombrar concepto',`<label class="f">Nombre<input class="inp" id="rnC" value="${esc(ex.concept)}"></label><label class="f">Unidad<input class="inp" id="rnU" value="${esc(u)}"></label>`,[{l:'Cancelar'},{l:'Guardar',pri:true,f:r=>{const c=r.querySelector('#rnC').value.trim(),uu=r.querySelector('#rnU').value.trim();if(!c)return false;mut(()=>P.manual.forEach(e=>{if(nk(e.concept)===d.k){e.concept=c;e.unit=uu}}))}}])};
 
 V.valoraciones=()=>{
   const sub=P.ui.valTab||'vam';
