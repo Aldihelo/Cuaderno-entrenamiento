@@ -39,3 +39,27 @@ A.setRol=d=>{if(!isSuper())return;const u=(USERS||[]).find(x=>x.id===d.id);if(!u
 function usersMenuUI(){const m=$('#topMenu');if(!m)return;let b=$('#usersBtn');if(!b){b=document.createElement('button');b.id='usersBtn';b.className='tb';b.dataset.a='go';b.dataset.v='usuarios';b.textContent='Usuarios y permisos';const rp=$('#repoBtn');if(rp)rp.after(b);else m.prepend(b)}b.style.display=ME&&isSuper()?'':'none'}
 {const _r3=render;render=function(){_r3();usersMenuUI()}}
 {const _go3=A.go;A.go=d=>{if(d.v==='usuarios')USERS=null;_go3(d)}}
+
+/* ---------- ficha del deportista: deporte, experiencia, lesión, otra información y mesociclos completados ---------- */
+const mesosDone=p=>(p.mesos||[]).filter(m=>mStatus(m)==='past').length;
+function bioExtraTxt(p,full){const b=BIO(p),n=mesosDone(p);const out=[];if(b.sport)out.push(b.sport);if(b.exp)out.push('experiencia: '+b.exp);
+  if(full&&b.injury==='si')out.push('lesión: sí'+(b.injuryTxt?' ('+b.injuryTxt+')':''));else if(full&&b.injury==='no')out.push('sin lesión');
+  out.push(n+' mesociclo'+(n===1?'':'s')+' completado'+(n===1?'':'s'));return out.join(' · ')}
+{const _bc=bioCard;bioCard=function(){if(!isAdmin()){const t=[bioTxt(P),bioExtraTxt(P,false)].filter(Boolean).join(' · ');return t?`<p class="small muted" style="margin:4px 0 0">${esc(t)}</p>`:''}
+  const b=BIO(P),n=mesosDone(P);const tot=(P.mesos||[]).length;
+  const extra=`<div class="row" style="margin-top:12px;align-items:end">
+   <label class="f" style="flex:1 1 180px">Deporte practicado<input class="inp" data-b="bio.sport" value="${esc(b.sport||'')}" placeholder="Atletismo, fútbol, CrossFit…"></label>
+   <label class="f" style="flex:1 1 160px">Experiencia<input class="inp" data-b="bio.exp" value="${esc(b.exp||'')}" placeholder="p. ej. 5 años, 2 en fuerza"></label>
+   <label class="f">¿Lesión?<select class="inp" style="width:auto" data-b="bio.injury"><option value="" ${!b.injury?'selected':''}>—</option><option value="no" ${b.injury==='no'?'selected':''}>No</option><option value="si" ${b.injury==='si'?'selected':''}>Sí</option></select></label>
+   ${b.injury==='si'?`<label class="f" style="flex:2 1 240px">Lesión: cuál, desde cuándo, limitaciones<input class="inp" data-b="bio.injuryTxt" value="${esc(b.injuryTxt||'')}"></label>`:''}
+   <div class="f" style="font-size:13px;color:var(--mut);font-weight:600">Mesociclos completados<b style="font-size:20px;color:var(--ink);min-height:40px;display:flex;align-items:center">${n}${tot?` <span class="small muted" style="font-weight:500;margin-left:6px">de ${tot}</span>`:''}</b></div></div>
+   <label class="f" style="margin-top:10px">Otra información<textarea class="inp" style="min-height:56px" data-b="bio.notes" placeholder="Objetivos personales, disponibilidad, material, observaciones…">${esc(b.notes||'')}</textarea></label>`;
+  const h=_bc();const k=h.lastIndexOf('</div>');return k<0?h+extra:h.slice(0,k)+extra+h.slice(k)}}
+{const _ad2=athDetail;athDetail=function(p){const h=_ad2(p);const b=BIO(p);const line=`<p class="small" style="margin:0 0 6px">${esc(bioExtraTxt(p,false))}${b.injury==='si'?` · <b style="color:var(--bad)">Lesión${b.injuryTxt?': '+esc(b.injuryTxt):''}</b>`:''}</p>${b.notes?`<p class="small muted" style="margin:0 0 8px;white-space:pre-wrap">${esc(b.notes)}</p>`:''}`;
+  const h2=(b.sport||b.exp||b.injury||b.notes)?h.replace('Sin datos personales (añádelos en Inicio del perfil)','Sin edad, estatura ni peso'):h;const k=h2.indexOf('<div class="small" style="font-weight:700;margin-bottom:4px">Evaluación</div>');return k<0?h2:h2.slice(0,k)+line+h2.slice(k)}}
+
+/* ---------- una sola cuenta por correo ---------- */
+/* Supabase ya impide duplicados, pero si el correo existe devuelve un «éxito» simulado (identities vacío) para no revelar cuentas: lo convertimos en un aviso claro */
+function guardSignUp(){if(!sb||!sb.auth||sb.auth.__dupGuard)return !!(sb&&sb.auth&&sb.auth.__dupGuard);try{const _su=sb.auth.signUp.bind(sb.auth);
+  sb.auth.signUp=async o=>{const r=await _su(o);const u=r&&r.data&&r.data.user;if(!r.error&&u&&Array.isArray(u.identities)&&u.identities.length===0)return {data:{user:null,session:null},error:{message:'User already registered'}};return r};sb.auth.__dupGuard=true}catch(e){console.error(e)}return true}
+{let n=0;const t=setInterval(()=>{if(guardSignUp()||++n>200)clearInterval(t)},50)}
