@@ -1,9 +1,30 @@
 "use strict";
+/* ---------- semáforo de bienestar (z-score frente a la línea base propia) ---------- */
+const BASE_DAYS=28,BASE_MIN=7,SD_MIN=0.5;
+const WFIELDS=[['fatigue','Fatiga'],['sleepQty','Sueño cant.'],['sleepQual','Sueño cal.'],['stress','Estrés'],['painPre','Dolor / agujetas']];
+const sdOf=v=>{if(v.length<2)return 0;const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1))};
+const prevCi=(date,days)=>{const d0=fd(addD(pd(date),-days));return P.ci.filter(r=>r.date&&r.date<date&&r.date>=d0)};
+function ciBase(date){const v=prevCi(date,BASE_DAYS).map(r=>ciScore(r)).filter(x=>x!=null);if(v.length<BASE_MIN)return {n:v.length};const m=v.reduce((a,b)=>a+b,0)/v.length;return {n:v.length,m,sd:Math.max(sdOf(v),SD_MIN)}}
+function ciTL(r){const sc=r?ciScore(r):null;if(sc==null)return {sc:null,col:'var(--line)',txt:'SD',lab:'Faltan datos para la puntuación'};const B=ciBase(r.date);
+  if(B.m==null)return {sc,col:scoreColor(sc),txt:'Sin línea base',lab:`Sin línea base todavía (${B.n} de ${BASE_MIN} días en las últimas 4 semanas): se usan umbrales fijos`,fixed:true};
+  const z=(sc-B.m)/B.sd;const col=z>=-0.5?'var(--ok)':z>=-1.5?'var(--warn)':'var(--bad)';
+  return {sc,z,m:B.m,sd:B.sd,n:B.n,col,txt:z>=-0.5?'Normal':z>=-1.5?'Por debajo de lo habitual':'Muy por debajo de lo habitual',lab:`z = ${z>=0?'+':''}${r2(z)} · habitual ${r2(B.m)} ± ${r2(B.sd)} (${B.n} días)`}}
+const itemHab=(k,date)=>{const v=prevCi(date,BASE_DAYS).map(r=>N(r[k])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function hrvStatus(date){const ln=r=>N(r.hrv)>0?Math.log(N(r.hrv)):null;
+  const wk=P.ci.filter(r=>r.date&&r.date<=date&&r.date>fd(addD(pd(date),-7))).map(ln).filter(x=>x!=null);
+  const base=P.ci.filter(r=>r.date&&r.date<=date&&r.date>fd(addD(pd(date),-60))).map(ln).filter(x=>x!=null);
+  if(wk.length<3||base.length<10)return {ok:false,n:base.length,txt:`Línea base de HRV en construcción (${base.length}/10 días con HRV)`};
+  const m7=wk.reduce((a,b)=>a+b,0)/wk.length,m=base.reduce((a,b)=>a+b,0)/base.length,swc=0.5*sdOf(base);
+  const st=m7<m-swc?'low':m7>m+swc?'high':'ok';
+  return {ok:true,m7,lo:m-swc,hi:m+swc,st,col:st==='ok'?'var(--ok)':st==='low'?'var(--warn)':'var(--blue)',txt:`HRV media 7 días: ln ${r2(m7)} · normal ${r2(m-swc)}–${r2(m+swc)} → ${st==='ok'?'dentro de lo normal':st==='low'?'por debajo de lo normal':'por encima de lo normal'}`}}
+const tlBadge=(t,big)=>`<span class="score" title="${esc(t.lab)}" style="background:${t.col};${t.sc==null?'color:var(--mut)':''}${big?';font-size:20px':''}">${t.sc==null?'SD':r2(t.sc)}</span>`;
 function wellness(date){const i=P.ci.findIndex(r=>r.date===date);
-  if(i<0)return `<div class="card"><div class="row sp"><div><h3>Bienestar del día</h3><p class="small muted" style="margin:2px 0 0">HRV, fatiga, sueño, estrés y dolor (carga interna)</p></div><button class="btn pri" data-a="ciAddDate" data-v="${date}">Registrar bienestar</button></div></div>`;
-  const r=P.ci[i],b=`ci.${i}`,sc=ciScore(r);const alt=N(r.hrv)!=null?ciScore(r,!useHrv()):null;const f=(k,l,ph='SD')=>`<label class="f">${l}<input class="inp" style="width:5.5em" inputmode="decimal" data-b="${b}.${k}" data-t="n" value="${esc(r[k]??'')}" placeholder="${ph}"></label>`;
-  return `<div class="card"><div class="row sp"><h3>Bienestar del día</h3><div class="row">${hrvToggle()}<span class="score" style="background:${scoreColor(sc)};${sc==null?'color:var(--mut)':''};font-size:20px">${sc==null?'SD':r2(sc)}</span>${alt!=null?`<span class="small muted">${useHrv()?'sin':'con'} HRV: ${r2(alt)}</span>`:''}</div></div>
-   <div class="row" style="margin-top:10px;align-items:end">${f('hrv','HRV (opcional)','—')}${f('fatigue','Fatiga')}${f('sleepQty','Sueño cant.')}${f('sleepQual','Sueño cal.')}${f('stress','Estrés')}${f('painPre','Dolor pre')}${f('pain24','Dolor 24 h')}<label class="f" style="flex:1 1 220px">Información<input class="inp" data-b="${b}.info" value="${esc(r.info)}"></label></div></div>`}
+  if(i<0)return `<div class="card"><div class="row sp"><div><h3>Bienestar del día</h3><p class="small muted" style="margin:2px 0 0">HRV (opcional), fatiga, sueño, estrés y dolor</p></div><button class="btn pri" data-a="ciAddDate" data-v="${date}">Registrar bienestar</button></div></div>`;
+  const r=P.ci[i],b=`ci.${i}`,t=ciTL(r);const hs=N(r.hrv)!=null?hrvStatus(date):null;
+  const f=(k,l,ph='SD')=>{const h=k==='hrv'?null:itemHab(k,date);return `<label class="f">${l}<input class="inp" style="width:5.5em" inputmode="decimal" data-b="${b}.${k}" data-t="n" value="${esc(r[k]??'')}" placeholder="${ph}"><span class="small muted" style="font-weight:500">${h!=null?'habitual '+r1(h):'&nbsp;'}</span></label>`};
+  return `<div class="card"><div class="row sp"><h3>Bienestar del día</h3><div class="row">${hrvToggle()}${tlBadge(t,true)}<span class="small" style="font-weight:700;color:${t.col==='var(--line)'?'var(--mut)':t.col}">${esc(t.txt)}</span></div></div>
+   <p class="small muted" style="margin:4px 0 0">${esc(t.lab)}</p>${hs?`<p class="small" style="margin:2px 0 0;color:${hs.ok?hs.col:'var(--mut)'};font-weight:600">${esc(hs.txt)}</p>`:''}
+   <div class="row" style="margin-top:10px;align-items:start">${f('hrv','HRV (rMSSD, opcional)','—')}${WFIELDS.map(([k,l])=>f(k,l)).join('')}<label class="f" style="flex:1 1 220px">Información<input class="inp" data-b="${b}.info" value="${esc(r.info)}"></label></div></div>`}
 V.entrenamiento=()=>{
   const sub=P.ui.entTab||'diario';
   const head=`<h1>Entrenamiento</h1><p class="lead">Registro de lo que se hace cada día a partir de la programación: hecho, no hecho, cambiado por otra sesión o cambiado de día, y su parecido con lo planificado.</p>${resAlert()}
@@ -38,21 +59,59 @@ V.hist=()=>{
   const ch=P.ui.ciChart||'score';
   const hrvPts=P.ci.filter(r=>r.date&&N(r.hrv)!=null).map(r=>[+pd(r.date),N(r.hrv)]).sort((a,b)=>a[0]-b[0]);
   const roll=hrvPts.map(p=>{const w=hrvPts.filter(q=>q[0]<=p[0]&&q[0]>p[0]-7*864e5);return [p[0],w.reduce((a,b)=>a+b[1],0)/w.length]});
-  AFTER.push(()=>lineChart($('#ciChart'),ch==='score'?[{name:'Puntuación',pts:P.ci.filter(r=>r.date&&ciScore(r)!=null).map(r=>[+pd(r.date),ciScore(r)])},...(useHrv()?[{name:'Sin HRV',color:'var(--mut)',dash:true,pts:P.ci.filter(r=>r.date&&N(r.hrv)!=null&&ciScore(r,false)!=null).map(r=>[+pd(r.date),ciScore(r,false)])}]:[])]:[{name:'HRV',pts:hrvPts},{name:'Media 7 días',color:'var(--red)',pts:roll}]));
+  const habPts=P.ci.filter(r=>r.date&&ciScore(r)!=null).map(r=>[r,ciBase(r.date)]).filter(x=>x[1].m!=null).map(([r,B])=>[+pd(r.date),B.m]);
+  AFTER.push(()=>lineChart($('#ciChart'),ch==='score'?[{name:'Puntuación',pts:P.ci.filter(r=>r.date&&ciScore(r)!=null).map(r=>[+pd(r.date),ciScore(r)])},{name:'Habitual (media 4 semanas)',color:'var(--mut)',dash:true,pts:habPts}]:[{name:'HRV',pts:hrvPts},{name:'Media 7 días',color:'var(--red)',pts:roll}]));
   const rows=[...P.ci].map((r,i)=>({r,i})).sort((a,b)=>(b.r.date||'').localeCompare(a.r.date||''));
   const ns=(i,k)=>`<td><input class="ti nr" style="min-width:4em" inputmode="decimal" data-b="ci.${i}.${k}" data-t="n" value="${esc(P.ci[i][k]??'')}" placeholder="SD"></td>`;
   return `<div class="sec"><h2>Resumen semanal</h2><div class="scroll" style="margin-top:10px"><table class="t"><thead><tr><th>Semana</th><th class="n">Registradas / planif.</th><th class="n">No realizadas</th><th class="n">Sin registrar</th><th class="n">Similitud media</th><th class="n">Carga sRPE (UA)</th><th class="n">Monotonía</th><th class="n">Tensión</th><th class="n">Km carrera</th></tr></thead><tbody>${rowsW}</tbody></table></div>
    <p class="small muted">Carga sRPE = RPE × minutos de cada sesión, sumada por semana. Monotonía = media diaria ÷ desviación estándar de los 7 días; tensión = carga semanal × monotonía (Foster).</p></div>
   <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
    <div class="card"><div class="row sp"><h3>Bienestar</h3>${hrvToggle()}<div class="seg">${[['score','Puntuación'],['hrv','HRV y media 7 días']].map(([k,l])=>`<button class="pend ${ch===k?'on':''}" data-a="ciChart" data-v="${k}">${l}</button>`).join('')}</div></div><div class="fig"><svg id="ciChart"></svg></div></div>
-   <div class="card"><h3>Cómo se calcula la puntuación</h3><p class="small" style="margin:8px 0">((HRV × 0,12 + sueño total) / 2) − (fatiga + estrés + dolor pre) / 3,5</p><p class="small muted" style="margin:0">Sueño total = (cantidad + calidad) / 2. La HRV es opcional: si no se indica, o si desmarcas «Incluir HRV», se usa solo el sueño: sueño total − (fatiga + estrés + dolor pre) / 3,5. Si falta el sueño, la fatiga, el estrés o el dolor previo, queda SD. <span class="score" style="background:var(--ok)">≥7</span> <span class="score" style="background:var(--warn)">5,5–7</span> <span class="score" style="background:var(--bad)">&lt;5,5</span></p><p class="small muted">Para la HRV conviene mirar la media de 7 días más que el valor de un día suelto.</p></div></div>
-  <div class="sec scroll"><table class="t"><thead><tr><th>Fecha</th><th>Día</th><th class="n">HRV</th><th class="n">Fatiga</th><th class="n">Sueño cant.</th><th class="n">Sueño cal.</th><th class="n">Sueño total</th><th class="n">Estrés</th><th class="n">Dolor pre</th><th class="n">Dolor 24 h</th><th class="c">Puntuación</th><th class="n">${useHrv()?'Sin HRV':'Con HRV'}</th><th>Sesiones</th><th class="n">sRPE UA</th><th>Info</th><th></th></tr></thead><tbody>
-  ${rows.map(({r,i})=>{const sc=ciScore(r);const alt=N(r.hrv)!=null?ciScore(r,!useHrv()):null;const st=N(r.sleepQty)!=null&&N(r.sleepQual)!=null?(N(r.sleepQty)+N(r.sleepQual))/2:null;const ds=r.date?dayStatus(r.date):[];const ua=r.date?daySRPE(r.date):null;
-   return `<tr><td><input class="ti" type="date" data-b="ci.${i}.date" value="${esc(r.date)}"></td><td class="muted">${r.date?WD[pd(r.date).getDay()]:''}</td><td><input class="ti nr" style="min-width:4em" inputmode="decimal" data-b="ci.${i}.hrv" data-t="n" value="${esc(r.hrv??'')}" placeholder="—"></td>${ns(i,'fatigue')}${ns(i,'sleepQty')}${ns(i,'sleepQual')}<td class="n calc">${r1(st)}</td>${ns(i,'stress')}${ns(i,'painPre')}${ns(i,'pain24')}
-   <td class="c"><span class="score" style="background:${scoreColor(sc)};${sc==null?'color:var(--mut)':''}">${sc==null?'SD':r2(sc)}</span></td><td class="n muted">${alt==null?'—':r2(alt)}</td><td class="small">${ds.length?ds.map(x=>`<span class="pill ${x.cls}">${esc(x.lab)}</span>`).join(' '):esc([r.done,r.mod].filter(Boolean).join(' · '))}</td><td class="n">${ua==null?'—':Math.round(ua)}</td>
+   <div class="card"><h3>Cómo se calcula</h3><p class="small" style="margin:8px 0"><b>Puntuación:</b> ((HRV × 0,12 + sueño total) / 2) − (fatiga + estrés + dolor) / 3,5. Sueño total = (cantidad + calidad) / 2. Sin HRV (o con «Incluir HRV» desmarcado): sueño total − (fatiga + estrés + dolor) / 3,5.</p>
+    <p class="small" style="margin:0 0 8px"><b>Semáforo:</b> compara la puntuación del día con lo habitual de este deportista (media y desviación de sus últimas 4 semanas, mínimo ${BASE_MIN} días): z = (puntuación − media) ÷ desviación. <span class="score" style="background:var(--ok)">z ≥ −0,5</span> normal · <span class="score" style="background:var(--warn)">−0,5 a −1,5</span> por debajo · <span class="score" style="background:var(--bad)">&lt; −1,5</span> muy por debajo. Hasta tener línea base se usan umbrales fijos (≥7 / 5,5–7 / &lt;5,5).</p>
+    <p class="small muted" style="margin:0"><b>HRV:</b> media de 7 días del ln rMSSD frente a su rango normal (media de 60 días ± 0,5 desviaciones). Se mira la tendencia, no el valor de un día suelto.</p></div></div>
+  <div class="sec scroll"><table class="t"><thead><tr><th>Fecha</th><th>Día</th><th class="n">HRV</th><th class="n">Fatiga</th><th class="n">Sueño cant.</th><th class="n">Sueño cal.</th><th class="n">Sueño total</th><th class="n">Estrés</th><th class="n">Dolor / agujetas</th><th class="c">Puntuación</th><th class="n">z</th><th class="n">${useHrv()?'Sin HRV':'Con HRV'}</th><th>Sesiones</th><th class="n">sRPE UA</th><th>Info</th><th></th></tr></thead><tbody>
+  ${rows.map(({r,i})=>{const sc=ciScore(r);const t=ciTL(r);const alt=N(r.hrv)!=null?ciScore(r,!useHrv()):null;const st=N(r.sleepQty)!=null&&N(r.sleepQual)!=null?(N(r.sleepQty)+N(r.sleepQual))/2:null;const ds=r.date?dayStatus(r.date):[];const ua=r.date?daySRPE(r.date):null;
+   return `<tr><td><input class="ti" type="date" data-b="ci.${i}.date" value="${esc(r.date)}"></td><td class="muted">${r.date?WD[pd(r.date).getDay()]:''}</td><td><input class="ti nr" style="min-width:4em" inputmode="decimal" data-b="ci.${i}.hrv" data-t="n" value="${esc(r.hrv??'')}" placeholder="—"></td>${ns(i,'fatigue')}${ns(i,'sleepQty')}${ns(i,'sleepQual')}<td class="n calc">${r1(st)}</td>${ns(i,'stress')}${ns(i,'painPre')}
+   <td class="c">${tlBadge(t)}</td><td class="n calc" style="color:${t.z==null?'':t.col}">${t.z==null?'—':(t.z>=0?'+':'')+r2(t.z)}</td><td class="n muted">${alt==null?'—':r2(alt)}</td><td class="small">${ds.length?ds.map(x=>`<span class="pill ${x.cls}">${esc(x.lab)}</span>`).join(' '):esc([r.done,r.mod].filter(Boolean).join(' · '))}</td><td class="n">${ua==null?'—':Math.round(ua)}</td>
    <td><input class="ti xw" data-b="ci.${i}.info" value="${esc(r.info)}"></td><td><button class="btn sm ghost" data-a="ciDel" data-i="${i}" aria-label="Eliminar">✕</button></td></tr>`}).join('')||'<tr><td colspan="16" class="muted" style="padding:16px">Sin registros.</td></tr>'}
   </tbody></table></div>`;
 };
+
+/* ---------- mis deportistas (solo administrador) ---------- */
+function athSummary(p){const keep=P;P=p;try{
+  const t=today(),mon=monday(t),pmon=addD(mon,-7);const m=p.mesos.length?curMeso():null,w=m?curWeek(m):-1;const ws=weekStats(mon);
+  const lastLog=Object.keys(p.log||{}).filter(d=>d<=fd(t)&&(p.log[d].sessions||[]).some(s=>s.status!=='skipped')).sort().at(-1);
+  const ci=[...p.ci].filter(r=>r.date&&r.date<=fd(t)&&ciScore(r)!=null).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);const tl=ci?ciTL(ci):null;
+  const wl=mo=>[...Array(7).keys()].reduce((a,i)=>a+(daySRPE(fd(addD(mo,i)))||0),0);const l0=wl(mon),l1=wl(pmon);
+  const {wk}=resRows();const k0=wk[fd(mon)]||0,k1=wk[fd(pmon)]||0;
+  const al=[];if(tl&&tl.col==='var(--bad)')al.push(['bad','Bienestar muy por debajo de lo habitual']);else if(tl&&tl.col==='var(--warn)'&&!tl.fixed)al.push(['warn','Bienestar por debajo de lo habitual']);
+  if(k1&&k0>k1*1.1)al.push(['bad',`Carrera +${r1((k0-k1)/k1*100)} % vs semana anterior`]);
+  if(ws.pending)al.push(['warn',`${ws.pending} sesión${ws.pending>1?'es':''} sin registrar`]);
+  if(!ci)al.push(['warn','Sin registros de bienestar']);else if(dd(pd(ci.date),t)>3)al.push(['warn',`Sin bienestar desde el ${fmtD(ci.date)}`]);
+  if(!p.mesos.length)al.push(['warn','Sin programación']);
+  return {p,m,w,ws,lastLog,ci,tl,l0,l1,k0,k1,al}}finally{P=keep}}
+const pct=(a,b)=>b?`${a>=b?'+':''}${r1((a-b)/b*100)} %`:'';
+V.deportistas=()=>{
+  const L=S.order.map(id=>S.profiles[id]).filter(Boolean).map(athSummary);
+  const nAl=L.filter(x=>x.al.some(a=>a[0]==='bad')).length,nLk=L.filter(x=>x.p.linked).length;
+  return `<h1>Mis deportistas</h1><p class="lead">Resumen de la semana actual (desde el lunes ${fmtD(monday(today()))}). Pulsa «Abrir» para ir al perfil. Si un deportista acaba de registrar algo, pulsa «Actualizar» arriba.</p>
+  <div class="sec grid"><div class="tile"><b>${L.length}</b><span>deportistas · ${nLk} con cuenta enlazada</span></div><div class="tile"><b>${L.reduce((a,x)=>a+x.ws.done+x.ws.swap,0)}/${L.reduce((a,x)=>a+x.ws.planned,0)}</b><span>sesiones registradas esta semana (todos)</span></div><div class="tile"><b style="color:${nAl?'var(--bad)':'var(--ok)'}">${nAl}</b><span>con avisos importantes</span></div></div>
+  <div class="sec scroll"><table class="t"><thead><tr><th>Deportista</th><th>Mesociclo</th><th class="n">Sesiones semana</th><th class="n">Similitud</th><th>Último entreno</th><th class="c">Bienestar</th><th class="n">Carga sRPE semana</th><th class="n">Km semana</th><th>Avisos</th><th></th></tr></thead><tbody>
+  ${L.map(x=>`<tr><td><b>${esc(x.p.name)}</b><div class="small muted">${x.p.email?esc(x.p.email)+(x.p.linked?' · enlazada':' · sin enlazar'):'sin cuenta'}</div></td>
+   <td class="small">${x.m?`${esc(x.m.name)}${x.w>=0?` · S${x.w+1}/${x.m.weeks.length}`:` · ${esc(mLabel(x.m))}`}`:'—'}</td>
+   <td class="n">${x.ws.planned?`${x.ws.done+x.ws.swap}/${x.ws.planned}`:'—'}${x.ws.skip?`<div class="small muted">${x.ws.skip} no realizada${x.ws.skip>1?'s':''}</div>`:''}</td>
+   <td class="n calc" style="color:${simColor(x.ws.sim)}">${x.ws.sim==null?'—':Math.round(x.ws.sim)+' %'}</td>
+   <td class="small">${x.lastLog?`${fmtD(x.lastLog)} <span class="muted">(hace ${dd(pd(x.lastLog),today())} d)</span>`:'—'}</td>
+   <td class="c">${x.tl?`${tlBadge(x.tl)}<div class="small muted">${fmtD(x.ci.date)}${x.tl.z!=null?` · z ${x.tl.z>=0?'+':''}${r2(x.tl.z)}`:''}</div>`:'—'}</td>
+   <td class="n">${x.l0?Math.round(x.l0)+' UA':'—'}${x.l1?`<div class="small muted">${pct(x.l0,x.l1)} vs ant. (${Math.round(x.l1)})</div>`:''}</td>
+   <td class="n">${x.k0?r1(x.k0)+' km':'—'}${x.k1?`<div class="small muted">${pct(x.k0,x.k1)} vs ant.</div>`:''}</td>
+   <td class="small">${x.al.map(a=>`<div style="color:var(--${a[0]==='bad'?'bad':'warn'});font-weight:600">● ${esc(a[1])}</div>`).join('')||'<span style="color:var(--ok);font-weight:600">Todo en orden</span>'}</td>
+   <td><button class="btn sm" data-a="openAth" data-id="${x.p.id}">Abrir</button></td></tr>`).join('')||'<tr><td colspan="10" class="muted" style="padding:16px">Aún no hay deportistas.</td></tr>'}
+  </tbody></table></div>
+  <p class="small muted">Bienestar: último registro con su color según lo habitual de cada deportista. Carga sRPE = RPE × minutos, sumada de lunes a domingo. Los avisos de carrera usan la regla del 10 %.</p>`;
+};
+XA.openAth=d=>{if(!S.profiles[d.id])return;S.active=d.id;P=S.profiles[d.id];undoStack=[];touch('__meta');go('inicio')};
 
 function realized(){const out=[];
   Object.entries(P.log||{}).forEach(([date,L])=>(L.sessions||[]).forEach(s=>{if(s.status==='skipped')return;(s.blocks||[]).forEach(b=>(b.items||[]).forEach(it=>{if(!it.done||!it.name)return;const load=N(it.dLoad);
