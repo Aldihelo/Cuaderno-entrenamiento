@@ -29,7 +29,7 @@ Aplicación web para planificar y registrar entrenamiento de fuerza y resistenci
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 13 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 14 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA básica: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -66,6 +66,9 @@ js/app12.js           roles (entrenador), «Deportistas y usuarios», ficha ampl
                       una cuenta por correo
 js/app13.js           seguridad y privacidad: papelera, registro de actividad, consentimiento (RGPD),
                       «Privacidad y mis datos» (descargar datos), aviso al copiar
+js/app14.js           navegación por deportista (gestores): fuera de un deportista, «Inicio» (V.general,
+                      resumen de todos) y «Mis deportistas» (lista + «Usuarios registrados»);
+                      dentro, sus pestañas Resumen/Programación/Entrenamiento/Evolución/Valoraciones
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
@@ -118,8 +121,10 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 
 ## Funcionamiento (resumen por apartado)
 
-- **Inicio**: datos del deportista, calendario mensual con estado de cada sesión, resumen semanal, tira de mesociclos y objetivos actuales.
-- **Mis deportistas** (gestores): tabla semanal de todos (sesiones, similitud, bienestar con z-score, sRPE, km, avisos) y ficha de cada uno (datos, readiness, evaluación, últimas sesiones). «+ Añadir deportista» crea un perfil a partir de cualquier cuenta registrada o sin cuenta. «Abrir» lleva a su **programación**.
+- **Navegación del entrenador y del administrador** (`app14.js`): fuera de un deportista solo hay dos pestañas, **Inicio** (`#general`, resumen de todos los deportistas; es donde se entra) y **Mis deportistas**. Programación, Entrenamiento, Evolución, Valoraciones y el Resumen (antes «Inicio») solo se ven **dentro de un deportista**, al pulsar en él: la barra muestra «← Mis deportistas», su nombre y sus pestañas, y todo lo que se ve es de ese deportista (cada perfil guarda sus propios datos). El selector de la cabecera solo aparece dentro y cambia de deportista sin cambiar de pestaña. Al recargar se mantiene la pestaña (la dirección `#programacion`, etc.). La vista del deportista (rol `deportista` o «Vista deportista») no cambia: Inicio y Entrenamiento.
+- **Inicio / Resumen**: datos del deportista, calendario mensual con estado de cada sesión, resumen semanal, tira de mesociclos y objetivos actuales.
+- **Inicio general** (gestores, `V.general`): tabla semanal de todos (sesiones, similitud, bienestar con z-score, sRPE, km, avisos) y la ficha de cada uno (datos, readiness, evaluación, últimas sesiones). Pulsar un deportista entra en su ficha.
+- **Mis deportistas** (gestores, `V.deportistas`): lista de deportistas (cuenta, mesociclo, último entreno, «Abrir ›»), «+ Añadir deportista» (cuenta registrada o perfil sin cuenta) y **Usuarios registrados**: todas las cuentas de Forja con buscador; «+ Añadir como deportista» crea su ficha enlazada a su cuenta (también la tuya).
 - **Programación**: vista Mesociclos u Objetivos.
   - Mesociclo: distribución de sesiones (descarga en gris, evaluación/autoevaluación, filas opcionales), ejercicios principales (+ resistencia del mesociclo: capacidad/potencia y método) y microciclo (sesiones, bloques, buscador del repositorio, sugerencia de carga por %RM, bloque de autoevaluación).
   - Microciclo automático: al empezar una semana sin microciclo se copia la anterior con lo realizado; manda lo marcado en ejercicios principales.
@@ -167,7 +172,8 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
-| 2026-12-08 | Seguridad y privacidad (auditoría): enlace de perfiles solo con correo confirmado, sin privilegios para `anon`, papelera de perfiles (30 días) y registro de actividad, vídeos solo http/https, supabase-js con versión fija y SRI, CSP, contraseña mínima de 8 en el formulario, aviso al copiar, política de privacidad con consentimiento y descarga de datos. | PR #2 |
+| 2026-12-08 | Navegación por deportista: fuera de un deportista, «Inicio» (resumen de todos) y «Mis deportistas»; Programación, Entrenamiento, Evolución y Valoraciones se abren pulsando en cada deportista. «Usuarios registrados» en Mis deportistas para añadir cualquier cuenta. | PR #3 |
+| 2026-12-08 | Seguridad y privacidad (auditoría): enlace de perfiles solo con correo confirmado, sin privilegios para `anon`, papelera de perfiles (30 días) y registro de actividad, vídeos solo http/https, supabase-js con versión fija y SRI, CSP, contraseña mínima de 8 en el formulario, aviso al copiar, política de privacidad con consentimiento y descarga de datos. | PR #2 (fusionada; SQL: aplicada `20261208_01`, pendientes `_02` y `_03`) |
 | 2026-12-08 | CLAUDE.md, manual de usuario y auditoría de seguridad. «Perfiles…» y «Usuarios y permisos» se unen en «Deportistas y usuarios». «Mis deportistas» permite añadir cualquier cuenta registrada. Abrir un deportista lleva a su programación. | PR #1 |
 | 2026-12-08 | Ficha ampliada (deporte, experiencia, lesión, otra información, mesociclos completados); una cuenta por correo; rol entrenador; autoevaluación; objetivos fuera del mesociclo; distribución de sesiones; readiness; repositorio de ejercicios; microciclo automático; menú; nombre «Forja». | directo a `main` (antes de estas reglas) |
 | 2026-12-07 | Versión inicial: planificación, registro, evolución, valoraciones, Supabase y GitHub Pages. | directo a `main` |

@@ -68,7 +68,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 - **Vista deportista**: ver la app como la ve el deportista activo.
 - **Actualizar**: recargar los datos (por ejemplo, si un deportista acaba de registrar algo).
 
-El selector de la cabecera cambia de deportista y te lleva a su programación.
+**Cómo se organiza**: fuera de un deportista hay dos pestañas: **Inicio** (el resumen de todos tus deportistas; es lo primero que ves) y **Mis deportistas** (la lista para abrir cada uno y añadir usuarios). Para ver o cambiar la programación, el entrenamiento, la evolución o las valoraciones de alguien, **pulsa en ese deportista** (en su fila o en «Abrir»). Arriba aparecerán «← Mis deportistas», su nombre y sus pestañas: **Resumen, Programación, Entrenamiento, Evolución y Valoraciones**, todas con los datos solo de ese deportista. Con el selector de la cabecera cambias de deportista sin salir de la pestaña en la que estás. «← Mis deportistas» te devuelve a la lista.
 
 ### 3.1 Deportistas y usuarios
 - Un **perfil** es la ficha de un deportista; una **cuenta** es quien entra en la app. Se unen por el **correo**.
@@ -80,10 +80,13 @@ El selector de la cabecera cambia de deportista y te lleva a su programación.
 - **Cuentas sin perfil**: personas registradas que aún no tienen ficha; «Crear su perfil de deportista».
 - **Poderes de entrenador** (solo el administrador): «Dar / Quitar poderes de entrenador». Para que alguien sea entrenador, primero tiene que crear su cuenta.
 
-### 3.2 Mis deportistas
-Resumen de la semana de todos: sesiones registradas, similitud con el plan, bienestar (con su semáforo frente a lo habitual), carga sRPE, km y avisos. Debajo, la **ficha** de cada uno: edad, estatura, peso, deporte, experiencia, lesión, mesociclos completados, readiness del día, últimos datos de evaluación y últimas 5 sesiones. «+ Añadir deportista» y «Abrir» funcionan igual que en 3.1.
+### 3.2 Inicio y Mis deportistas
+**Inicio**: resumen de la semana de todos: sesiones registradas, similitud con el plan, bienestar (con su semáforo frente a lo habitual), carga sRPE, km y avisos. Debajo, la **ficha** de cada uno: edad, estatura, peso, deporte, experiencia, lesión, mesociclos completados, readiness del día, últimos datos de evaluación y últimas 5 sesiones. Pulsa en un deportista para entrar en su ficha.
 
-### 3.3 Datos del deportista (Inicio de su perfil)
+**Mis deportistas**: la lista de tus deportistas (cuenta, mesociclo y último entreno) con «Abrir ›», y «+ Añadir deportista».
+- **Usuarios registrados**: todas las personas que han creado su cuenta en Forja, con un buscador. Pulsa **«+ Añadir como deportista»** para crear su ficha enlazada a su cuenta (puedes añadirte a ti mismo para llevar tu propio entrenamiento). Los que ya son deportistas muestran «Ya es deportista · Abrir».
+
+### 3.3 Datos del deportista (Resumen de su ficha)
 Nacimiento (mes y año), estatura, peso y fecha del peso (calcula edad e IMC), deporte practicado, experiencia, lesión (sí/no y cuál) y otra información. Se muestran también los mesociclos completados.
 
 ### 3.4 Programación
