@@ -29,12 +29,12 @@ Aplicación web para planificar y registrar entrenamiento de fuerza y resistenci
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 12 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 13 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA básica: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
   - Postgres con **RLS en todas las tablas**; la seguridad real está en la base de datos, no en el frontend.
-  - Cliente `@supabase/supabase-js@2` cargado desde jsDelivr.
+  - Cliente `@supabase/supabase-js` **versión fija 2.120.0** desde jsDelivr con comprobación de integridad (SRI `sha256-…` en `index.html`). Para actualizarla hay que cambiar a la vez la versión y el hash (ver *Seguridad*).
 - **Tipografía**: Archivo (Google Fonts).
 - **Gráficas**: SVG propio (`lineChart`, `barChart` en `app02.js`), sin librerías.
 - La clave de Supabase incluida en el código es la **publicable** (pública por diseño; los datos los protege RLS).
@@ -64,7 +64,11 @@ js/app11.js           autoevaluación (reps → %RM), objetivos fuera del mesoci
                       VBT solo manual, objetivos compactos, sesión libre o del microciclo
 js/app12.js           roles (entrenador), «Deportistas y usuarios», ficha ampliada del deportista,
                       una cuenta por correo
+js/app13.js           seguridad y privacidad: papelera, registro de actividad, consentimiento (RGPD),
+                      «Privacidad y mis datos» (descargar datos), aviso al copiar
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
+supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
+docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 ```
 
 ### Patrones del código
@@ -86,11 +90,22 @@ js/app09.js           arranque: addProfile, delegación de clics, route(), Objec
 | `registros` | una fila por perfil y fecha: `datos` = sesiones del día | Gestor o el propio deportista |
 | `bienestar` | registros de bienestar (fatiga, sueño, estrés, dolor, HRV, RPE…) | Gestor o el propio deportista |
 | `garmin` | puntos de actividades TCX/GPX | Gestor o el propio deportista |
-| `ejercicios` | repositorio común: nombre (único), descripción, vídeo | Ver: cualquier usuario con sesión. Editar: gestor |
+| `ejercicios` | repositorio común: nombre (único), descripción, vídeo (solo http/https) | Ver: cualquier usuario con sesión. Editar: gestor |
+| `papelera` | copia completa de cada perfil eliminado (perfil + registros + bienestar + Garmin), 30 días | Ver y vaciar: gestor. Solo la rellena el disparador |
+| `auditoria` | registro de actividad: quién, cuándo, acción (alta/baja/restauración de perfiles, cambios de rol), 1 año | Ver: gestor. Solo la rellenan los disparadores |
+| `consentimientos` | usuario, versión de la política de privacidad y fecha de aceptación | Insertar: el propio usuario. Ver: el propio o gestor |
 
 - **Gestor** = `privado.es_admin()` (rol `admin` o `entrenador`). Solo admin = `privado.es_superadmin()`.
 - `public.cambiar_rol(p_id, p_rol)`: única vía para dar o quitar el rol `entrenador` (SECURITY INVOKER; comprueba que quien llama es admin y nunca toca a otro admin).
-- Disparadores: `nuevo_usuario` (al registrarse crea su fila en `usuarios` y enlaza el perfil con ese correo) y `enlazar_deportista` (al guardar un perfil con correo, lo enlaza con la cuenta existente).
+- `public.restaurar_perfil(p_id)`: recupera un perfil de la papelera con todos sus datos (SECURITY INVOKER, solo gestores).
+- Disparadores:
+  - `nuevo_usuario` (alta en `auth.users`): crea su fila en `usuarios`; enlaza el perfil con ese correo **solo si el correo ya está confirmado**.
+  - `al_confirmar_usuario` (confirmación del correo): enlaza entonces el perfil con ese correo.
+  - `enlazar_deportista` (al guardar un perfil con correo): lo enlaza con la cuenta existente **confirmada**.
+  - `al_borrar_deportista` (antes de borrar): copia el perfil y sus datos a `papelera`, purga lo de más de 30 días y lo anota en `auditoria`.
+  - `al_crear_deportista`, `al_cambiar_rol`, `al_vaciar_papelera`: anotan en `auditoria`.
+  - Las funciones de disparador y de auditoría (`privado.*`) no se pueden llamar desde la API.
+- Permisos: el rol `anon` no tiene ningún privilegio sobre las tablas; `authenticated` no tiene TRUNCATE/TRIGGER/REFERENCES. Lo demás lo decide RLS.
 - En el cliente, el rol `entrenador` se trata como `admin` (`COACH=true`) para reutilizar toda la interfaz; las pantallas de roles usan `isSuper()`.
 
 ### Datos de un perfil (`datos` jsonb)
@@ -111,7 +126,9 @@ js/app09.js           arranque: addProfile, delegación de clics, route(), Objec
 - **Entrenamiento**: registro diario. Antes de registrar una sesión se pide el bienestar y se muestra la *readiness*. Sesión desde el plan, libre o de otro día del microciclo. Similitud con lo planificado, sRPE, resumen semanal (monotonía y tensión de Foster).
 - **Evolución**: fuerza realizada (%RM, cargas), resistencia (gráficas, histórico paginado 5/10/20, Garmin) y registros manuales.
 - **Valoraciones**: VAM (tabla de ritmos), VBT manual (RM por % o Epley, perfil carga-velocidad con VMT) y autoevaluaciones.
-- **Menú**: Deportistas y usuarios, Repositorio de ejercicios, Vista deportista, Actualizar, Salir.
+- **Deportistas y usuarios** (gestores): perfiles, cuentas sin perfil, roles (solo admin), **papelera** (restaurar o eliminar definitivamente) y **registro de actividad**. Si no queda ningún perfil, la papelera aparece en la pantalla de bienvenida.
+- **Privacidad**: al crear la cuenta hay que aceptar la política (casilla obligatoria). Quien entra sin haber aceptado la versión vigente (`PRIV_VER`) ve la política y debe aceptarla para continuar; si no acepta, sale. Se registra en `consentimientos`. «Privacidad y mis datos» muestra el texto y descarga un JSON con los datos (propios; el gestor también los del deportista activo).
+- **Menú**: Deportistas y usuarios, Repositorio de ejercicios, Privacidad y mis datos, Vista deportista, Actualizar, Salir.
 
 ### Fórmulas clave
 
@@ -122,9 +139,18 @@ js/app09.js           arranque: addProfile, delegación de clics, route(), Objec
 - Autoevaluación: 1 rep = 100 %; desde 2 reps, 95 − (reps − 2)·2,5 % (mín. 40 %). RM = carga / %.
 - Carga sugerida: %RM × último RM (test VBT > autoevaluación > velocidad), redondeada a 2,5 kg.
 
+## Seguridad
+
+- **RLS** en todas las tablas; nunca confiar en el frontend para permisos.
+- **Contraseñas**: mínimo 8 caracteres en el formulario (alta y cambio; `app13.js`). El mínimo del servidor se fija en Supabase › Authentication.
+- **Enlaces**: los de vídeo solo se aceptan y muestran si son `http(s)` (`safeUrl()` en `app13.js`, que envuelve `videoModal`, `repoInsert` y la edición en línea). Todo texto de usuario pasa por `esc()`.
+- **CSP** en `<meta http-equiv="Content-Security-Policy">` (`index.html`): solo scripts propios y de jsDelivr, conexiones a Supabase, marcos de YouTube (nocookie) y Vimeo, estilos y fuentes de Google Fonts. Si se añade un servicio externo, hay que añadirlo a la CSP o el navegador lo bloqueará. No se permiten scripts en línea (`<script>…</script>` ni `onclick=`).
+- **SRI**: para actualizar supabase-js, calcular el hash del archivo exacto (`curl -s URL | openssl dgst -sha256 -binary | openssl base64 -A`) y cambiar versión y `integrity` a la vez. Si el hash no coincide, la librería no carga y la app muestra un aviso.
+- **Datos de salud**: no incluir datos personales en el código ni en el repositorio (es público).
+
 ## Pruebas
 
-Se prueban en navegador sin conexión (Playwright + Chrome) con un **simulador de Supabase** (`mock.js`, base de datos en memoria con RLS simplificada y `rpc('cambiar_rol')`). Las pruebas cubren el flujo completo (≈25 pasos) y cada función nueva. Aún no están en el repositorio (pendiente: carpeta `tests/`).
+Se prueban en navegador sin conexión (Playwright + Chrome) con un **simulador de Supabase** (`mock.js`, base de datos en memoria con RLS simplificada, `rpc('cambiar_rol')`, `rpc('restaurar_perfil')`, papelera, auditoría y consentimientos). La web se sirve por HTTP local (para que la CSP se aplique como en producción) y sin el atributo `integrity`, porque el simulador sustituye a la librería. Los cambios de SQL se ensayan en Supabase dentro de una transacción que se deshace al final. Las pruebas cubren el flujo completo (≈25 pasos) y cada función nueva. Aún no están en el repositorio (pendiente: carpeta `tests/`).
 
 Antes de proponer un cambio:
 1. `node --check` sobre todos los JS concatenados en el orden de carga.
@@ -133,7 +159,7 @@ Antes de proponer un cambio:
 
 ## Pendientes conocidos
 
-- Ver `docs/AUDITORIA-2026-12-08.md` (recomendaciones de seguridad pendientes de aprobación).
+- Auditoría 2026-12-08: ver el estado de cada punto en `docs/AUDITORIA-2026-12-08.md`.
 - Mover las pruebas al repositorio.
 - Con el tiempo, refactorizar los envoltorios de app10–12 dentro de sus módulos originales.
 
@@ -141,6 +167,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
-| 2026-12-08 | CLAUDE.md, manual de usuario y auditoría de seguridad. «Perfiles…» y «Usuarios y permisos» se unen en «Deportistas y usuarios». «Mis deportistas» permite añadir cualquier cuenta registrada. Abrir un deportista lleva a su programación. | (esta PR) |
+| 2026-12-08 | Seguridad y privacidad (auditoría): enlace de perfiles solo con correo confirmado, sin privilegios para `anon`, papelera de perfiles (30 días) y registro de actividad, vídeos solo http/https, supabase-js con versión fija y SRI, CSP, contraseña mínima de 8 en el formulario, aviso al copiar, política de privacidad con consentimiento y descarga de datos. | PR #2 |
+| 2026-12-08 | CLAUDE.md, manual de usuario y auditoría de seguridad. «Perfiles…» y «Usuarios y permisos» se unen en «Deportistas y usuarios». «Mis deportistas» permite añadir cualquier cuenta registrada. Abrir un deportista lleva a su programación. | PR #1 |
 | 2026-12-08 | Ficha ampliada (deporte, experiencia, lesión, otra información, mesociclos completados); una cuenta por correo; rol entrenador; autoevaluación; objetivos fuera del mesociclo; distribución de sesiones; readiness; repositorio de ejercicios; microciclo automático; menú; nombre «Forja». | directo a `main` (antes de estas reglas) |
 | 2026-12-07 | Versión inicial: planificación, registro, evolución, valoraciones, Supabase y GitHub Pages. | directo a `main` |

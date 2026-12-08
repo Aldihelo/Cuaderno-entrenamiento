@@ -8,7 +8,8 @@ Para tenerla como una app, ábrela y elige «Añadir a pantalla de inicio» (mó
 
 ## 1. Acceso
 
-- **Crear cuenta**: pulsa «Crear una cuenta», escribe nombre, correo y contraseña y confirma el enlace que te llega por correo. Cada correo solo puede tener una cuenta.
+- **Crear cuenta**: pulsa «Crear una cuenta», escribe nombre, correo y una contraseña de **al menos 8 caracteres**, marca la casilla de la **política de privacidad** y confirma el enlace que te llega por correo. Cada correo solo puede tener una cuenta. Tu perfil se enlaza con tu cuenta cuando confirmas el correo.
+- **Privacidad**: si entras con una cuenta que aún no ha aceptado la política vigente, la verás antes de seguir; hay que aceptarla para usar la app.
 - **Entrar**: correo y contraseña.
 - **He olvidado la contraseña**: te llega un enlace para crear una nueva.
 - **Salir**: Menú › Salir.
@@ -44,6 +45,9 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 **Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX).
 
+### Privacidad y mis datos
+Menú › **Privacidad y mis datos**: lee qué datos se guardan, para qué y tus derechos, y pulsa **«Descargar mis datos»** para obtener un archivo con todo lo que hay guardado sobre ti. Para corregir o borrar datos, pídeselo a tu entrenador.
+
 ### Autoevaluación
 Si tu sesión tiene un bloque de **Autoevaluación** verás el ejercicio y el objetivo (por ejemplo, «75 % RM · 10 reps · ≈ 72,5 kg»):
 1. Calienta y haz 2–3 series de aproximación.
@@ -59,7 +63,8 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 
 ### Menú
 - **Deportistas y usuarios**: perfiles y cuentas (ver 3.1).
-- **Repositorio de ejercicios**: biblioteca común con nombre, descripción y vídeo.
+- **Repositorio de ejercicios**: biblioteca común con nombre, descripción y vídeo (el enlace tiene que empezar por `https://` o `http://`).
+- **Privacidad y mis datos**: la política de privacidad y la descarga de datos (los tuyos o los del deportista que tengas abierto).
 - **Vista deportista**: ver la app como la ve el deportista activo.
 - **Actualizar**: recargar los datos (por ejemplo, si un deportista acaba de registrar algo).
 
@@ -69,7 +74,9 @@ El selector de la cabecera cambia de deportista y te lleva a su programación.
 - Un **perfil** es la ficha de un deportista; una **cuenta** es quien entra en la app. Se unen por el **correo**.
 - **+ Añadir deportista**: elige una cuenta registrada (queda enlazada) o crea un perfil sin cuenta.
 - En cada perfil: editar **nombre** y **correo** en la propia fila, **Abrir** (va a su programación), **Duplicar** (copia la programación sin registros), **Copia** (copia de seguridad al portapapeles) y **Eliminar**.
-- **Restaurar copia**: pega una copia de seguridad para recuperar un perfil.
+- **Restaurar copia**: pega una copia de seguridad para recuperar un perfil. Al pulsar «Copia» se avisa de que contiene datos de salud: guárdala en un lugar seguro.
+- **Papelera**: al eliminar un perfil se guarda aquí **30 días** con todos sus registros, bienestar y actividades. «Restaurar» lo recupera tal cual; «Eliminar definitivamente» lo borra ya. Si eliminas el último perfil, la papelera aparece en la pantalla de inicio.
+- **Registro de actividad**: quién creó, eliminó o restauró perfiles y quién cambió roles, y cuándo (se guarda un año).
 - **Cuentas sin perfil**: personas registradas que aún no tienen ficha; «Crear su perfil de deportista».
 - **Poderes de entrenador** (solo el administrador): «Dar / Quitar poderes de entrenador». Para que alguien sea entrenador, primero tiene que crear su cuenta.
 
@@ -111,7 +118,9 @@ Lo mismo que el deportista, más el **Resumen semanal y bienestar** (carga sRPE,
 
 ## 4. Preguntas frecuentes
 
-- **El deportista no ve su plan**: comprueba en Deportistas y usuarios que su perfil tiene su correo y aparece «Enlazada».
+- **El deportista no ve su plan**: comprueba en Deportistas y usuarios que su perfil tiene su correo y aparece «Enlazada». Si pone «Sin cuenta», puede que aún no haya confirmado su correo (el enlace del correo de alta).
+- **He borrado un perfil por error**: Deportistas y usuarios › Papelera › Restaurar (durante 30 días).
+- **Un deportista quiere que borremos sus datos**: Eliminar su perfil y, en la papelera, «Eliminar definitivamente». Su cuenta de acceso se borra en Supabase › Authentication › Users.
 - **No veo lo que acaba de registrar un deportista**: Menú › Actualizar.
 - **¿Se guarda solo?** Sí; arriba a la derecha verás «Guardando…» y «Guardado».
 - **Deshacer**: botón «Deshacer» (o Ctrl+Z) para el último cambio de programación.
