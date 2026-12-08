@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cuaderno de entrenamiento</title>
+<title>Forja · cuaderno de entrenamiento</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -82,13 +82,26 @@ select.ti{min-width:8.5em;cursor:pointer}
 .fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .ax{font-size:12px;fill:var(--mut)}
 .dl,.wk.deload{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
+.menuw{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:230px;display:grid;gap:2px;padding:6px;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.menu[hidden]{display:none}
+.menu .tb{background:none!important;border:0!important;color:var(--ink)!important;text-align:left;justify-content:flex-start;width:100%;border-radius:8px;padding:10px 12px;min-height:42px}
+.menu .tb:hover,.menu .tb:focus-visible{background:var(--soft)!important}
+.brand-sub{display:block;font-size:11px;font-weight:500;opacity:.85;letter-spacing:.02em}
+#tabs a[href="#repositorio"]{display:none}
 </style>
 <header class="top">
   <div class="toprow">
-    <div class="brand">Cuaderno de entrenamiento</div>
+    <div class="brand">Forja<span class="brand-sub">cuaderno de entrenamiento</span></div>
     <select id="profSel" aria-label="Perfil"></select>
-    <button class="tb" data-a="profMenu">Perfiles…</button>
-    <button class="tb" data-a="undo" id="undoBtn" title="Deshacer (Ctrl+Z)">Deshacer</button><button class="tb" data-a="refresh" id="refBtn" title="Volver a cargar los datos">Actualizar</button><button class="tb" data-a="logout" id="outBtn">Salir</button>
+    <button class="tb" data-a="undo" id="undoBtn" title="Deshacer (Ctrl+Z)">Deshacer</button>
+    <div class="menuw"><button class="tb" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu">Menú ▾</button>
+     <div class="menu" id="topMenu" hidden>
+      <button class="tb" data-a="profMenu">Perfiles…</button>
+      <button class="tb" data-a="go" data-v="repositorio" id="repoBtn">Repositorio de ejercicios</button>
+      <button class="tb" data-a="refresh" id="refBtn" title="Volver a cargar los datos">Actualizar</button>
+      <button class="tb" data-a="logout" id="outBtn">Salir</button>
+     </div></div>
     <span class="save" id="saveSt">Cargando…</span>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -166,6 +179,7 @@ select.ti{min-width:8.5em;cursor:pointer}
 <script src="js/app06.js"></script>
 <script src="js/app07.js"></script>
 <script src="js/app08.js"></script>
+<script src="js/app10.js"></script>
 <script src="js/app09.js"></script>
 </body>
 </html>
