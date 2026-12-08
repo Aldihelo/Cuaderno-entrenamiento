@@ -60,7 +60,7 @@ function lineChart(el,series,o={}){
       if(ry){const u=ry[0]+(ry[1]-ry[0])*i/4;g+=`<text class="ax" x="${W-R+6}" y="${YR(u)+4}" text-anchor="start" style="fill:var(--red)">${Math.round(u)}</text>`}}
     const nx=W<520?3:6;for(let i=0;i<nx;i++){const v=x0+(x1-x0)*i/(nx-1);g+=`<text class="ax" x="${X(v)}" y="${H-8}" text-anchor="${i===0?'start':i===nx-1?'end':'middle'}">${esc((o.xfmt||(z=>fmtD(new Date(z))))(v))}</text>`}
     series.forEach((s,si)=>{const c=s.color||COLORS[si%COLORS.length];const yy=s.r?YR:Y;const pts=[...s.pts].sort((a,b)=>a[0]-b[0]);
-      g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+yy(p[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 5"':''}/>`;
+      if(!s.noLine)g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+yy(p[1]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 5"':''}/>`;
       g+=pts.map(p=>`<circle cx="${X(p[0])}" cy="${yy(p[1])}" r="${pts.length>40?2.5:4}" fill="${c}"><title>${esc((s.name?s.name+' · ':'')+(o.xfmt||(z=>fmtD(new Date(z))))(p[0])+': '+r1(p[1])+(s.unit||o.unit||''))}</title></circle>`).join('')});
     el.innerHTML=g};
   const ro=new ResizeObserver(draw);ro.observe(el);ROs.push(ro);

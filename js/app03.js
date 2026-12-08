@@ -96,9 +96,12 @@ function planHint(m,w,name){
 const CATCOL={fuerza:'var(--red)',activacion:'#0e9fb0',resistencia:'var(--blue)',flexibilidad:'#8a5cf6'};
 const dwd=(m,w,di,d)=>d.wd!=null?N(d.wd):d.date?dd(wkDate(m,w),pd(d.date)):Math.min(di,6);
 const dayDate=(m,w,di,d)=>fd(addD(wkDate(m,w),dwd(m,w,di,d)));
-function rmAt(name,date){const ev=P.vbt.filter(e=>nk(e.ex)===nk(name)&&e.date&&rmBest(e)!=null).sort((a,b)=>a.date.localeCompare(b.date));let r=null;for(const e of ev)if(e.date<=date)r=e;r=r||ev[0];return r?rmBest(r):null}
+function rmAt(name,date){const r=rmInfo(name,date);return r?r.rm:null}
+function loadSug(m,w,it,date){if(!it.name)return null;const me=m.main.find(x=>x.name&&nk(x.name)===nk(it.name));const pr=(it.mode==='vbt'?N(it.rm):null)??(me&&me.mode!=='ce'?N(me.ir?.[w]):null);if(pr==null)return null;
+  const inf=rmInfo(it.name,date);if(!inf)return {none:true,pr};const kg=pr/100*inf.rm,kr=Math.round(kg/2.5)*2.5;const pf=lvLatest(it.name,date);const v=pf?pf.a+pf.b*kr:null;
+  return {kr,pr,txt:`≈ ${r1(kr)} kg · ${pr} % de RM ${r1(inf.rm)} kg (${fmtD(inf.date)}${inf.src==='vel'?', por velocidad':''})${v>0?` · ~${r2(v)} m/s`:''}`}}
 function itemRow(m,w,ib,it,date,actBlk){
-  const vb=it.mode==='vbt',ce=it.mode==='ce';const noInt=actBlk||it.role==='act';
+  const vb=it.mode==='vbt',ce=it.mode==='ce';const noInt=actBlk||it.role==='act';const sg=noInt?null:loadSug(m,w,it,date);
   const rm=vb&&N(it.dLoad)!=null&&N(it.dRm)==null?rmAt(it.name,date):null;const auto=rm?N(it.dLoad)/rm*100:null;
   return `<tr>
    <td><select class="ti" data-b="${ib}.role">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${it.role===k?'selected':''}>${l}</option>`).join('')}</select></td>
@@ -108,7 +111,7 @@ function itemRow(m,w,ib,it,date,actBlk){
    ${actBlk?'':noInt?'<td class="muted small c">—</td><td class="muted small c">—</td>':`<td><div class="ints"><div class="seg mini"><button class="pend ${ce?'on':''}" data-a="itMode" data-p="${ib}" data-v="ce">C.E.</button><button class="pend ${vb?'on':''}" data-a="itMode" data-p="${ib}" data-v="vbt">%RM · %PV</button></div>
      ${ce?`<span class="ce"><input class="ti" data-b="${ib}.ceE" data-t="n" value="${esc(it.ceE??'')}" aria-label="Reps efectivas">(<input class="ti" data-b="${ib}.ceT" data-t="n" value="${esc(it.ceT??'')}" aria-label="Reps totales">)</span>`:''}
      ${vb?`<span class="ce"><input class="ti" data-b="${ib}.rm" data-t="n" value="${esc(it.rm??'')}" aria-label="%RM">%<span class="muted small" style="margin:0 4px">PV</span><input class="ti" data-b="${ib}.pv" data-t="n" value="${esc(it.pv??'')}" aria-label="%PV">%</span>`:''}</div></td>
-   <td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="kg"></td>`}
+   <td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="${sg&&!sg.none?esc(r1(sg.kr)):'kg'}">${sg?(sg.none?`<div class="hint">sin RM en Valoraciones › VBT para «${esc(it.name)}»</div>`:`<div class="hint">${esc(sg.txt)}${numLoad(it.load)!==sg.kr?` <button class="btn sm ghost" style="min-height:26px;padding:0 6px" data-a="useLoad" data-p="${ib}" data-v="${sg.kr}">Usar</button>`:''}</div>`):''}</td>`}
    <td style="white-space:nowrap"><button class="btn sm ghost" data-a="itUp" data-p="${ib}" aria-label="Subir">↑</button><button class="btn sm ghost" data-a="itDel" data-p="${ib}" aria-label="Quitar">✕</button></td></tr>`;
 }
 V.microciclo=()=>{
@@ -138,7 +141,7 @@ V.microciclo=()=>{
        </tbody></table></div><button class="btn sm" style="margin-top:8px" data-a="itAdd" data-p="${bb}">+ Ejercicio</button></div>`}).join('')}
      <div class="row" style="margin-top:14px"><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="fuerza">+ Bloque de fuerza</button><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="activacion">+ Activación / movilidad</button><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="resistencia">+ Resistencia</button><button class="btn sm" data-a="blkAdd" data-d="${di}" data-v="flexibilidad">+ Flexibilidad</button></div>
     </div></div>`}).join('');
-  const names=[...new Set(P.mesos.flatMap(x=>[...x.main.map(e=>e.name),...Object.values(x.micro).flatMap(c=>(c.days||[]).flatMap(d=>d.blocks.flatMap(b=>(b.items||[]).map(i=>i.name))))]).filter(Boolean))];
+  const names=[...new Set(P.vbt.map(e=>e.ex).concat(P.mesos.flatMap(x=>[...x.main.map(e=>e.name),...Object.values(x.micro).flatMap(c=>(c.days||[]).flatMap(d=>d.blocks.flatMap(b=>(b.items||[]).map(i=>i.name))))])).filter(Boolean))];
   const ms=mSorted();const hasNext=w<m.weeks.length-1||ms[ms.indexOf(m)+1];
   return `<h1>Microciclo</h1><p class="lead">Programación de cada semana: volumen e intensidad de los principales y del resto de ejercicios. Pulsa una sesión para desplegarla. Lo que se hace se registra en Entrenamiento.</p>
   <div class="sec chips">${m.weeks.map((k,i)=>`<button class="chip ${i===w?'on':''}" data-a="pickWeek" data-i="${i}">S${i+1}<small>${fmtD(wkDate(m,i))}${k.deload?' · descarga':''}${k.eval?' · eval.':''}${m.micro[i]?.days?.length?' · '+m.micro[i].days.length+' d':''}</small></button>`).join('')}</div>
@@ -146,3 +149,4 @@ V.microciclo=()=>{
   ${dayHtml?`<div class="sec">${dayHtml}</div>`:'<div class="empty sec">Sin sesiones en esta semana. Añade una o trae otra semana.</div>'}
   <datalist id="exList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 };
+

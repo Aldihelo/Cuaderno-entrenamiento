@@ -58,10 +58,21 @@ V.valoraciones=()=>{
   const pick=(P.ui.vbtEx||[]).filter(x=>exs.includes(x));const shown=pick.length?pick:exs.slice(0,3);
   if(exs.length)AFTER.push(()=>lineChart($('#vbtChart'),shown.map(x=>({name:x,pts:vbtRM(x).map(r=>[+pd(r.date),r.rm])})),{unit:' kg'}));
   const today_=fd(today());
+  const lvBlock=(x,ci)=>{const pf=lvLatest(x);const mk=mvtKey(x),mvt=vbtMvt(x);
+    const mvtIn=`<label class="f">VMT (velocidad en el RM, m/s)<input class="inp" style="width:6em" inputmode="decimal" data-b="vbtMvt.${mk}" data-t="n" value="${esc(mvt??'')}" placeholder="p. ej. 0,30"></label>`;
+    if(!pf)return `<div class="small muted" style="margin-top:8px">Perfil carga-velocidad: registra la velocidad media de al menos 2 cargas distintas el mismo día (a mano o con el CSV del encoder).</div><div class="row" style="margin-top:6px">${mvtIn}</div>`;
+    const rmV=mvt!=null?(mvt-pf.a)/pf.b:null;const lo=Math.min(...pf.pts.map(p=>p[0])),hi=Math.max(rmV||0,...pf.pts.map(p=>p[0]));
+    AFTER.push(()=>lineChart($('#lvC'+ci),[{name:'Mejor repetición',unit:' m/s',noLine:true,pts:pf.pts},{name:'Recta',unit:' m/s',color:'var(--red)',dash:true,pts:[[lo*0.9,pf.a+pf.b*lo*0.9],[hi,pf.a+pf.b*hi]]}],{xfmt:v=>r1(v)+' kg'}));
+    return `<div style="margin-top:10px;padding:10px 12px;background:var(--bg2,#f6f5f2);border-radius:10px"><div class="row sp"><b>Perfil carga-velocidad · ${fmtDY(pf.date)}</b><span class="small muted">${pf.n} cargas · R² ${r2(pf.r2)}${pf.r2<0.9?' <b style="color:var(--warn)">(ajuste flojo)</b>':''}</span></div>
+     <p class="small" style="margin:4px 0">v = ${r2(pf.a)} ${pf.b<0?'−':'+'} ${Math.abs(pf.b).toFixed(4).replace('.',',')} × carga · carga a velocidad 0 ≈ ${r1(pf.L0)} kg${rmV?` · <b>RM estimado ≈ ${r1(rmV)} kg</b> (VMT ${r2(mvt)} m/s)`:' · indica la VMT para estimar el RM'}</p>
+     <div class="fig" style="min-height:180px"><svg id="lvC${ci}"></svg></div>
+     ${rmV?`<p class="small muted" style="margin:4px 0 0">Velocidad esperada: ${[50,60,70,80,90].map(p=>`${p} % → ${r2(pf.a+pf.b*rmV*p/100)} m/s (${r1(rmV*p/100)} kg)`).join(' · ')}</p>`:''}
+     <div class="row" style="margin-top:6px">${mvtIn}</div></div>`};
   const cards=exs.map((x,ci)=>{const ents=P.vbt.map((e,i)=>({e,i})).filter(o=>o.e.ex===x).sort((a,b)=>(b.e.date||'').localeCompare(a.e.date||'')||(N(b.e.load)??0)-(N(a.e.load)??0));
     const rms=vbtRM(x);const f=rms[0],l=rms.at(-1),best=rms.length?Math.max(...rms.map(r=>r.rm)):null;
     const qi=(id,l,w,ph='')=>`<label class="f">${l}<input class="inp" style="width:${w}" id="${id}${ci}" inputmode="decimal" placeholder="${ph}"></label>`;
     return `<div class="card"><div class="row sp"><h3>${esc(x)}</h3><span class="small muted">${ents.length} registro${ents.length===1?'':'s'}${l?` · RM actual <b style="color:var(--ink)">${r1(l.rm)} kg</b> (${fmtD(l.date)})`:''}${rms.length>1?` · ${l.rm>=f.rm?'+':''}${r1((l.rm-f.rm)/f.rm*100)} % desde el primero · mejor ${r1(best)}`:''}</span></div>
+     ${lvBlock(x,ci)}
      <div class="row" style="margin-top:8px;align-items:end"><label class="f">Fecha<input class="inp" type="date" id="vqD${ci}" value="${today_}"></label>${qi('vqL','Carga kg','5.5em')}${qi('vqV','Vel. media m/s','5.5em')}${qi('vqI','% int.','4.5em')}${qi('vqP','% PV','4.5em')}${qi('vqE','Reps ef.','4.5em')}${qi('vqT','Reps tot.','4.5em')}<button class="btn pri" data-a="vbtAddTo" data-x="${esc(x)}" data-i="${ci}">+ Añadir registro</button></div>
      <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:600">Ver y editar los registros (${ents.length})</summary><div class="scroll"><table class="t" style="margin-top:6px"><thead><tr><th>Fecha</th><th class="n">Carga kg</th><th class="n">Vel. media</th><th class="n">% int.</th><th class="n">% PV</th><th class="n">Reps ef.</th><th class="n">Reps tot.</th><th class="n">RM (carga/%)</th><th class="n">RM (Epley)</th><th></th></tr></thead><tbody>
      ${ents.map(({e,i})=>{const b=`vbt.${i}`;return `<tr><td><input class="ti" type="date" data-b="${b}.date" value="${esc(e.date)}"></td>${['load','vel','int','pv','repE','repT'].map(k=>`<td><input class="ti nr" inputmode="decimal" data-b="${b}.${k}" data-t="n" value="${esc(e[k]??'')}"></td>`).join('')}<td class="n calc">${r1(rmFromInt(e))}</td><td class="n calc">${r1(rmFromReps(e))}</td><td><button class="btn sm ghost" data-a="vbtDel" data-i="${i}" aria-label="Eliminar">✕</button></td></tr>`}).join('')}
@@ -78,12 +89,25 @@ V.valoraciones=()=>{
    <button class="btn pri" data-a="vbtAdd">Crear</button></div></div>
   ${exs.length?`<div class="sec card"><h3>RM estimado en el tiempo</h3><div class="chips" style="margin-top:8px">${exs.map(x=>`<button class="chip ${shown.includes(x)?'on':''}" data-a="vbtPick" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="fig"><svg id="vbtChart"></svg></div>
     <div class="legend">${shown.map((x,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(x)}</span>`).join('')}</div>
-    <p class="small muted" style="margin:6px 0 0">RM estimado = carga ÷ % de intensidad. Si no hay % de intensidad, fórmula de Epley con las repeticiones totales posibles: carga × (1 + reps totales / 30). Si un día hay varios registros del mismo ejercicio se toma el RM más alto.</p></div>
+    <p class="small muted" style="margin:6px 0 0">RM estimado = carga ÷ % de intensidad; si no hay % de intensidad, Epley: carga × (1 + reps totales / 30); y si hay perfil carga-velocidad y VMT: (VMT − a) ÷ b. Si un día hay varios registros del mismo ejercicio se toma el RM más alto (el test directo tiene prioridad sobre la velocidad). Este RM es el que usa la programación para sugerir cargas.</p></div>
    <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">${cards}</div>`:'<div class="empty sec">Aún no hay ejercicios. Crea el primero o importa un CSV del encoder.</div>'}
   <datalist id="vbtList">${[...new Set([...exs,...P.mesos.flatMap(m=>m.main.map(e=>e.name))].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
 };
 /* VBT: RM por día, añadir a un ejercicio existente, renombrar */
-function vbtRM(x){const by={};P.vbt.forEach(e=>{if(e.ex!==x||!e.date)return;const r=rmBest(e);if(r==null)return;if(by[e.date]==null||r>by[e.date])by[e.date]=r});return Object.keys(by).sort().map(d=>({date:d,rm:by[d]}))}
+/* perfil carga-velocidad: recta v = a + b·carga con la mejor repetición de cada carga del día */
+const mvtKey=x=>nk(x).replace(/[^a-z0-9]+/g,'_');
+const vbtMvt=x=>N((P.vbtMvt||{})[mvtKey(x)]);
+function lvDay(x,date){const k=nk(x),by={};P.vbt.forEach(e=>{if(nk(e.ex)!==k||e.date!==date||N(e.load)==null||N(e.vel)==null)return;const L=N(e.load);if(by[L]==null||N(e.vel)>by[L])by[L]=N(e.vel)});return Object.entries(by).map(([L,v])=>[+L,v]).sort((a,b)=>a[0]-b[0])}
+function lvFit(pts){if(pts.length<2)return null;const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n;let sxx=0,sxy=0,syy=0;pts.forEach(([x,y])=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(y-my);syy+=(y-my)**2});if(!sxx)return null;const b=sxy/sxx;if(!(b<0))return null;const a=my-b*mx;return {a,b,r2:syy?sxy*sxy/(sxx*syy):1,n,L0:-a/b,pts}}
+function lvProfiles(x){const k=nk(x);const ds=[...new Set(P.vbt.filter(e=>nk(e.ex)===k&&e.date&&N(e.vel)!=null&&N(e.load)!=null).map(e=>e.date))].sort();return ds.map(d=>{const f=lvFit(lvDay(x,d));return f?{date:d,...f}:null}).filter(Boolean)}
+function lvLatest(x,date){const ps=lvProfiles(x);let r=null;for(const p of ps)if(!date||p.date<=date)r=p;return r}
+/* RM por día de un ejercicio: test (carga/% o Epley) y, si hay VMT, estimación por velocidad */
+function rmSeries(name){const k=nk(name),by={};P.vbt.forEach(e=>{if(nk(e.ex)!==k||!e.date)return;const r=rmBest(e);if(r!=null&&(!by[e.date]||r>by[e.date].rm))by[e.date]={date:e.date,rm:r,src:'test'}});
+  const mvt=vbtMvt(name);if(mvt!=null)lvProfiles(name).forEach(p=>{const rm=(mvt-p.a)/p.b;if(rm>0&&!by[p.date])by[p.date]={date:p.date,rm,src:'vel'}});
+  return Object.values(by).sort((a,b)=>a.date.localeCompare(b.date))}
+function rmInfo(name,date){const s=rmSeries(name);let r=null;for(const e of s)if(e.date<=date)r=e;return r||s[0]||null}
+const vbtRM=x=>rmSeries(x);
+XA.useLoad=d=>mut(()=>{getP(P,d.p).load=String(d.v)});
 const vbtNum=id=>{const el=$(id);return el?N(String(el.value).replace(',','.')):null};
 XA.vbtAdd=()=>{const ex=$('#nvEx').value.trim();if(!ex){$('#nvEx').focus();return}
   mut(()=>P.vbt.push({id:uid(),date:$('#nvDate').value||fd(today()),ex,load:vbtNum('#nvLoad'),vel:vbtNum('#nvVel'),int:vbtNum('#nvInt'),pv:vbtNum('#nvPv'),repE:vbtNum('#nvE'),repT:vbtNum('#nvT')}))};
