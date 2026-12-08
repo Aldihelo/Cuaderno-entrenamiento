@@ -7,5 +7,6 @@ window.addEventListener('hashchange',route);
 
 
 const A_newMeso=A.newMeso;Object.assign(A,XA);
+{const _r=render;render=function(){_r();viewAsUI()};const _i=V.inicio;V.inicio=()=>{const h=_i(),k=h.indexOf('</p>');return k<0?h+bioCard():h.slice(0,k+4)+bioCard()+h.slice(k+4)}}
 window.__app={get ROLE(){return ROLE},get P(){return P},get TAB(){return TAB}};
 route();boot();

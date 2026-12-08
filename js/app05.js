@@ -91,6 +91,42 @@ function athSummary(p){const keep=P;P=p;try{
   if(!ci)al.push(['warn','Sin registros de bienestar']);else if(dd(pd(ci.date),t)>3)al.push(['warn',`Sin bienestar desde el ${fmtD(ci.date)}`]);
   if(!p.mesos.length)al.push(['warn','Sin programación']);
   return {p,m,w,ws,lastLog,ci,tl,l0,l1,k0,k1,al}}finally{P=keep}}
+/* ---------- datos del deportista ---------- */
+const BIO=p=>p.bio||{};
+function ageOf(b){const m=/^(\d{4})-(\d{2})/.exec(b||'');if(!m)return null;const t=today();let a=t.getFullYear()-+m[1];if(t.getMonth()+1<+m[2])a--;return a>=0&&a<120?a:null}
+function bioTxt(p){const b=BIO(p),a=ageOf(b.birth),h=N(b.height),w=N(b.weight);const imc=h&&w?w/((h/100)**2):null;
+  return [a!=null?a+' años':'',h?h+' cm':'',w?r1(w)+' kg':'',imc?'IMC '+r1(imc):''].filter(Boolean).join(' · ')}
+function bioCard(){const b=BIO(P),a=ageOf(b.birth);
+  if(!isAdmin()){const t=bioTxt(P);return t?`<p class="small muted" style="margin:4px 0 0">${esc(t)}${b.wDate?` (peso del ${fmtD(b.wDate)})`:''}</p>`:''}
+  return `<div class="sec card"><div class="row" style="align-items:end"><h3 style="margin-right:auto">Datos del deportista</h3>
+   <label class="f">Nacimiento (mes y año)<input class="inp" type="month" data-b="bio.birth" value="${esc(b.birth||'')}"></label>
+   <label class="f">Estatura (cm)<input class="inp" style="width:6em" inputmode="numeric" data-b="bio.height" data-t="n" value="${esc(b.height??'')}"></label>
+   <label class="f">Peso (kg)<input class="inp" style="width:6em" inputmode="decimal" data-b="bio.weight" data-t="n" value="${esc(b.weight??'')}"></label>
+   <label class="f">Fecha del peso<input class="inp" type="date" data-b="bio.wDate" value="${esc(b.wDate||'')}"></label>
+   <div class="f" style="font-size:13px;color:var(--mut);font-weight:600">Resumen<b style="font-size:16px;color:var(--ink);min-height:40px;display:flex;align-items:center">${esc(bioTxt(P))||'—'}</b></div></div></div>`}
+/* ficha de cada deportista en «Mis deportistas»: evaluación y últimas sesiones */
+function athDetail(p){const keep=P;P=p;try{const t=fd(today());
+  const vam=[...p.vam].filter(x=>x.date&&N(x.kmh)).sort((a,b)=>a.date.localeCompare(b.date));const v1=vam.at(-1),v0=vam.at(-2);
+  const rms=[...new Set(p.vbt.map(e=>e.ex).filter(Boolean))].map(x=>{const s=rmSeries(x);return s.length?{x,l:s.at(-1),f:s[0],n:s.length}:null}).filter(Boolean).sort((a,b)=>b.l.date.localeCompare(a.l.date));
+  const man={};p.manual.forEach(e=>{const k=nk(e.concept);if(!k||!e.date||N(e.value)==null)return;(man[k]=man[k]||[]).push(e)});
+  const mans=Object.values(man).map(a=>{a.sort((x,y)=>x.date.localeCompare(y.date));return {l:a.at(-1),f:a[0],n:a.length}}).sort((a,b)=>b.l.date.localeCompare(a.l.date));
+  const ses=[];Object.keys(p.log||{}).filter(d=>d<=t).sort().reverse().forEach(d=>(p.log[d].sessions||[]).forEach(x=>{if(STATUS[x.status])ses.push({d,x})}));
+  const chg=(l,f,n,u='')=>n>1&&N(f)?` <span class="muted">(${N(l)>=N(f)?'+':''}${r1((N(l)-N(f))/Math.abs(N(f))*100)} %)</span>`:'';
+  const ev=[v1?`<li><b>VAM</b> ${r1(N(v1.kmh))} km/h · ${mmss(60/N(v1.kmh))}/km <span class="muted">${fmtD(v1.date)}</span>${v0?` <span class="muted">(antes ${r1(N(v0.kmh))})</span>`:''}</li>`:'',
+    ...rms.slice(0,5).map(r=>`<li><b>${esc(r.x)}</b> RM ${r1(r.l.rm)} kg${r.l.src==='vel'?' (velocidad)':''} <span class="muted">${fmtD(r.l.date)}</span>${chg(r.l.rm,r.f.rm,r.n)}</li>`),
+    ...mans.slice(0,5).map(m=>`<li><b>${esc(m.l.concept)}</b> ${r2(N(m.l.value))}${m.l.unit?' '+esc(m.l.unit):''} <span class="muted">${fmtD(m.l.date)}</span>${chg(m.l.value,m.f.value,m.n)}</li>`)].filter(Boolean);
+  const sl=ses.slice(0,5).map(({d,x})=>{const ld=N(x.rpe)!=null&&N(x.dur)!=null?N(x.rpe)*N(x.dur):null;return `<tr><td class="small">${fmtD(d)}</td><td class="small">${esc(x.name||DAYTYPES[x.type]||'Sesión')}</td><td class="small"><span class="tag st-${esc(x.status)}">${esc(STATUS[x.status])}</span></td><td class="n small">${N(x.rpe)??'—'}</td><td class="n small">${N(x.dur)!=null?N(x.dur)+"'":'—'}</td><td class="n small">${ld!=null?Math.round(ld)+' UA':'—'}</td></tr>`}).join('');
+  return `<div class="card"><div class="row sp"><h3>${esc(p.name)}</h3><button class="btn sm" data-a="openAth" data-id="${p.id}">Abrir</button></div>
+   <p class="small muted" style="margin:2px 0 8px">${esc(bioTxt(p))||'Sin datos personales (añádelos en Inicio del perfil)'}</p>
+   <div class="small" style="font-weight:700;margin-bottom:4px">Evaluación</div>${ev.length?`<ul class="small" style="margin:0 0 10px;padding-left:18px;display:grid;gap:3px">${ev.join('')}</ul>`:'<p class="small muted" style="margin:0 0 10px">Sin datos de evaluación.</p>'}
+   <div class="small" style="font-weight:700;margin-bottom:4px">Últimas sesiones</div>${sl?`<div class="scroll"><table class="t"><thead><tr><th>Fecha</th><th>Sesión</th><th>Estado</th><th class="n">RPE</th><th class="n">Dur.</th><th class="n">sRPE</th></tr></thead><tbody>${sl}</tbody></table></div>`:'<p class="small muted" style="margin:0">Sin sesiones registradas.</p>'}</div>`}finally{P=keep}}
+/* vista de deportista para el administrador: cambia temporalmente el rol (no se guardan cambios de programación) */
+let ASATH=null;
+XA.viewAs=()=>{if(ASATH){ROLE=ASATH.role;ASATH=null}else if(ROLE==='admin'&&ME){ASATH={role:ROLE,uid:ME.id};ROLE='deportista'}undoStack=[];route()};
+function viewAsUI(){if(ASATH&&(!ME||ME.id!==ASATH.uid||ROLE==='admin'))ASATH=null;const admin=ROLE==='admin'||!!ASATH;
+  let vb=$('#viewBtn');const rb=$('#refBtn');if(!vb&&rb){vb=document.createElement('button');vb.id='viewBtn';vb.className='tb';vb.dataset.a='viewAs';vb.title='Ver la app como la ve el deportista del perfil activo';rb.before(vb)}
+  if(vb){vb.style.display=ME&&admin&&P?'':'none';vb.textContent=ASATH?'Vista administrador':'Vista deportista'}
+  if(ASATH&&P){const ps=$('#profSel');if(ps)ps.style.display='';const m=$('#main');if(m&&!m.querySelector('#asBanner'))m.insertAdjacentHTML('afterbegin',`<div id="asBanner" class="card" style="margin-bottom:14px;border-color:var(--blue);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Vista de deportista</b><span class="small muted">Así ve ${esc(P.name)} la app. En este modo no se guardan cambios de la programación.</span><button class="btn sm pri" style="margin-left:auto" data-a="viewAs">Volver a administrador</button></div>`)}}
 const pct=(a,b)=>b?`${a>=b?'+':''}${r1((a-b)/b*100)} %`:'';
 V.deportistas=()=>{
   const L=S.order.map(id=>S.profiles[id]).filter(Boolean).map(athSummary);
@@ -98,7 +134,7 @@ V.deportistas=()=>{
   return `<h1>Mis deportistas</h1><p class="lead">Resumen de la semana actual (desde el lunes ${fmtD(monday(today()))}). Pulsa «Abrir» para ir al perfil. Si un deportista acaba de registrar algo, pulsa «Actualizar» arriba.</p>
   <div class="sec grid"><div class="tile"><b>${L.length}</b><span>deportistas · ${nLk} con cuenta enlazada</span></div><div class="tile"><b>${L.reduce((a,x)=>a+x.ws.done+x.ws.swap,0)}/${L.reduce((a,x)=>a+x.ws.planned,0)}</b><span>sesiones registradas esta semana (todos)</span></div><div class="tile"><b style="color:${nAl?'var(--bad)':'var(--ok)'}">${nAl}</b><span>con avisos importantes</span></div></div>
   <div class="sec scroll"><table class="t"><thead><tr><th>Deportista</th><th>Mesociclo</th><th class="n">Sesiones semana</th><th class="n">Similitud</th><th>Último entreno</th><th class="c">Bienestar</th><th class="n">Carga sRPE semana</th><th class="n">Km semana</th><th>Avisos</th><th></th></tr></thead><tbody>
-  ${L.map(x=>`<tr><td><b>${esc(x.p.name)}</b><div class="small muted">${x.p.email?esc(x.p.email)+(x.p.linked?' · enlazada':' · sin enlazar'):'sin cuenta'}</div></td>
+  ${L.map(x=>`<tr><td><b>${esc(x.p.name)}</b>${bioTxt(x.p)?`<div class="small">${esc(bioTxt(x.p))}</div>`:''}<div class="small muted">${x.p.email?esc(x.p.email)+(x.p.linked?' · enlazada':' · sin enlazar'):'sin cuenta'}</div></td>
    <td class="small">${x.m?`${esc(x.m.name)}${x.w>=0?` · S${x.w+1}/${x.m.weeks.length}`:` · ${esc(mLabel(x.m))}`}`:'—'}</td>
    <td class="n">${x.ws.planned?`${x.ws.done+x.ws.swap}/${x.ws.planned}`:'—'}${x.ws.skip?`<div class="small muted">${x.ws.skip} no realizada${x.ws.skip>1?'s':''}</div>`:''}</td>
    <td class="n calc" style="color:${simColor(x.ws.sim)}">${x.ws.sim==null?'—':Math.round(x.ws.sim)+' %'}</td>
@@ -109,6 +145,7 @@ V.deportistas=()=>{
    <td class="small">${x.al.map(a=>`<div style="color:var(--${a[0]==='bad'?'bad':'warn'});font-weight:600">● ${esc(a[1])}</div>`).join('')||'<span style="color:var(--ok);font-weight:600">Todo en orden</span>'}</td>
    <td><button class="btn sm" data-a="openAth" data-id="${x.p.id}">Abrir</button></td></tr>`).join('')||'<tr><td colspan="10" class="muted" style="padding:16px">Aún no hay deportistas.</td></tr>'}
   </tbody></table></div>
+  <div class="sec"><h2>Ficha de cada deportista</h2><p class="small muted" style="margin:2px 0 10px">Últimos datos de evaluación (VAM, RM de VBT y registros manuales, con el cambio desde el primero) y las 5 últimas sesiones registradas.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">${L.map(x=>athDetail(x.p)).join('')}</div></div>
   <p class="small muted">Bienestar: último registro con su color según lo habitual de cada deportista. Carga sRPE = RPE × minutos, sumada de lunes a domingo. Los avisos de carrera usan la regla del 10 %.</p>`;
 };
 XA.openAth=d=>{if(!S.profiles[d.id])return;S.active=d.id;P=S.profiles[d.id];undoStack=[];touch('__meta');go('inicio')};
