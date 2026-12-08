@@ -26,7 +26,7 @@ window.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.
 
 /* ---------- Texto de privacidad ---------- */
 function privText(){return `<div class="small" style="display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px">
- <p style="margin:0"><b>Responsable.</b> El entrenador que gestiona Forja (administrador de la aplicación). Puedes contactar con él directamente para cualquier cuestión sobre tus datos.</p>
+ <p style="margin:0"><b>Responsable.</b> El entrenador que gestiona ASCENDR (administrador de la aplicación). Puedes contactar con él directamente para cualquier cuestión sobre tus datos.</p>
  <p style="margin:0"><b>Qué datos guardamos.</b> Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin.</p>
  <p style="margin:0"><b>Para qué.</b> Solo para planificar tu entrenamiento y hacer su seguimiento. No se usan para publicidad ni se venden.</p>
  <p style="margin:0"><b>Base legal.</b> Tu consentimiento explícito, también para los datos de salud (art. 6.1.a y 9.2.a del RGPD). Puedes retirarlo cuando quieras pidiendo a tu entrenador que elimine tu perfil.</p>
@@ -40,7 +40,7 @@ function privText(){return `<div class="small" style="display:grid;gap:8px;max-h
 async function exportData(depId){
   setSt('Preparando…');
   try{
-    const out={app:'Forja',exportado:new Date().toISOString(),version_privacidad:PRIV_VER};
+    const out={app:'ASCENDR',exportado:new Date().toISOString(),version_privacidad:PRIV_VER};
     const self=!depId||!isAdmin();   // datos propios (deportista o «mis datos» del entrenador)
     if(ME&&self){const u=await sb.from('usuarios').select('email,nombre,rol,creado').eq('id',ME.id).maybeSingle();if(!u.error)out.cuenta=u.data;
       const c=await sb.from('consentimientos').select('version,aceptado_en').eq('user_id',ME.id);if(!c.error)out.consentimientos=c.data}
@@ -51,7 +51,7 @@ async function exportData(depId){
       Object.assign(out,{perfil:d.data,registros:r.data||[],bienestar:b.data||[],garmin:g.data||[]})}
     const name=((depId&&S.profiles[depId]&&S.profiles[depId].name)||(ME&&ME.email)||'datos').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
     const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download=`forja-${name}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();
+    a.href=URL.createObjectURL(blob);a.download=`ascendr-${name}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);setSt('Guardado')
   }catch(e){console.error(e);setSt('No se pudieron descargar los datos')}}
 
@@ -82,7 +82,7 @@ function askConsent(){return new Promise(res=>{
    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="cnNo">No acepto (salir)</button><button class="btn pri" id="cnYes" disabled>Aceptar y continuar</button></div></div>`;
   $('#cnChk').addEventListener('change',e=>{$('#cnYes').disabled=!e.target.checked});
   $('#cnYes').addEventListener('click',async()=>{$('#cnYes').disabled=true;const {error}=await sb.from('consentimientos').insert({version:PRIV_VER});if(error)console.error(error);res(true)});
-  $('#cnNo').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}ME=null;AUTH={mode:'login',msg:'Para usar Forja tienes que aceptar la política de privacidad.',err:true};render();res(false)})})}
+  $('#cnNo').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(e){}ME=null;AUTH={mode:'login',msg:'Para usar ASCENDR tienes que aceptar la política de privacidad.',err:true};render();res(false)})})}
 async function privGate(user){
   try{const {data,error}=await sb.from('consentimientos').select('version').eq('user_id',user.id).eq('version',PRIV_VER).maybeSingle();
     if(error){console.error(error);return true}   // sin tabla aún: no bloquea
