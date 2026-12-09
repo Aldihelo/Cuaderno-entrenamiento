@@ -18,7 +18,7 @@ Tipos de cuenta:
 
 | Cuenta | Qué ve |
 |---|---|
-| Deportista | Su Inicio y su Entrenamiento (si su entrenador ha enlazado su perfil con su correo) |
+| Deportista | Su Inicio, su Entrenamiento y su Evolución, esta solo para consultar (si su entrenador ha enlazado su perfil con su correo) |
 | Entrenador | Los deportistas que le ha asignado el administrador: su programación, entrenamiento, evolución y valoraciones; y el repositorio de ejercicios |
 | Administrador | Todos los deportistas; crea y elimina perfiles, da o quita poderes de entrenador y asigna el entrenador de cada deportista |
 
@@ -38,12 +38,12 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
    - Rojo · Baja disposición: sesión suave o regenerativa, o descanso; coméntalo con tu entrenador.
    Si luego cambias algún dato del bienestar, vuelve a pulsar «Guardar bienestar».
 4. Revisa lo que hiciste: series, repeticiones, carga e intensidad (los valores del plan vienen ya puestos; si el plan solo indica un %RM, se propone la carga correspondiente). Cambia lo que no se cumplió.
-5. Al final, pon el **RPE de la sesión (0–10)** y la **duración**: se calcula tu carga (sRPE).
+5. Al final, pon el **RPE de la sesión (0–10)** y la **duración**: se calcula tu carga (sRPE). Marca también tu **percepción de fatiga** en la escala de caras del 1 al 5 (😄 Nada cansado · 🙂 Poco cansado · 😐 Algo cansado · 😣 Muy cansado · 😫 Agotado); si pulsas otra vez la misma cara, se quita.
 6. Pulsa **«Guardar entrenamiento»**. Hasta entonces la sesión no se guarda: si intentas salir o cambiar de apartado, la app te avisa.
 
 **Similitud y aviso de riesgo**: diferencias de hasta un 10 % (por encima o por debajo) en el volumen (series × repeticiones) o la intensidad (carga) no bajan la similitud con lo planificado. Si haces **más de un 10 % por encima** de lo planificado, la sesión muestra un aviso: aumenta el riesgo de lesión.
 
-**Tests**: si en la sesión hay un test, verás su protocolo. El resultado lo apunta tu entrenador y, cuando lo haga, lo verás ahí mismo.
+**Tests**: si en la sesión hay un test, verás su protocolo. El resultado lo apunta tu entrenador y, cuando lo haga, lo verás ahí mismo y en Evolución, salvo que tu entrenador haya decidido no mostrarte ese test (entonces verás que está registrado, pero no el resultado).
 
 **Mi readaptación**: si tienes una lesión asignada, en tu Inicio verás la fecha de la lesión y sus hitos (operación, alta médica…), la evolución de tu dolor (escala EVA), sus fases, en cuál estás y el progreso de cada objetivo.
 
@@ -54,6 +54,9 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 **Vídeos**: si un ejercicio tiene vídeo, verás «▶ vídeo» junto a su nombre.
 
 **Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX).
+
+### Evolución
+Puedes ver tu evolución (fuerza, resistencia, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos.
 
 ### Privacidad y mis datos
 Menú › **Privacidad y mis datos**: lee qué datos se guardan, para qué y tus derechos, y pulsa **«Descargar mis datos»** para obtener un archivo con todo lo que hay guardado sobre ti. Para corregir o borrar datos, pídeselo a tu entrenador.
@@ -74,12 +77,11 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 ### Menú
 - **Deportistas y usuarios** (solo el administrador): entrenador de cada deportista, perfiles y cuentas (ver 3.1).
 - **Repositorio (ejercicios, tests, lesiones)**: biblioteca común. **Ejercicios** con nombre, descripción y vídeo (el enlace tiene que empezar por `https://` o `http://`); **Tests** y **Lesiones** con su protocolo de readaptación (ver 3.8).
-- **Clases** (solo el administrador): tus clases para grupos (ver 3.9).
 - **Privacidad y mis datos**: la política de privacidad y la descarga de datos (los tuyos o los del deportista que tengas abierto).
 - **Vista deportista**: ver la app como la ve el deportista activo.
 - **Actualizar**: recargar los datos (por ejemplo, si un deportista acaba de registrar algo).
 
-**Cómo se organiza**: fuera de un deportista hay dos pestañas: **Inicio** (el resumen de todos tus deportistas; es lo primero que ves) y **Mis deportistas** (la lista para abrir cada uno y añadir usuarios). Para ver o cambiar la programación, el entrenamiento, la evolución o las valoraciones de alguien, **pulsa en ese deportista** (en su fila o en «Abrir»). Arriba aparecerán «← Mis deportistas», su nombre y sus pestañas: **Resumen, Programación, Entrenamiento, Evolución y Valoraciones**, todas con los datos solo de ese deportista. Con el selector de la cabecera cambias de deportista sin salir de la pestaña en la que estás. «← Mis deportistas» te devuelve a la lista.
+**Cómo se organiza**: fuera de un deportista están las pestañas **Inicio** (el resumen de todos tus deportistas; es lo primero que ves), **Mis deportistas** (la lista para abrir cada uno y añadir usuarios) y, solo para el administrador, **Mis clases** (ver 3.9). Para ver o cambiar la programación, el entrenamiento, la evolución o las valoraciones de alguien, **pulsa en ese deportista** (en su fila o en «Abrir»). Arriba aparecerán «← Mis deportistas», su nombre y sus pestañas: **Resumen, Programación, Entrenamiento, Evolución y Valoraciones**, todas con los datos solo de ese deportista. Con el selector de la cabecera cambias de deportista sin salir de la pestaña en la que estás. «← Mis deportistas» te devuelve a la lista.
 
 ### 3.1 Deportistas y usuarios (solo el administrador)
 - **Entrenador de cada deportista**: elige en el desplegable qué entrenador lleva a cada deportista (puedes ser tú). Ese entrenador será el único, además de ti, que vea y modifique su programación, entrenamiento, evolución y valoraciones. «Sin asignar» = solo lo ves tú.
@@ -125,11 +127,13 @@ Arriba eliges **Mesociclos** u **Objetivos**.
 Lo mismo que el deportista, más los **resultados de los tests** programados (por lado si el test es bilateral: se calcula el LSI) y más el **Resumen semanal y bienestar** (carga sRPE, monotonía, tensión, histórico de bienestar y HRV).
 
 ### 3.6 Evolución
-- **Fuerza**: %RM realizado y **carga realizada y evaluaciones**: el desplegable incluye todos los ejercicios principales y secundarios del deportista.
-- **Registro de lo realizado**: las sesiones hechas en la **última semana** (o, en el desplegable, el **último mes**), cada una con su fecha, estado, ejercicios realizados (series × repeticiones, carga, %RM), similitud con el plan, RPE, duración y carga sRPE. Pulsa la fecha para ir a ese día.
-- **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página).
-- **Manual**: cualquier concepto (peso, CMJ…) con su gráfica.
-- **Tests**: resultados de los tests de readaptación (con gráfica y LSI si son por lado).
+- **Fuerza**:
+  - **Evolución por ejercicio**: elige el ejercicio en el desplegable y verás su **carga**, su **%RM** y el **RM estimado** a lo largo del tiempo, en gráficas y en una tabla. Junta dos orígenes: los registros **VBT** (Valoraciones) y, marcados como **«Registro manual»**, la carga y el carácter del esfuerzo apuntados en Entrenamiento (solo de los ejercicios principales de Programación). El %RM sale del carácter del esfuerzo: 1 repetición = 100 %, 2 = 95 %, 4 = 90 %… (por ejemplo, 100 kg con C.E. 6(8) → 80 %RM → RM estimado 125 kg).
+  - **Registros manuales**: «+ Nuevo registro» pide un **nombre** y al menos **un concepto** (con su unidad); puedes añadir más conceptos («+ concepto»), también después. Cada registro tiene su tarjeta con la gráfica y la tabla; añade valores por fecha. Los registros antiguos (peso, CMJ…) se conservan.
+  - **Registro de lo realizado**: las sesiones hechas en la **última semana** (o el **último mes**), cada una con su fecha, la sesión y la **similitud** con el plan. Pulsa la fecha para ir a ese día.
+- **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página). Si hay al menos dos pruebas de VAM distintas, también la **evolución de la VAM**.
+- **Tests** (al final de Evolución): resultados de los tests de readaptación (con gráfica y LSI si son por lado). En **«Qué ve el deportista»** decides, test a test, si el deportista lo ve: desmarca «Visible para el deportista» para ocultarlo (por defecto todos son visibles). La misma casilla está en la tarjeta del test de cada sesión. Un test oculto desaparece de su Evolución; en su sesión ve el protocolo pero no el resultado, y en «Mi readaptación» ve si el objetivo está cumplido, pero no el valor.
+- El deportista ve todo esto de su propio perfil, sin poder editarlo.
 
 ### 3.7 Valoraciones
 - **VAM**: pruebas y tabla de ritmos por %VAM.
@@ -151,10 +155,10 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
    - Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
 4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual).
 5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado) y pulsa «Guardar entrenamiento».
-6. **Evolución › Tests**: histórico de resultados, gráfica y LSI.
+6. **Evolución › Tests**: histórico de resultados, gráfica y LSI, y qué tests ve el deportista (ver 3.6).
 
 ### 3.9 Clases (solo el administrador)
-Menú › **Clases**. Son sesiones para grupos que no se asignan a ningún deportista y se quedan guardadas aquí.
+Pestaña **Mis clases** (junto a «Mis deportistas»). Son sesiones para grupos que no se asignan a ningún deportista y se quedan guardadas aquí.
 - **Tipos**: Sesión A, B, C, D y Libre (con filtros arriba).
 - **«+ Nueva clase»**: nombre, tipo, notas y bloques (calentamiento, parte principal, vuelta a la calma… o los que quieras). En cada bloque, solo el **ejercicio** y su **tiempo de ejecución** (por ejemplo, 45 s, 3 min o 1:30); se calcula el tiempo total. No hay volumen ni intensidad.
 - **Modo visualización** (para consultarlas o usarlas en clase) y **modo edición** (todas editables). En visualización, «Editar» abre solo esa clase.
