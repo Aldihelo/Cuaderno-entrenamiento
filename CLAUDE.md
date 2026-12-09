@@ -29,7 +29,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 19 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 20 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA básica: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -84,6 +84,8 @@ js/app18.js           similitud con margen ±10 %, aviso de riesgo de lesión (>
 js/app19.js           lesiones y tests: catálogo en el Repositorio (TESTS, LESIONES, editor de protocolos),
                       lesiones del deportista en Programación › Objetivos (fases, objetivos, medidor), tests en el
                       microciclo y la sesión (resultado y LSI), Evolución › Tests, «Mi readaptación» del deportista
+js/app20.js           Clases (solo admin): CLASES, borradores CDRAFT, modo visualización/edición, copiar, filtros A–D/Libre;
+                      lesiones: fecha de la lesión, hitos y dolor (EVA) en la tarjeta de cada lesión; leyenda de Evolución › Tests
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
@@ -111,6 +113,7 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 | `ejercicios` | repositorio común: nombre (único), descripción, vídeo (solo http/https) | Ver: cualquier usuario con sesión. Editar: gestor |
 | `tests` | catálogo de tests: nombre (único), protocolo, unidad, por lado (bilateral), mejor mayor/menor | Ver: cualquier usuario con sesión. Editar: gestor |
 | `lesiones` | catálogo de lesiones: nombre (único), descripción, `fases` jsonb [{id, nombre, objetivos[{id, texto, tipo dico/grad, meta, unidad, testId, campo valor/lsi}], tests[testId]}] | Ver: cualquier usuario con sesión. Editar: gestor |
+| `clases` | clases sin deportista: nombre, tipo `A`/`B`/`C`/`D`/`Libre`, notas, `bloques` jsonb [{id, nombre, ejercicios[{id, nombre, tiempo}]}] | Solo el admin (`es_superadmin`) ve, crea, edita y borra |
 | `papelera` | copia completa de cada perfil eliminado (perfil + registros + bienestar + Garmin), 30 días | Ver, vaciar y restaurar: admin. Solo la rellena el disparador |
 | `auditoria` | registro de actividad: quién, cuándo, acción (alta/baja/restauración de perfiles, cambios de rol y de entrenador), 1 año | Ver: admin. Solo la rellenan los disparadores |
 | `consentimientos` | usuario, versión de la política de privacidad y fecha de aceptación | Insertar: el propio usuario. Ver: el propio o el admin |
@@ -132,7 +135,7 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 
 - `mesos[]`: {id, name, start, weeks[{label, deload, eval, evalT, v{ss,uef…}}], main[] (ejercicios principales con ir/vel/pv/ser/ceE/ceT por semana), endu[] (capacidad/potencia + método), micro{semana:{days[{blocks[{cat, items[], endu[], compRef?}], compRefs[]}], comp[{cid, name, cat, items[], endu[]}], auto}}, autoDone[], archived}
 - `goals[]`: {id, mesoId, week, text, status pend/ok/no, req, info}
-- `les[]` (lesiones asignadas, copia del protocolo del catálogo): {id, lesionId, nombre, lado ''/izq/der, fecha, alta, fases[{id, nombre, activa, cerrada, cerradaEl, objetivos[{…, ok, valor}], tests[]}]}
+- `les[]` (lesiones asignadas, copia del protocolo del catálogo): {id, lesionId, nombre, lado ''/izq/der, fecha (de la lesión), alta, hitos[{id, tipo, fecha}], eva[{id, fecha, v 0–10, nota}], fases[{id, nombre, activa, cerrada, cerradaEl, objetivos[{…, ok, valor}], tests[]}]}
 - Tests programados: `d.tests[]` en cada día del microciclo ({id, testId, nombre, unidad, bilateral, mejor, desc}); en la sesión registrada, `s.tests[]` con `res` {v} o {izq, der}.
 - `vbt[]` (cargas, velocidades, % intensidad…), `vbtMvt{}` (VMT por ejercicio), `vam[]`, `manual[]`, `res[]` (histórico de resistencia del Excel), `distRows[]` ({k, l, on}), `bio{}` (nacimiento, estatura, peso, deporte, experiencia, lesión, notas).
 - `log` (tabla `registros`): sesiones con `planRef` {mesoId, w, dayId}, estado done/swapped/skipped/extra, bloques con lo realizado (dSer, dReps, dLoad, dRm, dPv, dCeE, dCeT; en autoevaluación `tries[{load,reps}]`), rpe, dur.
@@ -156,8 +159,9 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - **Valoraciones**: VAM (tabla de ritmos), VBT manual (RM por % o Epley, perfil carga-velocidad con VMT) y autoevaluaciones.
 - **Deportistas y usuarios** (**solo admin**): **entrenador de cada deportista**, todos los perfiles, cuentas sin perfil, poderes de entrenador, **papelera** (restaurar o eliminar definitivamente) y **registro de actividad**. Si no queda ningún perfil, la papelera aparece en la pantalla de bienvenida.
 - **Privacidad**: al crear la cuenta hay que aceptar la política (casilla obligatoria). Quien entra sin haber aceptado la versión vigente (`PRIV_VER`) ve la política y debe aceptarla para continuar; si no acepta, sale. Se registra en `consentimientos`. «Privacidad y mis datos» muestra el texto y descarga un JSON con los datos (propios; el gestor también los del deportista activo).
-- **Lesiones y tests** (`app19.js`, sin pestaña propia): el catálogo está en el Repositorio (pestañas Tests y Lesiones; el protocolo de cada lesión se edita en un borrador y se guarda con «Guardar lesión»). En Programación › Objetivos, «+ Asignar lesión» copia al deportista sus fases, objetivos y tests (fase 1 activa); se puede estar en varias fases a la vez y una fase solo se cierra con todos sus objetivos cumplidos. Objetivos sí/no o graduales con meta y medidor; un gradual puede ir vinculado a un test (valor del lado afectado o LSI) y se actualiza solo con el último resultado. Fases, objetivos y tests se pueden añadir a mano por deportista. Los tests se programan en cada sesión del microciclo («+ Test», sugiere los de la fase actual), aparecen en la sesión de Entrenamiento (el deportista ve el protocolo y el resultado; solo el entrenador lo introduce) y sus resultados se ven en Evolución › Tests. El deportista ve «Mi readaptación» en su Inicio (solo lectura).
-- **Menú**: Deportistas y usuarios, Repositorio (ejercicios, tests, lesiones), Privacidad y mis datos, Vista deportista, Actualizar, Salir.
+- **Lesiones y tests** (`app19.js`, sin pestaña propia): el catálogo está en el Repositorio (pestañas Tests y Lesiones; el protocolo de cada lesión se edita en un borrador y se guarda con «Guardar lesión»). En Programación › Objetivos, «+ Asignar lesión» copia al deportista sus fases, objetivos y tests (fase 1 activa); se puede estar en varias fases a la vez y una fase solo se cierra con todos sus objetivos cumplidos. Objetivos sí/no o graduales con meta y medidor; un gradual puede ir vinculado a un test (valor del lado afectado o LSI) y se actualiza solo con el último resultado. Fases, objetivos y tests se pueden añadir a mano por deportista. Los tests se programan en cada sesión del microciclo («+ Test», sugiere los de la fase actual), aparecen en la sesión de Entrenamiento (el deportista ve el protocolo y el resultado; solo el entrenador lo introduce) y sus resultados se ven en Evolución › Tests. Cada lesión (`app20.js`) tiene su fecha y una línea de **hitos** (operación, alta médica, vuelta al entrenamiento… u otro, con fecha y días desde la lesión) y el registro del **dolor con la escala EVA** (0–10, con fecha; se añaden registros nuevos y se ve la evolución). El deportista ve «Mi readaptación» en su Inicio (solo lectura).
+- **Clases** (`app20.js`, Menú › Clases, **solo el admin**): clases para grupos que no se asignan a ningún deportista, de tipo Sesión A, B, C, D o Libre. Cada clase tiene bloques con ejercicios y su tiempo de ejecución (sin volumen ni intensidad); se calcula el tiempo total. Modo visualización (solo lectura) y modo edición; «Editar» abre una clase concreta. Copiar crea una copia editable. Los cambios van a un borrador y se guardan con «Guardar clase» (o «Guardar todo»); salir con cambios sin guardar avisa.
+- **Menú**: Deportistas y usuarios, Repositorio (ejercicios, tests, lesiones), Clases (solo admin), Privacidad y mis datos, Vista deportista, Actualizar, Salir.
 
 ### Fórmulas clave
 
@@ -200,7 +204,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
-| 2026-12-09 | Guardado explícito con avisos de cambios sin guardar; bienestar con nota y recomendación; Entrenamiento abre el día de hoy; repertorio solo desde Programación. Similitud con margen ±10 % y aviso de riesgo de lesión; carga por %RM con registro explícito; bloques complementarios. Lesiones y tests (catálogo, asignación, fases y objetivos, tests en sesión, Evolución › Tests); política de privacidad 2026-12-09. | PR #7 (SQL `20261209_05`) |
+| 2026-12-09 | Guardado explícito con avisos de cambios sin guardar; bienestar con nota y recomendación; Entrenamiento abre el día de hoy; repertorio solo desde Programación. Similitud con margen ±10 % y aviso de riesgo de lesión; carga por %RM con registro explícito; bloques complementarios. Lesiones y tests (catálogo, asignación, fases y objetivos, tests en sesión, Evolución › Tests); fecha, hitos y dolor (EVA) de cada lesión; Clases (solo admin); política de privacidad 2026-12-09. | PR #7 (SQL `20261209_05` y `_06` aplicado) |
 | 2026-12-08 | ASCENDR: nuevo nombre, logo (icon.svg) y tema oscuro con acentos dorados (css/ascendr.css). | PR #6 |
 | 2026-12-08 | Entrenador asignado a cada deportista (RLS por entrenador; el admin ve todos; Deportistas y usuarios solo para el admin). Evolución: registro de lo realizado por sesiones (semana/mes) y carga de cualquier ejercicio. | PR #5 (SQL `20261208_04` aplicado) |
 | 2026-12-08 | Navegación por deportista: fuera de un deportista, «Inicio» (resumen de todos) y «Mis deportistas»; Programación, Entrenamiento, Evolución y Valoraciones se abren pulsando en cada deportista. «Usuarios registrados» en Mis deportistas para añadir cualquier cuenta. | PR #3 |
