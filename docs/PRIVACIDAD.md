@@ -1,11 +1,11 @@
-# Política de privacidad · ASCENDR (versión 2026-12)
+# Política de privacidad · ASCENDR (versión 2026-12-09)
 
 Este es el texto que ve cada usuario en la app (al crear la cuenta, al entrar por primera vez tras un cambio de versión y en Menú › Privacidad y mis datos). Si se cambia, hay que subir `PRIV_VER` en `js/app13.js` para que todos vuelvan a aceptarlo.
 
 > Nota para el responsable: este texto es una base razonable, no asesoramiento legal. Conviene que lo revise alguien con formación en protección de datos y, si quieres, añadir tu nombre y un correo de contacto en el apartado «Responsable» (en `privText()` de `js/app13.js`).
 
 - **Responsable.** El entrenador que gestiona ASCENDR (administrador de la aplicación). Puedes contactar con él directamente para cualquier cuestión sobre tus datos.
-- **Qué datos guardamos.** Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin.
+- **Qué datos guardamos.** Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; la readaptación de tus lesiones (fases, objetivos y resultados de los tests); tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin.
 - **Para qué.** Solo para planificar tu entrenamiento y hacer su seguimiento. No se usan para publicidad ni se venden.
 - **Base legal.** Tu consentimiento explícito, también para los datos de salud (art. 6.1.a y 9.2.a del RGPD). Puedes retirarlo cuando quieras pidiendo a tu entrenador que elimine tu perfil.
 - **Quién los ve.** Tú, tu entrenador y el administrador. Se guardan en Supabase, con servidores en la Unión Europea (París), que actúa como encargado del tratamiento. La web se sirve desde GitHub Pages, que no guarda tus datos.

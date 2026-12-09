@@ -30,14 +30,24 @@ Tipos de cuenta:
 Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiada, no realizada, pendiente…), tus datos y tus objetivos.
 
 ### Registrar una sesión (Entrenamiento)
-1. Elige el día en la tira de la semana.
+1. Al entrar se abre **el día de hoy** con su sesión. Para otro día, elígelo en la tira de la semana.
 2. Pulsa **«Hecha · registrar desde el plan»** en la sesión prevista. Si no la hiciste, «No realizada»; si la haces otro día, «Cambiar de día…»; si haces otra, «Cambiar por otra…».
-3. **Bienestar obligatorio**: la primera vez de cada día te pide fatiga, cantidad y calidad de sueño, estrés y dolor (0–10) y, si lo mides, el HRV. Verás tu **readiness**:
+3. **Bienestar obligatorio**: la primera vez de cada día te pide fatiga, cantidad y calidad de sueño, estrés y dolor (0–10) y, si lo mides, el HRV. Pulsa **«Guardar bienestar»** y verás tu **puntuación** y una **recomendación**:
    - Verde · Preparado: entrena según lo planificado.
-   - Ámbar · Precaución: entrena vigilando sensaciones.
-   - Rojo · Baja disposición: valora una sesión suave y coméntalo con tu entrenador.
-4. Revisa lo que hiciste: series, repeticiones, carga e intensidad (los valores del plan vienen ya puestos; cambia lo que no se cumplió).
+   - Ámbar · Precaución: mantén la intensidad y reduce el volumen (por ejemplo, una serie menos) si las sensaciones no mejoran tras el calentamiento.
+   - Rojo · Baja disposición: sesión suave o regenerativa, o descanso; coméntalo con tu entrenador.
+   Si luego cambias algún dato del bienestar, vuelve a pulsar «Guardar bienestar».
+4. Revisa lo que hiciste: series, repeticiones, carga e intensidad (los valores del plan vienen ya puestos; si el plan solo indica un %RM, se propone la carga correspondiente). Cambia lo que no se cumplió.
 5. Al final, pon el **RPE de la sesión (0–10)** y la **duración**: se calcula tu carga (sRPE).
+6. Pulsa **«Guardar entrenamiento»**. Hasta entonces la sesión no se guarda: si intentas salir o cambiar de apartado, la app te avisa.
+
+**Similitud y aviso de riesgo**: diferencias de hasta un 10 % (por encima o por debajo) en el volumen (series × repeticiones) o la intensidad (carga) no bajan la similitud con lo planificado. Si haces **más de un 10 % por encima** de lo planificado, la sesión muestra un aviso: aumenta el riesgo de lesión.
+
+**Tests**: si en la sesión hay un test, verás su protocolo. El resultado lo apunta tu entrenador y, cuando lo haga, lo verás ahí mismo.
+
+**Mi readaptación**: si tienes una lesión asignada, en tu Inicio verás sus fases, en cuál estás y el progreso de cada objetivo.
+
+**Bloques complementarios**: si tu entrenador ha preparado bloques complementarios para la semana, puedes añadir uno a tu sesión con «+ Bloque complementario».
 
 **Sesión libre o de otro día**: «+ Registrar sesión (libre o del microciclo)» permite registrar una sesión libre o cualquier otra sesión de esa semana, aunque fuera para otro día.
 
@@ -63,7 +73,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 
 ### Menú
 - **Deportistas y usuarios** (solo el administrador): entrenador de cada deportista, perfiles y cuentas (ver 3.1).
-- **Repositorio de ejercicios**: biblioteca común con nombre, descripción y vídeo (el enlace tiene que empezar por `https://` o `http://`).
+- **Repositorio (ejercicios, tests, lesiones)**: biblioteca común. **Ejercicios** con nombre, descripción y vídeo (el enlace tiene que empezar por `https://` o `http://`); **Tests** y **Lesiones** con su protocolo de readaptación (ver 3.8).
 - **Privacidad y mis datos**: la política de privacidad y la descarga de datos (los tuyos o los del deportista que tengas abierto).
 - **Vista deportista**: ver la app como la ve el deportista activo.
 - **Actualizar**: recargar los datos (por ejemplo, si un deportista acaba de registrar algo).
@@ -97,27 +107,48 @@ Arriba eliges **Mesociclos** u **Objetivos**.
 - **Distribución de sesiones**: nº de sesiones por semana, descargas (en gris) y evaluación o autoevaluación. Otras filas (Nº UE F, Nº UE R, SS OS, SS OM o personalizadas) se añaden con «Añadir fila».
 - **Ejercicios principales**: por semana, intensidad (%RM), velocidad objetivo, % pérdida de velocidad, series o carácter del esfuerzo. Debajo, **Resistencia del mesociclo**: capacidad o potencia y método de entrenamiento.
 - **Microciclo**: sesiones de la semana con bloques (fuerza, activación, resistencia, flexibilidad, autoevaluación).
-  - Ejercicios: escribe el nombre (sugiere los del repositorio) o usa «🔍 buscar». Si no está en el repositorio, puedes añadirlo o dejarlo solo en esa sesión.
-  - **Carga sugerida**: si pones un %RM y el deportista tiene RM (VBT o autoevaluación), se propone la carga (redondeada a 2,5 kg) con el botón «Usar».
+  - Ejercicios: escribe el nombre (sugiere los del repositorio) o usa «🔍 buscar». Si no está en el repertorio, al guardar se te propondrá añadirlo.
+  - **Carga sugerida**: si pones un %RM y el deportista tiene un registro VBT de ese ejercicio con ese mismo %RM (por ejemplo, 60 % = 85 kg a 0,8 m/s), se propone esa carga tal cual. Si no, se calcula con su RM o RM estimado (VBT o autoevaluación), redondeada a 2,5 kg. Botón «Usar» para escribirla; si no la escribes, en Entrenamiento se propone igualmente.
+  - **Bloques complementarios** (debajo de las sesiones): crea un bloque con sus ejercicios, márcalo en los días que quieras y edítalo en un solo sitio: cambia en todos esos días, salvo en las sesiones ya realizadas, que conservan la versión con la que se hicieron. En cada día el bloque aparece bloqueado (se edita en su sección).
   - **Autoevaluación**: indica el ejercicio y el % de RM objetivo; las repeticiones se calculan solas.
   - Copiar a la semana siguiente, copiar a otra semana o traer otra semana.
   - **Microciclo automático**: si empieza una semana sin microciclo, se copia la anterior con lo que se hizo; lo marcado en ejercicios principales para esa semana tiene prioridad. Aparece un aviso para revisarlo.
 
+**Guardar la programación**: los cambios de Programación no se guardan solos. Arriba tienes la barra **«Guardar programación»** (en dorado cuando hay cambios sin guardar) y «Descartar». Si intentas cambiar de apartado, de deportista, actualizar o salir sin guardar, la app te avisa y te deja guardar, descartar o seguir editando.
+
+**Repertorio**: al guardar la programación, si hay ejercicios nuevos que no están en el repertorio, la app te pregunta cuáles quieres añadir. Desde Entrenamiento nunca se añaden ejercicios al repertorio.
+
 **Objetivos**: pasados, actuales y futuros. Cada objetivo tiene mesociclo, semana (S1, S2…) y estado. Los cumplidos bajan y se pliegan («Editar» para cambiarlos).
 
 ### 3.5 Entrenamiento
-Lo mismo que el deportista, más el **Resumen semanal y bienestar** (carga sRPE, monotonía, tensión, histórico de bienestar y HRV).
+Lo mismo que el deportista, más los **resultados de los tests** programados (por lado si el test es bilateral: se calcula el LSI) y más el **Resumen semanal y bienestar** (carga sRPE, monotonía, tensión, histórico de bienestar y HRV).
 
 ### 3.6 Evolución
 - **Fuerza**: %RM realizado y **carga realizada y evaluaciones**: el desplegable incluye todos los ejercicios principales y secundarios del deportista.
 - **Registro de lo realizado**: las sesiones hechas en la **última semana** (o, en el desplegable, el **último mes**), cada una con su fecha, estado, ejercicios realizados (series × repeticiones, carga, %RM), similitud con el plan, RPE, duración y carga sRPE. Pulsa la fecha para ir a ese día.
 - **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página).
 - **Manual**: cualquier concepto (peso, CMJ…) con su gráfica.
+- **Tests**: resultados de los tests de readaptación (con gráfica y LSI si son por lado).
 
 ### 3.7 Valoraciones
 - **VAM**: pruebas y tabla de ritmos por %VAM.
 - **VBT**: registros manuales (carga, velocidad, % intensidad, repeticiones). RM estimado por % o por repeticiones; con la **VMT** (velocidad en el RM), perfil carga-velocidad y RM por velocidad.
 - **Autoevaluaciones**: las registradas en Entrenamiento, con su %RM y RM estimados.
+
+### 3.8 Lesiones y tests (readaptación)
+1. **Tests** (Repositorio › Tests): crea cada test con su protocolo, unidad, si se mide por lado (izquierdo y derecho, con índice de simetría **LSI** = lado afectado / lado sano) y si es mejor un resultado mayor o menor.
+2. **Lesiones** (Repositorio › Lesiones): crea la lesión y su protocolo por **fases**. Cada fase tiene **objetivos** y **tests**:
+   - Objetivo **sí/no** (se cumple o no se cumple).
+   - Objetivo **gradual**, con una meta (por ejemplo, 90° de flexión de rodilla). Puede ir **vinculado a un test**: se rellena solo con el último resultado (el valor del lado afectado o el LSI).
+   Pulsa **«Guardar lesión»**.
+3. **Asignar al deportista** (Programación › Objetivos › «+ Asignar lesión»): elige la lesión, el lado y la fecha. Se copian sus fases, objetivos y tests (la fase 1 queda activa). Si no hay protocolo, elige «Lesión sin protocolo» y crea las fases y los objetivos a mano.
+   - Marca **«En esta fase»** en todas las fases en las que esté (pueden ser varias a la vez).
+   - Los objetivos graduales muestran un **medidor** (45° de 90° = 50 %).
+   - **«Cerrar fase»** solo se activa cuando están cumplidos todos sus objetivos.
+   - Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
+4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual).
+5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado) y pulsa «Guardar entrenamiento».
+6. **Evolución › Tests**: histórico de resultados, gráfica y LSI.
 
 ---
 
@@ -127,5 +158,5 @@ Lo mismo que el deportista, más el **Resumen semanal y bienestar** (carga sRPE,
 - **He borrado un perfil por error**: Deportistas y usuarios › Papelera › Restaurar (durante 30 días).
 - **Un deportista quiere que borremos sus datos**: Eliminar su perfil y, en la papelera, «Eliminar definitivamente». Su cuenta de acceso se borra en Supabase › Authentication › Users.
 - **No veo lo que acaba de registrar un deportista**: Menú › Actualizar.
-- **¿Se guarda solo?** Sí; arriba a la derecha verás «Guardando…» y «Guardado».
+- **¿Se guarda solo?** La programación, las sesiones y el bienestar se guardan con su botón «Guardar» (arriba a la derecha pone «Cambios sin guardar» mientras tanto). Lo demás (valoraciones, ficha del deportista…) se guarda solo: verás «Guardando…» y «Guardado».
 - **Deshacer**: botón «Deshacer» (o Ctrl+Z) para el último cambio de programación.
