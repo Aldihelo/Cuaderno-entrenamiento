@@ -45,7 +45,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 **Tests**: si en la sesión hay un test, verás su protocolo. El resultado lo apunta tu entrenador y, cuando lo haga, lo verás ahí mismo.
 
-**Mi readaptación**: si tienes una lesión asignada, en tu Inicio verás sus fases, en cuál estás y el progreso de cada objetivo.
+**Mi readaptación**: si tienes una lesión asignada, en tu Inicio verás la fecha de la lesión y sus hitos (operación, alta médica…), la evolución de tu dolor (escala EVA), sus fases, en cuál estás y el progreso de cada objetivo.
 
 **Bloques complementarios**: si tu entrenador ha preparado bloques complementarios para la semana, puedes añadir uno a tu sesión con «+ Bloque complementario».
 
@@ -74,6 +74,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 ### Menú
 - **Deportistas y usuarios** (solo el administrador): entrenador de cada deportista, perfiles y cuentas (ver 3.1).
 - **Repositorio (ejercicios, tests, lesiones)**: biblioteca común. **Ejercicios** con nombre, descripción y vídeo (el enlace tiene que empezar por `https://` o `http://`); **Tests** y **Lesiones** con su protocolo de readaptación (ver 3.8).
+- **Clases** (solo el administrador): tus clases para grupos (ver 3.9).
 - **Privacidad y mis datos**: la política de privacidad y la descarga de datos (los tuyos o los del deportista que tengas abierto).
 - **Vista deportista**: ver la app como la ve el deportista activo.
 - **Actualizar**: recargar los datos (por ejemplo, si un deportista acaba de registrar algo).
@@ -141,14 +142,24 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
    - Objetivo **sí/no** (se cumple o no se cumple).
    - Objetivo **gradual**, con una meta (por ejemplo, 90° de flexión de rodilla). Puede ir **vinculado a un test**: se rellena solo con el último resultado (el valor del lado afectado o el LSI).
    Pulsa **«Guardar lesión»**.
-3. **Asignar al deportista** (Programación › Objetivos › «+ Asignar lesión»): elige la lesión, el lado y la fecha. Se copian sus fases, objetivos y tests (la fase 1 queda activa). Si no hay protocolo, elige «Lesión sin protocolo» y crea las fases y los objetivos a mano.
+3. **Asignar al deportista** (Programación › Objetivos › «+ Asignar lesión»): elige la lesión, el lado y la **fecha de la lesión**. Se copian sus fases, objetivos y tests (la fase 1 queda activa). Si no hay protocolo, elige «Lesión sin protocolo» y crea las fases y los objetivos a mano.
    - Marca **«En esta fase»** en todas las fases en las que esté (pueden ser varias a la vez).
    - Los objetivos graduales muestran un **medidor** (45° de 90° = 50 %).
    - **«Cerrar fase»** solo se activa cuando están cumplidos todos sus objetivos.
+   - **Hitos**: «+ Hito» para anotar la operación, el alta médica, la vuelta al entrenamiento… u otro, con su fecha (se indica el día desde la lesión).
+   - **Dolor (EVA)**: «+ Registrar dolor (EVA)» guarda el valor de 0 a 10 con su fecha y una nota; después, «+ Nuevo registro EVA» añade más y se ve la evolución (por ejemplo, «de 7 a 4») con una pequeña gráfica.
    - Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
 4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual).
 5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado) y pulsa «Guardar entrenamiento».
 6. **Evolución › Tests**: histórico de resultados, gráfica y LSI.
+
+### 3.9 Clases (solo el administrador)
+Menú › **Clases**. Son sesiones para grupos que no se asignan a ningún deportista y se quedan guardadas aquí.
+- **Tipos**: Sesión A, B, C, D y Libre (con filtros arriba).
+- **«+ Nueva clase»**: nombre, tipo, notas y bloques (calentamiento, parte principal, vuelta a la calma… o los que quieras). En cada bloque, solo el **ejercicio** y su **tiempo de ejecución** (por ejemplo, 45 s, 3 min o 1:30); se calcula el tiempo total. No hay volumen ni intensidad.
+- **Modo visualización** (para consultarlas o usarlas en clase) y **modo edición** (todas editables). En visualización, «Editar» abre solo esa clase.
+- **Copiar** crea una copia que puedes cambiar y guardar como otra clase.
+- Pulsa **«Guardar clase»** (o «Guardar todo»); si sales con cambios sin guardar, la app te avisa.
 
 ---
 
