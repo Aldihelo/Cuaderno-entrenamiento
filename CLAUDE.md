@@ -29,7 +29,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 16 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 20 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA básica: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -76,6 +76,16 @@ js/app15.js           Evolución › Fuerza: «Registro de lo realizado» por se
                       y selector de carga con todos los ejercicios principales y secundarios
 js/app16.js           entrenador asignado: COACHOF (entrenador de cada perfil), filtros de Inicio y Mis deportistas,
                       «Asignados a mí / Todos» (admin), asignación en Deportistas y usuarios (solo admin)
+js/app17.js           guardado explícito: HOLD (cambios retenidos de Programación, sesiones y bienestar), barras
+                      «Guardar», avisos al salir o cambiar, bienestar con nota y recomendación, sesión de hoy por
+                      defecto, alta en el repertorio solo al guardar la programación
+js/app18.js           similitud con margen ±10 %, aviso de riesgo de lesión (>+10 %), carga por %RM (registro
+                      explícito o RM estimado) y bloques complementarios del microciclo
+js/app19.js           lesiones y tests: catálogo en el Repositorio (TESTS, LESIONES, editor de protocolos),
+                      lesiones del deportista en Programación › Objetivos (fases, objetivos, medidor), tests en el
+                      microciclo y la sesión (resultado y LSI), Evolución › Tests, «Mi readaptación» del deportista
+js/app20.js           Clases (solo admin): CLASES, borradores CDRAFT, modo visualización/edición, copiar, filtros A–D/Libre;
+                      lesiones: fecha de la lesión, hitos y dolor (EVA) en la tarjeta de cada lesión; leyenda de Evolución › Tests
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
@@ -101,6 +111,9 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 | `bienestar` | registros de bienestar (fatiga, sueño, estrés, dolor, HRV, RPE…) | Admin, su entrenador o el propio deportista |
 | `garmin` | puntos de actividades TCX/GPX | Admin, su entrenador o el propio deportista |
 | `ejercicios` | repositorio común: nombre (único), descripción, vídeo (solo http/https) | Ver: cualquier usuario con sesión. Editar: gestor |
+| `tests` | catálogo de tests: nombre (único), protocolo, unidad, por lado (bilateral), mejor mayor/menor | Ver: cualquier usuario con sesión. Editar: gestor |
+| `lesiones` | catálogo de lesiones: nombre (único), descripción, `fases` jsonb [{id, nombre, objetivos[{id, texto, tipo dico/grad, meta, unidad, testId, campo valor/lsi}], tests[testId]}] | Ver: cualquier usuario con sesión. Editar: gestor |
+| `clases` | clases sin deportista: nombre, tipo `A`/`B`/`C`/`D`/`Libre`, notas, `bloques` jsonb [{id, nombre, ejercicios[{id, nombre, tiempo}]}] | Solo el admin (`es_superadmin`) ve, crea, edita y borra |
 | `papelera` | copia completa de cada perfil eliminado (perfil + registros + bienestar + Garmin), 30 días | Ver, vaciar y restaurar: admin. Solo la rellena el disparador |
 | `auditoria` | registro de actividad: quién, cuándo, acción (alta/baja/restauración de perfiles, cambios de rol y de entrenador), 1 año | Ver: admin. Solo la rellenan los disparadores |
 | `consentimientos` | usuario, versión de la política de privacidad y fecha de aceptación | Insertar: el propio usuario. Ver: el propio o el admin |
@@ -120,8 +133,10 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 
 ### Datos de un perfil (`datos` jsonb)
 
-- `mesos[]`: {id, name, start, weeks[{label, deload, eval, evalT, v{ss,uef…}}], main[] (ejercicios principales con ir/vel/pv/ser/ceE/ceT por semana), endu[] (capacidad/potencia + método), micro{semana:{days[{blocks[{cat, items[], endu[]}]}], auto}}, autoDone[], archived}
+- `mesos[]`: {id, name, start, weeks[{label, deload, eval, evalT, v{ss,uef…}}], main[] (ejercicios principales con ir/vel/pv/ser/ceE/ceT por semana), endu[] (capacidad/potencia + método), micro{semana:{days[{blocks[{cat, items[], endu[], compRef?}], compRefs[]}], comp[{cid, name, cat, items[], endu[]}], auto}}, autoDone[], archived}
 - `goals[]`: {id, mesoId, week, text, status pend/ok/no, req, info}
+- `les[]` (lesiones asignadas, copia del protocolo del catálogo): {id, lesionId, nombre, lado ''/izq/der, fecha (de la lesión), alta, hitos[{id, tipo, fecha}], eva[{id, fecha, v 0–10, nota}], fases[{id, nombre, activa, cerrada, cerradaEl, objetivos[{…, ok, valor}], tests[]}]}
+- Tests programados: `d.tests[]` en cada día del microciclo ({id, testId, nombre, unidad, bilateral, mejor, desc}); en la sesión registrada, `s.tests[]` con `res` {v} o {izq, der}.
 - `vbt[]` (cargas, velocidades, % intensidad…), `vbtMvt{}` (VMT por ejercicio), `vam[]`, `manual[]`, `res[]` (histórico de resistencia del Excel), `distRows[]` ({k, l, on}), `bio{}` (nacimiento, estatura, peso, deporte, experiencia, lesión, notas).
 - `log` (tabla `registros`): sesiones con `planRef` {mesoId, w, dayId}, estado done/swapped/skipped/extra, bloques con lo realizado (dSer, dReps, dLoad, dRm, dPv, dCeE, dCeT; en autoevaluación `tries[{load,reps}]`), rpe, dur.
 - `ci` (tabla `bienestar`).
@@ -136,12 +151,17 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - **Programación**: vista Mesociclos u Objetivos.
   - Mesociclo: distribución de sesiones (descarga en gris, evaluación/autoevaluación, filas opcionales), ejercicios principales (+ resistencia del mesociclo: capacidad/potencia y método) y microciclo (sesiones, bloques, buscador del repositorio, sugerencia de carga por %RM, bloque de autoevaluación).
   - Microciclo automático: al empezar una semana sin microciclo se copia la anterior con lo realizado; manda lo marcado en ejercicios principales.
-- **Entrenamiento**: registro diario. Antes de registrar una sesión se pide el bienestar y se muestra la *readiness*. Sesión desde el plan, libre o de otro día del microciclo. Similitud con lo planificado, sRPE, resumen semanal (monotonía y tensión de Foster).
-- **Evolución**: fuerza realizada (%RM; carga realizada y evaluaciones de **cualquier ejercicio principal o secundario**; **Registro de lo realizado** por sesiones de la última semana o del último mes, con ejercicios, similitud, RPE y sRPE), resistencia (gráficas, histórico paginado 5/10/20, Garmin) y registros manuales.
+  - **Bloques complementarios** (`app18.js`): se crean en el microciclo (`micro[w].comp`, identificados por `cid`), se incluyen en uno o varios días (`d.compRefs`) y cada día lleva una copia (`compRef`) que `syncComp()` actualiza en cada cambio, salvo en las sesiones ya registradas, que conservan la versión con la que se hicieron. En el día la copia se ve bloqueada. En Entrenamiento se pueden añadir a una sesión («+ Bloque complementario»); si no estaban en el plan, no restan similitud.
+- **Guardado explícito** (`app17.js`): Programación, las sesiones de Entrenamiento y el bienestar ya no se guardan solos. Lo editado queda retenido en `HOLD` (programación = `datos` del perfil; sesiones = fechas de `registros`; bienestar = ids de `bienestar`) y `saveProfile` envía la última versión guardada de esa parte hasta que se pulsa «Guardar» (barras `.savebar`). El resto (valoraciones, ficha, preferencias…) sigue guardándose solo. Con cambios retenidos, cambiar de apartado o de deportista, actualizar, salir o cerrar la página muestra el aviso «Cambios sin guardar» (Guardar y continuar / Descartar / Seguir editando). Los cambios automáticos (microciclo automático) no se retienen.
+- **Repertorio**: solo se alimenta desde Programación. Al guardar la programación, si hay ejercicios nuevos (que no estaban en lo último guardado) que no están en el repertorio, se pregunta cuáles añadir. Entrenamiento nunca añade ejercicios al repertorio.
+- **Entrenamiento**: registro diario; al entrar se abre el día de hoy (salvo si se llega desde el calendario con otro día). Antes de registrar una sesión se pide el bienestar; al guardarlo se muestra la puntuación, el semáforo y una recomendación. Si un ejercicio supera en más de un 10 % el volumen o la intensidad planificados, la sesión avisa de que aumenta el riesgo de lesión. Al registrar desde el plan, si el ejercicio no tiene carga escrita se propone la sugerida. Sesión desde el plan, libre o de otro día del microciclo. Similitud con lo planificado, sRPE, resumen semanal (monotonía y tensión de Foster).
+- **Evolución**: fuerza realizada (%RM; carga realizada y evaluaciones de **cualquier ejercicio principal o secundario**; **Registro de lo realizado** por sesiones de la última semana o del último mes, con ejercicios, similitud, RPE y sRPE), resistencia (gráficas, histórico paginado 5/10/20, Garmin), registros manuales y **Tests** (resultados de readaptación, con LSI).
 - **Valoraciones**: VAM (tabla de ritmos), VBT manual (RM por % o Epley, perfil carga-velocidad con VMT) y autoevaluaciones.
 - **Deportistas y usuarios** (**solo admin**): **entrenador de cada deportista**, todos los perfiles, cuentas sin perfil, poderes de entrenador, **papelera** (restaurar o eliminar definitivamente) y **registro de actividad**. Si no queda ningún perfil, la papelera aparece en la pantalla de bienvenida.
 - **Privacidad**: al crear la cuenta hay que aceptar la política (casilla obligatoria). Quien entra sin haber aceptado la versión vigente (`PRIV_VER`) ve la política y debe aceptarla para continuar; si no acepta, sale. Se registra en `consentimientos`. «Privacidad y mis datos» muestra el texto y descarga un JSON con los datos (propios; el gestor también los del deportista activo).
-- **Menú**: Deportistas y usuarios, Repositorio de ejercicios, Privacidad y mis datos, Vista deportista, Actualizar, Salir.
+- **Lesiones y tests** (`app19.js`, sin pestaña propia): el catálogo está en el Repositorio (pestañas Tests y Lesiones; el protocolo de cada lesión se edita en un borrador y se guarda con «Guardar lesión»). En Programación › Objetivos, «+ Asignar lesión» copia al deportista sus fases, objetivos y tests (fase 1 activa); se puede estar en varias fases a la vez y una fase solo se cierra con todos sus objetivos cumplidos. Objetivos sí/no o graduales con meta y medidor; un gradual puede ir vinculado a un test (valor del lado afectado o LSI) y se actualiza solo con el último resultado. Fases, objetivos y tests se pueden añadir a mano por deportista. Los tests se programan en cada sesión del microciclo («+ Test», sugiere los de la fase actual), aparecen en la sesión de Entrenamiento (el deportista ve el protocolo y el resultado; solo el entrenador lo introduce) y sus resultados se ven en Evolución › Tests. Cada lesión (`app20.js`) tiene su fecha y una línea de **hitos** (operación, alta médica, vuelta al entrenamiento… u otro, con fecha y días desde la lesión) y el registro del **dolor con la escala EVA** (0–10, con fecha; se añaden registros nuevos y se ve la evolución). El deportista ve «Mi readaptación» en su Inicio (solo lectura).
+- **Clases** (`app20.js`, Menú › Clases, **solo el admin**): clases para grupos que no se asignan a ningún deportista, de tipo Sesión A, B, C, D o Libre. Cada clase tiene bloques con ejercicios y su tiempo de ejecución (sin volumen ni intensidad); se calcula el tiempo total. Modo visualización (solo lectura) y modo edición; «Editar» abre una clase concreta. Copiar crea una copia editable. Los cambios van a un borrador y se guardan con «Guardar clase» (o «Guardar todo»); salir con cambios sin guardar avisa.
+- **Menú**: Deportistas y usuarios, Repositorio (ejercicios, tests, lesiones), Clases (solo admin), Privacidad y mis datos, Vista deportista, Actualizar, Salir.
 
 ### Fórmulas clave
 
@@ -150,7 +170,10 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - Readiness: semáforo de bienestar, baja un nivel si el HRV de 7 días está por debajo de lo normal.
 - Perfil carga-velocidad: regresión lineal v = a + b·carga (mejor repetición por carga y día); RM = (VMT − a)/b.
 - Autoevaluación: 1 rep = 100 %; desde 2 reps, 95 − (reps − 2)·2,5 % (mín. 40 %). RM = carga / %.
-- Carga sugerida: %RM × último RM (test VBT > autoevaluación > velocidad), redondeada a 2,5 kg.
+- Carga sugerida: si hay un registro VBT del ejercicio **con ese mismo %RM** (p. ej., 60 % = 85 kg a 0,8 m/s), se propone directamente su carga; si no, %RM × último RM o RM estimado (test VBT > autoevaluación > velocidad), redondeada a 2,5 kg.
+- Similitud por ejercicio: volumen = series × reps; intensidad = carga (y %RM/PV en VBT, C.E. en carácter del esfuerzo); en resistencia, distancia/tiempo y velocidad. Cada diferencia de hasta ±10 % cuenta como igual; si la supera, cuenta la diferencia entera (1 − |Δ|). Más de +10 % en volumen o intensidad → aviso de riesgo de lesión.
+- LSI (índice de simetría) = lado afectado / lado sano × 100 (sin lado indicado: menor / mayor × 100). Objetivo gradual: % = valor / meta (si en el test es mejor un valor menor, meta / valor).
+- Recomendación de bienestar: verde, entrenar según lo planificado; amarillo, mantener la intensidad y reducir el volumen; rojo, sesión suave/regenerativa o descanso.
 
 ## Seguridad
 
@@ -181,6 +204,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2026-12-09 | Guardado explícito con avisos de cambios sin guardar; bienestar con nota y recomendación; Entrenamiento abre el día de hoy; repertorio solo desde Programación. Similitud con margen ±10 % y aviso de riesgo de lesión; carga por %RM con registro explícito; bloques complementarios. Lesiones y tests (catálogo, asignación, fases y objetivos, tests en sesión, Evolución › Tests); fecha, hitos y dolor (EVA) de cada lesión; Clases (solo admin); política de privacidad 2026-12-09. | PR #7 (SQL `20261209_05` y `_06` aplicado) |
 | 2026-12-08 | ASCENDR: nuevo nombre, logo (icon.svg) y tema oscuro con acentos dorados (css/ascendr.css). | PR #6 |
 | 2026-12-08 | Entrenador asignado a cada deportista (RLS por entrenador; el admin ve todos; Deportistas y usuarios solo para el admin). Evolución: registro de lo realizado por sesiones (semana/mes) y carga de cualquier ejercicio. | PR #5 (SQL `20261208_04` aplicado) |
 | 2026-12-08 | Navegación por deportista: fuera de un deportista, «Inicio» (resumen de todos) y «Mis deportistas»; Programación, Entrenamiento, Evolución y Valoraciones se abren pulsando en cada deportista. «Usuarios registrados» en Mis deportistas para añadir cualquier cuenta. | PR #3 |

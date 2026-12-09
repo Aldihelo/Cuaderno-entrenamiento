@@ -5,7 +5,7 @@
    - Privacidad (RGPD): texto, consentimiento al registrarse o al entrar, descargar mis datos (punto 11; tabla consentimientos)
    - Enlaces de vídeo solo http/https (punto 3) y contraseña mínima de 8 en el formulario (punto 6)
 */
-const PRIV_VER='2026-12';
+const PRIV_VER='2026-12-09';
 
 /* ---------- Enlaces de vídeo: solo http/https (evita javascript:, data:…) ---------- */
 function safeUrl(u){u=String(u||'').trim();if(!u)return '';try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch(e){return ''}}
@@ -27,7 +27,7 @@ window.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.
 /* ---------- Texto de privacidad ---------- */
 function privText(){return `<div class="small" style="display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px">
  <p style="margin:0"><b>Responsable.</b> El entrenador que gestiona ASCENDR (administrador de la aplicación). Puedes contactar con él directamente para cualquier cuestión sobre tus datos.</p>
- <p style="margin:0"><b>Qué datos guardamos.</b> Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin.</p>
+ <p style="margin:0"><b>Qué datos guardamos.</b> Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; la readaptación de tus lesiones (fechas e hitos, dolor, fases, objetivos y resultados de los tests); tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin.</p>
  <p style="margin:0"><b>Para qué.</b> Solo para planificar tu entrenamiento y hacer su seguimiento. No se usan para publicidad ni se venden.</p>
  <p style="margin:0"><b>Base legal.</b> Tu consentimiento explícito, también para los datos de salud (art. 6.1.a y 9.2.a del RGPD). Puedes retirarlo cuando quieras pidiendo a tu entrenador que elimine tu perfil.</p>
  <p style="margin:0"><b>Quién los ve.</b> Tú, tu entrenador y el administrador. Se guardan en Supabase, con servidores en la Unión Europea (París), que actúa como encargado del tratamiento. La web se sirve desde GitHub Pages, que no guarda tus datos.</p>
