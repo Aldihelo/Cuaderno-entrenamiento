@@ -1,1 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#b8321f"/><g fill="#fff"><rect x="102" y="265" width="56" height="134" rx="14"/><rect x="184" y="189" width="56" height="210" rx="14"/><rect x="266" y="227" width="56" height="172" rx="14"/><rect x="348" y="130" width="56" height="269" rx="14"/><rect x="87" y="420" width="338" height="16" rx="8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-label="ASCENDR">
+<defs>
+<linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1c1f"/><stop offset="1" stop-color="#050506"/></linearGradient>
+<linearGradient id="oroI" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe089"/><stop offset=".5" stop-color="#f4b648"/><stop offset="1" stop-color="#d98f22"/></linearGradient>
+<linearGradient id="oroD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7c25a"/><stop offset=".55" stop-color="#eaa63a"/><stop offset="1" stop-color="#c47616"/></linearGradient>
+<linearGradient id="filoI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e6352"/><stop offset="1" stop-color="#2b2620"/></linearGradient>
+<linearGradient id="filoD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3329"/><stop offset="1" stop-color="#15120e"/></linearGradient>
+</defs>
+<rect width="1080" height="1080" rx="236" fill="url(#fondo)"/>
+<rect x="4" y="4" width="1072" height="1072" rx="232" fill="none" stroke="#323236" stroke-width="7"/>
+<g transform="translate(-85.5 -78)" stroke="#ffe7a3" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round">
+<polygon points="572,735 627,672 627,965" fill="url(#filoI)" stroke="none"/>
+<polygon points="682,735 627,672 627,965" fill="url(#filoD)" stroke="none"/>
+<polygon points="626,229 156,941 601,483" fill="url(#oroI)"/>
+<polygon points="628,229 1098,941 653,483" fill="url(#oroD)"/>
+<polygon points="604,565 337,829 609,666" fill="url(#oroI)"/>
+<polygon points="650,565 917,829 645,666" fill="url(#oroD)"/>
+</g>
+</svg>

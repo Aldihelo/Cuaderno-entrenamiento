@@ -51,7 +51,7 @@ function regUsersSection(){
        :`<button class="btn sm pri" data-a="addUserAth" data-id="${esc(u.id)}">+ Añadir como deportista</button>`}</td></tr>`}).join('');
   return `<div class="sec card" id="regUsers"><h2>Usuarios registrados</h2>
    <div class="row" style="margin-top:8px"><input class="inp" id="usQ" type="search" placeholder="Buscar por nombre o correo" value="${esc(USQ)}" style="width:min(320px,100%)"><button class="btn sm" data-a="usersReload">Actualizar lista</button></div>
-   <p class="small muted" style="margin:8px 0">Todas las cuentas creadas en Forja (${USERS.length}; ${free} aún sin ficha de deportista). Pulsa «Añadir como deportista» para crear su ficha enlazada a su cuenta: tendrá su propia programación, entrenamiento, evolución y valoraciones.</p>
+   <p class="small muted" style="margin:8px 0">Todas las cuentas creadas en ASCENDR (${USERS.length}; ${free} aún sin ficha de deportista). Pulsa «Añadir como deportista» para crear su ficha enlazada a su cuenta: tendrá su propia programación, entrenamiento, evolución y valoraciones.</p>
    <div class="scroll"><table class="t"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted" style="padding:12px">Ningún usuario coincide con la búsqueda.</td></tr>'}</tbody></table></div></div>`}
 A.addUserAth=d=>{const u=(USERS||[]).find(x=>x.id===d.id);if(!u||profOfUser(u))return;
   confirmM('Añadir como deportista',`Se creará la ficha de ${u.nombre||u.email} (${u.email}) y se abrirá su programación.`,()=>newProfileFor(u.nombre||u.email.split('@')[0],u.email),'Añadir')};

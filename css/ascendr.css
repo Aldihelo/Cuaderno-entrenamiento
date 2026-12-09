@@ -1,0 +1,72 @@
+/* ===== ASCENDR · tema oscuro con acentos dorados =====
+   Se carga al final de index.html, después de los estilos base: solo sobrescribe colores y la marca.
+   Los acentos («var(--red)» en el código base) pasan a dorado; los errores siguen en rojo (--bad). */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+  --bg:#0e0e10;--ink:#ecebe7;--mut:#a09d96;--line:#2a2a2f;--soft:#17171b;--card:#141417;
+  --gold:#e3b04b;--gold-hi:#f6d27a;--gold-lo:#b8801f;--on-gold:#141414;
+  --red:var(--gold);--band:#08080a;--blue:#80a7ff;--ok:#5cc98f;--warn:#f0883e;--bad:#ef6b55}
+body{background:var(--bg);color:var(--ink)}
+::selection{background:var(--gold);color:var(--on-gold)}
+:focus-visible{outline-color:var(--gold)}
+a{color:var(--gold-hi)}
+
+/* cabecera y marca */
+.top{background:linear-gradient(180deg,#141416,#08080a);border-bottom:1px solid #3a2f17}
+.brand{display:flex;align-items:center;gap:12px;color:var(--gold-hi);letter-spacing:.16em}
+.brand-logo{width:40px;height:40px;flex:none;border-radius:10px;box-shadow:0 0 0 1px #3a2f17}
+.brand-txt{display:block;line-height:1.1}
+.brand-sub{color:var(--mut);letter-spacing:.04em;font-weight:500;margin-top:2px}
+.top select,.top .tb{background:#17171b;border-color:#38383e;color:var(--ink)}
+.top select option{background:#17171b;color:var(--ink)}
+.top .tb:hover,.top select:hover{border-color:var(--gold)}
+.save{color:var(--mut)}
+nav.tabs a{color:var(--mut);opacity:1}
+nav.tabs a:hover{color:var(--gold-hi)}
+nav.tabs a.on{background:var(--bg);color:var(--gold-hi);box-shadow:inset 0 2px 0 var(--gold)}
+#tabs .athback{background:#1c1c20;color:var(--ink)}
+#tabs .athname{color:var(--gold-hi)}
+.menu{background:var(--card);border-color:#2f2f35;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+
+/* lo que se resalta, en dorado */
+h1,h2{color:var(--gold-hi)}
+.tile{border-left-color:var(--gold)}
+.tile b{color:var(--gold-hi)}
+.t .calc{color:var(--gold-hi)}
+.hint{color:var(--gold-hi)}
+.blktitle{filter:brightness(1.15)}
+
+/* superficies */
+.card,.modal .box{background:var(--card);border-color:#2a2a2f}
+.modal{background:rgba(0,0,0,.7)}
+.inp{background:#121215;border-color:#2f2f35}
+.ti:focus{border-color:var(--gold);background:#121215}
+.t th{background:#18181c}
+.alert{background:#2a1512}
+.empty{border-color:#34343a}
+
+/* botones y estados activos */
+.btn{background:#17171b;border-color:#35353b}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold);color:var(--on-gold)}
+.btn.pri:hover{background:linear-gradient(180deg,#ffe196,var(--gold-hi))}
+.btn.ghost{background:transparent;border-color:transparent}
+.chip{background:#17171b}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.seg button{background:#17171b}
+.seg button.on.pend{background:var(--gold);color:var(--on-gold)}
+.tag.act{background:var(--gold);color:var(--on-gold)}
+.day.open .dayhead{background:#1f1a10;color:var(--gold-hi)}
+.day.open .dayhead .tag{background:var(--gold);color:var(--on-gold)}
+.dayhead:hover{background:#1c1c20}
+.wd{background:#141417}
+.wd.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.wd.td b{color:var(--gold-hi)}
+.wk{background:#1e1e22}
+.wk.now{outline-color:var(--gold)}
+.wk.ev::after,.wk .bar{background:var(--gold)}
+.cd{background:#121215}
+.cd.td{outline-color:var(--gold)}
+
+/* pantalla de acceso: logo y nombre */
+.authbox::before{content:"ASCENDR";display:block;text-align:center;padding-top:96px;margin-bottom:14px;
+  background:url(../icon.svg) top center/84px 84px no-repeat;color:var(--gold-hi);font-weight:800;font-size:22px;letter-spacing:.3em}

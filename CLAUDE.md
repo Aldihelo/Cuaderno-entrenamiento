@@ -1,4 +1,4 @@
-# CLAUDE.md — Forja · cuaderno de entrenamiento
+# CLAUDE.md — ASCENDR · cuaderno de entrenamiento
 
 Guía técnica para quien trabaje en el código (personas o Claude). Léela entera antes de tocar nada.
 
@@ -16,7 +16,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Qué es
 
-Aplicación web para planificar y registrar entrenamiento de fuerza y resistencia de varios deportistas. La usan:
+**ASCENDR** (antes «Forja»): aplicación web para planificar y registrar entrenamiento de fuerza y resistencia de varios deportistas. La usan:
 
 | Rol | Quién | Qué puede hacer |
 |---|---|---|
@@ -36,6 +36,7 @@ Aplicación web para planificar y registrar entrenamiento de fuerza y resistenci
   - Postgres con **RLS en todas las tablas**; la seguridad real está en la base de datos, no en el frontend.
   - Cliente `@supabase/supabase-js` **versión fija 2.120.0** desde jsDelivr con comprobación de integridad (SRI `sha256-…` en `index.html`). Para actualizarla hay que cambiar a la vez la versión y el hash (ver *Seguridad*).
 - **Tipografía**: Archivo (Google Fonts).
+- **Diseño**: tema oscuro con acentos dorados en `css/ascendr.css` (se carga al final de `index.html` y solo sobrescribe colores y marca). Logo vectorial en `icon.svg` (redibujado del emblema dorado), usado como icono de la app, en la cabecera y en la pantalla de acceso.
 - **Gráficas**: SVG propio (`lineChart`, `barChart` en `app02.js`), sin librerías.
 - La clave de Supabase incluida en el código es la **publicable** (pública por diseño; los datos los protege RLS).
 
@@ -44,7 +45,9 @@ Aplicación web para planificar y registrar entrenamiento de fuerza y resistenci
 Orden de carga (importa: los módulos posteriores envuelven funciones de los anteriores):
 
 ```
-index.html            estilos + cabecera (menú) + carga de scripts
+index.html            estilos base + cabecera (logo, menú) + carga de scripts
+css/ascendr.css       tema ASCENDR: oscuro, acentos dorados (--gold), logo en la pantalla de acceso
+icon.svg              logo e icono de la app (también en manifest.webmanifest)
 js/app01.js           utilidades (fechas, N(), esc(), getP/setP), modelos (blankProfile, blankMeso…),
                       constantes (CATS, METH, OBJS, MODELS), mesociclos (curMeso, mStatus…), ciScore
 js/app02.js           tablas de resistencia (modelTable, enduPlan/enduLog), gráficas SVG, TABS, calendario, V.inicio
@@ -129,7 +132,7 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - **Navegación del entrenador y del administrador** (`app14.js`): fuera de un deportista solo hay dos pestañas, **Inicio** (`#general`, resumen de sus deportistas; es donde se entra) y **Mis deportistas**. Programación, Entrenamiento, Evolución, Valoraciones y el Resumen (antes «Inicio») solo se ven **dentro de un deportista**, al pulsar en él: la barra muestra «← Mis deportistas», su nombre y sus pestañas, y todo lo que se ve es de ese deportista (cada perfil guarda sus propios datos). El selector de la cabecera solo aparece dentro y cambia de deportista sin cambiar de pestaña. Al recargar se mantiene la pestaña (la dirección `#programacion`, etc.). La vista del deportista (rol `deportista` o «Vista deportista») no cambia: Inicio y Entrenamiento.
 - **Inicio / Resumen**: datos del deportista, calendario mensual con estado de cada sesión, resumen semanal, tira de mesociclos y objetivos actuales.
 - **Inicio general** (gestores, `V.general`): tabla semanal de todos (sesiones, similitud, bienestar con z-score, sRPE, km, avisos) y la ficha de cada uno (datos, readiness, evaluación, últimas sesiones). Pulsar un deportista entra en su ficha.
-- **Mis deportistas** (gestores, `V.deportistas`): lista de sus deportistas (cuenta, mesociclo, último entreno, «Abrir ›»). Solo el admin ve además «+ Añadir deportista» (cuenta registrada o perfil sin cuenta) y **Usuarios registrados**: todas las cuentas de Forja con buscador; «+ Añadir como deportista» crea su ficha enlazada a su cuenta (también la tuya).
+- **Mis deportistas** (gestores, `V.deportistas`): lista de sus deportistas (cuenta, mesociclo, último entreno, «Abrir ›»). Solo el admin ve además «+ Añadir deportista» (cuenta registrada o perfil sin cuenta) y **Usuarios registrados**: todas las cuentas de ASCENDR con buscador; «+ Añadir como deportista» crea su ficha enlazada a su cuenta (también la tuya).
 - **Programación**: vista Mesociclos u Objetivos.
   - Mesociclo: distribución de sesiones (descarga en gris, evaluación/autoevaluación, filas opcionales), ejercicios principales (+ resistencia del mesociclo: capacidad/potencia y método) y microciclo (sesiones, bloques, buscador del repositorio, sugerencia de carga por %RM, bloque de autoevaluación).
   - Microciclo automático: al empezar una semana sin microciclo se copia la anterior con lo realizado; manda lo marcado en ejercicios principales.
@@ -156,6 +159,7 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - **Enlaces**: los de vídeo solo se aceptan y muestran si son `http(s)` (`safeUrl()` en `app13.js`, que envuelve `videoModal`, `repoInsert` y la edición en línea). Todo texto de usuario pasa por `esc()`.
 - **CSP** en `<meta http-equiv="Content-Security-Policy">` (`index.html`): solo scripts propios y de jsDelivr, conexiones a Supabase, marcos de YouTube (nocookie) y Vimeo, estilos y fuentes de Google Fonts. Si se añade un servicio externo, hay que añadirlo a la CSP o el navegador lo bloqueará. No se permiten scripts en línea (`<script>…</script>` ni `onclick=`).
 - **SRI**: para actualizar supabase-js, calcular el hash del archivo exacto (`curl -s URL | openssl dgst -sha256 -binary | openssl base64 -A`) y cambiar versión y `integrity` a la vez. Si el hash no coincide, la librería no carga y la app muestra un aviso.
+- **Nombres internos**: las claves `forja.*` (localStorage, ajustes de Postgres como `forja.papelera`) conservan el nombre antiguo a propósito, para no perder preferencias ni romper funciones; lo visible dice ASCENDR.
 - **Datos de salud**: no incluir datos personales en el código ni en el repositorio (es público).
 
 ## Pruebas
@@ -177,9 +181,10 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2026-12-08 | ASCENDR: nuevo nombre, logo (icon.svg) y tema oscuro con acentos dorados (css/ascendr.css). | PR #6 |
+| 2026-12-08 | Entrenador asignado a cada deportista (RLS por entrenador; el admin ve todos; Deportistas y usuarios solo para el admin). Evolución: registro de lo realizado por sesiones (semana/mes) y carga de cualquier ejercicio. | PR #5 (SQL `20261208_04` aplicado) |
 | 2026-12-08 | Navegación por deportista: fuera de un deportista, «Inicio» (resumen de todos) y «Mis deportistas»; Programación, Entrenamiento, Evolución y Valoraciones se abren pulsando en cada deportista. «Usuarios registrados» en Mis deportistas para añadir cualquier cuenta. | PR #3 |
 | 2026-12-08 | Seguridad y privacidad (auditoría): enlace de perfiles solo con correo confirmado, sin privilegios para `anon`, papelera de perfiles (30 días) y registro de actividad, vídeos solo http/https, supabase-js con versión fija y SRI, CSP, contraseña mínima de 8 en el formulario, aviso al copiar, política de privacidad con consentimiento y descarga de datos. | PR #2 (SQL `20261208_01`–`_03` aplicado) |
 | 2026-12-08 | CLAUDE.md, manual de usuario y auditoría de seguridad. «Perfiles…» y «Usuarios y permisos» se unen en «Deportistas y usuarios». «Mis deportistas» permite añadir cualquier cuenta registrada. Abrir un deportista lleva a su programación. | PR #1 |
 | 2026-12-08 | Ficha ampliada (deporte, experiencia, lesión, otra información, mesociclos completados); una cuenta por correo; rol entrenador; autoevaluación; objetivos fuera del mesociclo; distribución de sesiones; readiness; repositorio de ejercicios; microciclo automático; menú; nombre «Forja». | directo a `main` (antes de estas reglas) |
 | 2026-12-07 | Versión inicial: planificación, registro, evolución, valoraciones, Supabase y GitHub Pages. | directo a `main` |
-| 2026-12-08 | Entrenador asignado a cada deportista (RLS por entrenador; el admin ve todos; Deportistas y usuarios solo para el admin). Evolución: registro de lo realizado por sesiones (semana/mes) y carga de cualquier ejercicio. | PR #5 (SQL `20261208_04`) |
