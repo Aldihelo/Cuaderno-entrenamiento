@@ -29,6 +29,8 @@ Tipos de cuenta:
 ### Inicio
 Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiada, no realizada, pendiente…), tus datos y tus objetivos.
 
+**Comentarios en el calendario**: pulsa un día para ver sus sesiones y sus comentarios. Escribe en el cuadro y pulsa **«Comentar»**; tu entrenador lo verá, y tú verás los suyos. Puedes borrar los tuyos (✕). Los días con comentarios llevan 💬. «Ir al entrenamiento» te lleva a ese día.
+
 ### Registrar una sesión (Entrenamiento)
 1. Al entrar se abre **el día de hoy** con su sesión. Para otro día, elígelo en la tira de la semana.
 2. Pulsa **«Hecha · registrar desde el plan»** en la sesión prevista. Si no la hiciste, «No realizada»; si la haces otro día, «Cambiar de día…»; si haces otra, «Cambiar por otra…».
@@ -38,10 +40,10 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
    - Rojo · Baja disposición: sesión suave o regenerativa, o descanso; coméntalo con tu entrenador.
    Si luego cambias algún dato del bienestar, vuelve a pulsar «Guardar bienestar».
 4. Revisa lo que hiciste: series, repeticiones, carga e intensidad (los valores del plan vienen ya puestos; si el plan solo indica un %RM, se propone la carga correspondiente). Cambia lo que no se cumplió.
-5. Al final, pon el **RPE de la sesión (0–10)** y la **duración**: se calcula tu carga (sRPE). Marca también tu **percepción de fatiga** en la escala de caras del 1 al 5 (😄 Nada cansado · 🙂 Poco cansado · 😐 Algo cansado · 😣 Muy cansado · 😫 Agotado); si pulsas otra vez la misma cara, se quita.
+5. Al final de la sesión, en **«Al terminar la sesión»**: el **RPE de la sesión (0–10)** y la **duración** (se calcula tu carga sRPE), tu **percepción de fatiga** en la escala de caras del 1 al 5 (😄 Nada cansado · 🙂 Poco cansado · 😐 Algo cansado · 😣 Muy cansado · 😫 Agotado; si pulsas otra vez la misma cara, se quita) y tus **comentarios**.
 6. Pulsa **«Guardar entrenamiento»**. Hasta entonces la sesión no se guarda: si intentas salir o cambiar de apartado, la app te avisa.
 
-**Similitud y aviso de riesgo**: diferencias de hasta un 10 % (por encima o por debajo) en el volumen (series × repeticiones) o la intensidad (carga) no bajan la similitud con lo planificado. Si haces **más de un 10 % por encima** de lo planificado, la sesión muestra un aviso: aumenta el riesgo de lesión.
+**Similitud y aviso de riesgo**: el bloque de activación no cuenta para la similitud. Diferencias de hasta un 10 % (por encima o por debajo) en el volumen (series × repeticiones) o la intensidad (carga) no bajan la similitud con lo planificado. Si haces **más de un 10 % por encima** de lo planificado, la sesión muestra un aviso: aumenta el riesgo de lesión.
 
 **Tests**: si en la sesión hay un test, verás su protocolo. El resultado lo apunta tu entrenador y, cuando lo haga, lo verás ahí mismo y en Evolución, salvo que tu entrenador haya decidido no mostrarte ese test (entonces verás que está registrado, pero no el resultado).
 
@@ -53,7 +55,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 **Vídeos**: si un ejercicio tiene vídeo, verás «▶ vídeo» junto a su nombre.
 
-**Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX).
+**Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX). Si el archivo tiene frecuencia cardiaca, verás **«FC y recuperación»**: la gráfica de tu FC y, en cada repetición, la **FC pico**, la FC **al minuto** y **a los 3 minutos** de empezar a bajar y el **tiempo hasta bajar a 130 ppm**. Si empiezas otra repetición antes de esos minutos, esa marca no aparece.
 
 ### Evolución
 Puedes ver tu evolución (fuerza, resistencia, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos.
@@ -103,6 +105,8 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 ### 3.3 Datos del deportista (Resumen de su ficha)
 Nacimiento (mes y año), estatura, peso y fecha del peso (calcula edad e IMC), deporte practicado, experiencia, lesión (sí/no y cuál) y otra información. Se muestran también los mesociclos completados.
 
+**Calendario y comentarios**: en el Resumen, pulsa un día para ver sus sesiones y comentarios y escribir uno (lo verá el deportista; tú ves los suyos). Cada uno puede borrar solo los suyos. «Ir al entrenamiento» abre ese día.
+
 ### 3.4 Programación
 Arriba eliges **Mesociclos** u **Objetivos**.
 
@@ -132,6 +136,7 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
   - **Registros manuales**: «+ Nuevo registro» pide un **nombre** y al menos **un concepto** (con su unidad); puedes añadir más conceptos («+ concepto»), también después. Cada registro tiene su tarjeta con la gráfica y la tabla; añade valores por fecha. Los registros antiguos (peso, CMJ…) se conservan.
   - **Registro de lo realizado**: las sesiones hechas en la **última semana** (o el **último mes**), cada una con su fecha, la sesión y la **similitud** con el plan. Pulsa la fecha para ir a ese día.
 - **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página). Si hay al menos dos pruebas de VAM distintas, también la **evolución de la VAM**.
+  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige la sesión en el desplegable: verás la evolución de la FC pico, la FC media a 1 y 3 minutos y el tiempo medio hasta 130 ppm, una gráfica por repetición (elige la métrica) y una tabla. Aparece cuando hay al menos dos sesiones así.
 - **Tests** (al final de Evolución): resultados de los tests de readaptación (con gráfica y LSI si son por lado). En **«Qué ve el deportista»** decides, test a test, si el deportista lo ve: desmarca «Visible para el deportista» para ocultarlo (por defecto todos son visibles). La misma casilla está en la tarjeta del test de cada sesión. Un test oculto desaparece de su Evolución; en su sesión ve el protocolo pero no el resultado, y en «Mi readaptación» ve si el objetivo está cumplido, pero no el valor.
 - El deportista ve todo esto de su propio perfil, sin poder editarlo.
 
