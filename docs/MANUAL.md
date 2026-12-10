@@ -29,7 +29,7 @@ Tipos de cuenta:
 ### Inicio
 Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiada, no realizada, pendiente…), tus datos y tus objetivos.
 
-**Comentarios en el calendario**: pulsa un día para ver sus sesiones y sus comentarios. Escribe en el cuadro y pulsa **«Comentar»**; tu entrenador lo verá, y tú verás los suyos. Puedes borrar los tuyos (✕). Los días con comentarios llevan 💬. «Ir al entrenamiento» te lleva a ese día.
+**Comentarios en el calendario**: pulsa un día para ver sus sesiones y sus comentarios. Escribe en el cuadro y pulsa **«Comentar»**; tu entrenador lo verá, y tú verás los suyos. Puedes borrar los tuyos (✕). Los días con comentarios llevan 💬. Si hay algo nuevo (un comentario de tu entrenador o un **cambio en el plan** de ese día) verás **🔔**: al abrir el día lo verás marcado y el 🔔 desaparecerá. «Ir al entrenamiento» te lleva a ese día.
 
 ### Registrar una sesión (Entrenamiento)
 1. Al entrar se abre **el día de hoy** con su sesión. Para otro día, elígelo en la tira de la semana.
@@ -40,7 +40,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
    - Rojo · Baja disposición: sesión suave o regenerativa, o descanso; coméntalo con tu entrenador.
    Si luego cambias algún dato del bienestar, vuelve a pulsar «Guardar bienestar».
 4. Revisa lo que hiciste: series, repeticiones, carga e intensidad (los valores del plan vienen ya puestos; si el plan solo indica un %RM, se propone la carga correspondiente). Cambia lo que no se cumplió.
-5. Al final de la sesión, en **«Al terminar la sesión»**: el **RPE de la sesión (0–10)** y la **duración** (se calcula tu carga sRPE), tu **percepción de fatiga** en la escala de caras del 1 al 5 (😄 Nada cansado · 🙂 Poco cansado · 😐 Algo cansado · 😣 Muy cansado · 😫 Agotado; si pulsas otra vez la misma cara, se quita) y tus **comentarios**.
+5. Al final de la sesión, en **«Al terminar la sesión»**: el **RPE de la sesión (0–10)** y la **duración** (se calcula tu carga sRPE), tu **percepción de fatiga** en la escala de caras del 1 al 5 (😄 Nada cansado · 🙂 Poco cansado · 😐 Algo cansado · 😣 Muy cansado · 😫 Agotado; si pulsas otra vez la misma cara, se quita) y tus **comentarios**. Si tienes una lesión y tu entrenador lo ha activado, también el **dolor a las 24 h** (0–10): al día siguiente te saldrá un aviso en cualquier pantalla para contestarlo sin volver a la sesión («Ahora no» lo deja para más tarde).
 6. Pulsa **«Guardar entrenamiento»**. Hasta entonces la sesión no se guarda: si intentas salir o cambiar de apartado, la app te avisa.
 
 **Similitud y aviso de riesgo**: el bloque de activación no cuenta para la similitud. Diferencias de hasta un 10 % (por encima o por debajo) en el volumen (series × repeticiones) o la intensidad (carga) no bajan la similitud con lo planificado. Si haces **más de un 10 % por encima** de lo planificado, la sesión muestra un aviso: aumenta el riesgo de lesión.
@@ -55,7 +55,9 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 **Vídeos**: si un ejercicio tiene vídeo, verás «▶ vídeo» junto a su nombre.
 
-**Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX). Si el archivo tiene frecuencia cardiaca, verás **«FC y recuperación»**: la gráfica de tu FC y, en cada repetición, la **FC pico**, la FC **al minuto** y **a los 3 minutos** de empezar a bajar y el **tiempo hasta bajar a 130 ppm**. Si empiezas otra repetición antes de esos minutos, esa marca no aparece.
+**Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX). Si el archivo tiene frecuencia cardiaca, verás **«FC y recuperación»**: la gráfica de tu FC y, en cada repetición, la FC máxima, la **FC al empezar a bajar** (el final del esfuerzo, donde la FC cae de forma brusca), la FC **al minuto** y la **recuperación en 1′** (cuánto ha bajado), la FC **a los 3 minutos** y el tiempo hasta 130 ppm. Si empiezas otra repetición antes de esos minutos, esa marca no aparece. Las caídas imposibles del sensor se ignoran.
+
+**Plan en PDF**: en Entrenamiento, «📄 Plan de la semana en PDF» abre la impresión de la semana del día elegido; elige «Guardar como PDF».
 
 ### Evolución
 Puedes ver tu evolución (fuerza, resistencia, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos. Tu entrenador elige qué apartados te aparecen.
@@ -105,7 +107,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 ### 3.3 Datos del deportista (Resumen de su ficha)
 Nacimiento (mes y año), estatura, peso y fecha del peso (calcula edad e IMC), deporte practicado, experiencia, lesión (sí/no y cuál) y otra información. Se muestran también los mesociclos completados.
 
-**Calendario y comentarios**: en el Resumen, pulsa un día para ver sus sesiones y comentarios y escribir uno (lo verá el deportista; tú ves los suyos). Cada uno puede borrar solo los suyos. «Ir al entrenamiento» abre ese día.
+**Calendario y comentarios**: en el Resumen, pulsa un día para ver sus sesiones y comentarios y escribir uno (lo verá el deportista; tú ves los suyos). Cada uno puede borrar solo los suyos. «Ir al entrenamiento» abre ese día. 🔔 indica comentarios nuevos del deportista. Cuando cambias el plan de un día futuro y guardas la programación, al deportista le aparece 🔔 en ese día.
 
 ### 3.4 Programación
 Arriba eliges **Mesociclos** u **Objetivos**.
@@ -133,11 +135,12 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
 ### 3.6 Evolución
 - **Fuerza**:
   - **Evolución por ejercicio**: elige el ejercicio en el desplegable y verás su **carga**, su **%RM** y el **RM estimado** a lo largo del tiempo, en gráficas y en una tabla. Junta dos orígenes: los registros **VBT** (Valoraciones) y, marcados como **«Registro manual»**, la carga y el carácter del esfuerzo apuntados en Entrenamiento (solo de los ejercicios principales de Programación). El %RM sale del carácter del esfuerzo: 1 repetición = 100 %, 2 = 95 %, 4 = 90 %… (por ejemplo, 100 kg con C.E. 6(8) → 80 %RM → RM estimado 125 kg).
-  - **Registros manuales**: «+ Nuevo registro» pide un **nombre** y al menos **un concepto** (con su unidad); puedes añadir más conceptos («+ concepto»), también después. Cada registro tiene su tarjeta con la gráfica y la tabla; añade valores por fecha. Los registros antiguos (peso, CMJ…) se conservan.
+  - **Registros manuales**: «+ Nuevo registro» pide un **nombre** y al menos **un concepto** (con su unidad); puedes añadir más conceptos («+ concepto»), también después, y **renombrar** o **eliminar** cada concepto (si es el único, se ofrece eliminar el registro). Cada registro tiene su tarjeta con la gráfica y la tabla; añade valores por fecha. Los registros antiguos (peso, CMJ…) se conservan.
   - **Registro de lo realizado**: las sesiones hechas en la **última semana** (o el **último mes**), cada una con su fecha, la sesión y la **similitud** con el plan. Pulsa la fecha para ir a ese día.
 - **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página). Si hay al menos dos pruebas de VAM distintas, también la **evolución de la VAM**.
-  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige el tipo de sesión en el desplegable: verás, repetición a repetición, el **tiempo desde la FC pico hasta 130 ppm** de cada sesión (una línea por sesión; la más reciente, más gruesa y con sus tiempos; menos tiempo = recuperación más rápida) y una tabla con esos tiempos y la media. Aparece cuando hay al menos dos sesiones así.
+  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige el tipo de sesión en el desplegable: verás, repetición a repetición, la **recuperación en 1′** de cada sesión (cuántas pulsaciones baja la FC en el primer minuto desde que empieza a bajar; una línea por sesión; la más reciente, más gruesa y con sus valores; más ppm = recuperación más rápida) y una tabla con esos valores y la media. Aparece cuando hay al menos dos sesiones así.
 - **Tests** (al final de Evolución): resultados de los tests de readaptación (con gráfica y LSI si son por lado). Un test oculto desaparece de la Evolución del deportista; en su sesión ve el protocolo pero no el resultado, y en «Mi readaptación» ve si el objetivo está cumplido, pero no el valor. La casilla «Visible para el deportista» está también en la tarjeta del test de cada sesión.
+- **FC de una sesión**: si se detectan más esfuerzos que series registradas (por ejemplo, el calentamiento), la app avisa; desmarca en «Contar» los que no sean repeticiones y no entrarán en la comparación.
 - **Qué ve el deportista**: arriba, el banner **«👁 Qué ve <nombre> en Evolución»** resume cuántos apartados ve. Púlsalo para desplegar las opciones:
   - Un interruptor por apartado (Fuerza: evolución por ejercicio, registros manuales y cada registro, registro de lo realizado; Resistencia: velocidad y FC, eficiencia, km, comparar sesiones, histórico, VAM y recuperación de la FC) y por test.
   - Plantillas: **Todo** (como empieza cada deportista), **Lo esencial** (quita registro de lo realizado, eficiencia, comparar sesiones e histórico) y **Nada**. Después puedes ajustar uno a uno. «Vista deportista» te enseña cómo le queda.
@@ -162,6 +165,8 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
    - **«Cerrar fase»** solo se activa cuando están cumplidos todos sus objetivos.
    - **Hitos**: «+ Hito» para anotar la operación, el alta médica, la vuelta al entrenamiento… u otro, con su fecha (se indica el día desde la lesión).
    - **Dolor (EVA)**: «+ Registrar dolor (EVA)» guarda el valor de 0 a 10 con su fecha y una nota; después, «+ Nuevo registro EVA» añade más y se ve la evolución (por ejemplo, «de 7 a 4») con una pequeña gráfica.
+   - **Plazos biológicos**: «+ Plazo» para anotar el tiempo de recuperación de un tejido (por ejemplo, «Injerto de plastia · 12 semanas») con su fecha de inicio; una barra muestra «Día X de Y · faltan Z días». El deportista lo ve en «Mi readaptación».
+   - **Dolor a las 24 h**: marca «Pedir el dolor a las 24 h» y el deportista lo registrará tras cada sesión (le sale un aviso). Los últimos valores aparecen en la tarjeta de la lesión.
    - Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
 4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual y los asignados). Para un deportista sin lesión, asígnale tests desde Evolución › «Qué ve…» › «+ Asignar test».
 5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado) y pulsa «Guardar entrenamiento».

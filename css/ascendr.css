@@ -125,3 +125,26 @@ details.rec>summary{cursor:pointer;font-weight:700}
 .hidsec{opacity:.5}
 .hidtag{display:inline-block;vertical-align:middle;font-size:12px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:1px 10px;margin-left:8px;letter-spacing:0}
 .hidopt{opacity:.5;text-decoration:line-through}
+/* dolor a las 24 h */
+.d24row{display:flex;flex-wrap:wrap;gap:4px}
+.d24b{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.d24b:hover{border-color:var(--gold)}.d24b.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.d24ban{display:grid;gap:8px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--gold);border-radius:12px;background:var(--card)}
+.d24v{display:inline-block;border-left:3px solid var(--c);padding:0 6px;margin:2px 4px 2px 0;background:var(--soft);border-radius:4px}
+/* plazos biológicos */
+.lesx{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.plrow{margin-top:8px;display:grid;gap:4px}
+.plbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.plbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi))}
+/* avisos del calendario */
+.bell{font-size:11px}
+/* plan en PDF (impresión) */
+#printArea{display:none}
+@media print{
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block;color:#000;background:#fff;font:11pt/1.4 Archivo,system-ui,sans-serif}
+  #printArea .phead{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;font-size:10pt}
+  #printArea h2{font-size:13pt;margin:14px 0 4px;color:#000;text-transform:capitalize}#printArea h3{font-size:11pt;margin:6px 0 2px;color:#000}
+  #printArea .pday{break-inside:avoid}#printArea .pb{margin:2px 0 4px 8px}#printArea .pbt{font-weight:700;font-size:10pt;text-transform:uppercase;letter-spacing:.04em}
+  #printArea ul{margin:2px 0 4px;padding-left:18px}#printArea .pfoot{margin-top:16px;font-size:9pt;color:#555}
+  body.printing{background:#fff}
+}
