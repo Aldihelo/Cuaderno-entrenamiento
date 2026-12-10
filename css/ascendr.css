@@ -96,3 +96,32 @@ h1,h2{color:var(--gold-hi)}
 .tvisbox{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
 .tvisi{display:inline-flex;gap:8px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .tvis .ck{width:18px;height:18px}
+/* FC y recuperación */
+details.rec{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft)}
+details.rec>summary{cursor:pointer;font-weight:700}
+.rec-fig{min-height:0;margin-top:6px}.rec-fig>svg{position:static}
+/* final de la sesión */
+.fin{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.fin h3{margin:0 0 4px}
+/* comentarios del calendario */
+.cmk{font-size:11px;font-weight:600;margin-left:2px}
+.coms{display:grid;gap:8px;max-height:40vh;overflow:auto}
+.com{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:6px 10px;background:var(--soft)}
+.com.coach{border-left-color:var(--gold)}
+/* qué ve el deportista en Evolución */
+.vban{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--gold);border-radius:12px;padding:12px 16px;background:var(--card);margin-top:14px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.vban .ttl{font-weight:800;color:var(--gold-hi);font-size:17px}.vban .chev{margin-left:auto;font-size:14px;color:var(--gold-hi);white-space:nowrap}
+.vban.op{border-radius:12px 12px 0 0}
+.vpanel{border:1px solid var(--gold);border-top:0;border-radius:0 0 12px 12px;padding:4px 16px 14px;background:var(--card)}
+.vgrid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:10px}
+.vgt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-hi)}
+.vsw{display:flex;gap:10px;align-items:center;padding:5px 0}
+.tg{flex:none;width:40px;height:24px;border-radius:99px;background:#4a4b52;position:relative;border:0;padding:0;cursor:pointer}
+.tg i{position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:#cfcfcf;transition:left .15s}
+.tg.on{background:var(--ok)}.tg.on i{left:20px;background:#fff}
+.vsub{margin-left:50px;border-left:2px solid var(--line);padding-left:10px}
+.orig{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.o-les{background:#3b2a2f;color:#f0a3b0}.o-asg{background:#22324a;color:var(--blue)}.o-res{background:#2c3a2f;color:var(--ok)}
+.hidsec{opacity:.5}
+.hidtag{display:inline-block;vertical-align:middle;font-size:12px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:1px 10px;margin-left:8px;letter-spacing:0}
+.hidopt{opacity:.5;text-decoration:line-through}
