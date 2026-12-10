@@ -78,33 +78,32 @@ function recGroups(){const G={};Object.entries(P.log||{}).forEach(([date,L])=>(L
   const {k,lab}=recKey(e);(G[k]=G[k]||{k,lab,L:[]}).L.push({date,e,s})}))}));
   return Object.values(G).filter(g=>new Set(g.L.map(x=>x.date)).size>=2).map(g=>({...g,L:g.L.sort((a,b)=>a.date.localeCompare(b.date))})).sort((a,b)=>b.L.at(-1).date.localeCompare(a.L.at(-1).date))}
 const avgN=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
-function repChart(rows,f,unit){const W=960,H=220,l=40,r=10,t=12,b=24;const n=Math.max(...rows.map(x=>x.R.reps.length));const vals=rows.flatMap(x=>x.R.reps.map(f)).filter(v=>v!=null);if(!vals.length||n<1)return '<div class="empty small">Sin datos para esta métrica.</div>';
-  const lo=Math.max(0,Math.min(...vals)*0.9),hi=Math.max(...vals)*1.08||1;const X=i=>l+(n<2?0.5:(i)/(n-1))*(W-l-r),Y=v=>t+(hi-v)/(hi-lo||1)*(H-t-b);const COL=['var(--gold)','var(--blue)','var(--ok)','var(--warn)','#c58af9','#5fd4d6'];
-  const ty=[lo,(lo+hi)/2,hi];
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Comparación por repetición">${ty.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" class="ax">${unit==='s'?ss2(v):Math.round(v)}</text>`).join('')}
-   ${[...Array(n).keys()].map(i=>`<text x="${X(i)}" y="${H-6}" text-anchor="middle" class="ax">R${i+1}</text>`).join('')}
-   ${rows.map((x,ri)=>{const c=COL[ri%COL.length];const p=x.R.reps.map((q,i)=>[i,f(q)]).filter(q=>q[1]!=null);return `<polyline points="${p.map(q=>`${X(q[0])},${Y(q[1])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>${p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="3.5" fill="${c}"><title>${esc(fmtD(x.date))} · R${q[0]+1}: ${unit==='s'?ss2(q[1]):Math.round(q[1])+' ppm'}</title></circle>`).join('')}`}).join('')}</svg>
-   <div class="legend">${rows.map((x,ri)=>`<span><i style="background:${COL[ri%COL.length]}"></i>${esc(fmtDY(x.date))}</span>`).join('')}</div>`}
-const RECM={t130:['Tiempo hasta 130 ppm',p=>p.t130,'s'],hr1:['FC a 1 min',p=>p.hr1,'ppm'],hr3:['FC a 3 min',p=>p.hr3,'ppm'],peak:['FC pico',p=>p.peak,'ppm']};
+/* comparación entre sesiones: tiempo desde la FC pico hasta 130 ppm en cada repetición (una línea por sesión; la más reciente, destacada) */
+const RCOL=['#7d8590','var(--blue)','var(--ok)','#c58af9','#5fd4d6','var(--warn)'];
+function recColors(n){return Array.from({length:n},(_,i)=>i===n-1?'var(--gold)':RCOL[i%RCOL.length])}
+function repChart(rows){const W=960,H=300,l=70,r=40,t=18,b=34;const n=Math.max(...rows.map(x=>x.t.length));const all=rows.flatMap(x=>x.t).filter(v=>v!=null);
+  if(!all.length)return '<div class="empty small">Ninguna repetición llegó a bajar a 130 ppm.</div>';
+  const lo=Math.max(0,Math.floor((Math.min(...all)-10)/15)*15),hi=Math.ceil((Math.max(...all)+10)/15)*15;const st=hi-lo>240?60:hi-lo>120?30:15;
+  const X=i=>l+(n<2?0.5:i/(n-1))*(W-l-r),Y=v=>t+(hi-v)/(hi-lo||1)*(H-t-b);const ty=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)ty.push(v);const C=recColors(rows.length);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Tiempo desde la FC pico hasta 130 ppm en cada repetición, por sesión">
+   ${ty.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${ss2(v)}</text>`).join('')}
+   ${[...Array(n).keys()].map(i=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" class="ax">Rep. ${i+1}</text>`).join('')}
+   ${rows.map((x,ri)=>{const c=C[ri],last=ri===rows.length-1;const p=x.t.map((v,i)=>[i,v]).filter(q=>q[1]!=null);
+     return `<polyline points="${p.map(q=>`${X(q[0])},${Y(q[1])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${last?3:2}" ${last?'':'opacity=".85"'}/>`+p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${last?5:4}" fill="${c}"><title>${esc(fmtDY(x.date))} · Rep. ${q[0]+1}: ${ss2(q[1])}</title></circle>${last?`<text x="${X(q[0])}" y="${Y(q[1])+20}" text-anchor="middle" class="ax" style="fill:var(--ink);font-weight:700">${ss2(q[1])}</text>`:''}`).join('')}).join('')}</svg>
+   <div class="legend">${rows.map((x,ri)=>`<span><i style="background:${C[ri]}"></i>${esc(fmtDY(x.date))} · ${x.n} reps</span>`).join('')}</div>`}
 function recEvoSection(){const G=recGroups();if(!G.length)return '';const g=G.find(x=>x.k===P.ui.recGrp)||G[0];
   const miss=g.L.filter(x=>!TR[x.e.trk]);miss.forEach(x=>trNeed(x.e.trk));
-  const sel=`<select class="inp" style="width:auto;max-width:100%" data-u="recGrp" aria-label="Sesión">${G.map(x=>`<option value="${esc(x.k)}" ${x===g?'selected':''}>${esc(x.lab)} (${new Set(x.L.map(y=>y.date)).size} sesiones)</option>`).join('')}</select>`;
+  const sel=`<select class="inp" style="width:auto;max-width:100%" data-u="recGrp" aria-label="Sesiones que se comparan">${G.map(x=>`<option value="${esc(x.k)}" ${x===g?'selected':''}>${esc(x.lab)} (${new Set(x.L.map(y=>y.date)).size} sesiones)</option>`).join('')}</select>`;
   const head=`<div class="row sp"><h2>Recuperación de la FC</h2>${sel}</div><p class="small muted" style="margin:4px 0 0">Sesiones con archivo de Garmin que coinciden en tipo, material, trabajo y recuperación (el número de repeticiones puede cambiar).</p>`;
   if(miss.length)return `<div class="sec card" id="recEvo">${head}<div class="empty small" style="margin-top:10px">Cargando la frecuencia cardiaca…</div></div>`;
-  const rows=g.L.map(x=>({date:x.date,R:hrRecovery(TR[x.e.trk],repsOf(x.e))})).filter(x=>x.R&&x.R.reps.length);
+  let rows=g.L.map(x=>{const R=hrRecovery(TR[x.e.trk],repsOf(x.e));return R&&R.reps.length?{date:x.date,n:R.reps.length,t:R.reps.map(p=>p.t130)}:null}).filter(Boolean);
   if(rows.length<2)return `<div class="sec card" id="recEvo">${head}<div class="empty small" style="margin-top:10px">Hace falta frecuencia cardiaca en al menos dos de estas sesiones.</div></div>`;
-  const pts=f=>rows.map(x=>[+pd(x.date),f(x)]).filter(p=>p[1]!=null);
-  AFTER.push(()=>{lineChart($('#recEvoHr'),[{name:'FC pico',unit:' ppm',color:'var(--gold)',pts:pts(x=>x.R.max)},{name:'FC a 1 min (media)',unit:' ppm',color:'var(--blue)',pts:pts(x=>avgN(x.R.reps.map(p=>p.hr1)))},{name:'FC a 3 min (media)',unit:' ppm',color:'var(--ok)',pts:pts(x=>avgN(x.R.reps.map(p=>p.hr3)))}]);
-    lineChart($('#recEvo130'),[{name:'Tiempo medio hasta 130 ppm',unit:' s',color:'var(--bad)',pts:pts(x=>avgN(x.R.reps.map(p=>p.t130)))}])});
-  const mk=RECM[P.ui.recMet]?P.ui.recMet:'t130';const M=RECM[mk];
+  const shown=rows.slice(-6);const n=Math.max(...rows.map(x=>x.t.length));const C=recColors(shown.length);
+  const tab=`<div class="scroll"><table class="t" style="margin-top:10px"><thead><tr><th>Sesión</th>${[...Array(n).keys()].map(i=>`<th class="n">Rep. ${i+1}</th>`).join('')}<th class="n">Media</th></tr></thead><tbody>
+   ${rows.slice().reverse().map(x=>{const ci=shown.indexOf(x);const m=avgN(x.t);return `<tr><td style="white-space:nowrap">${ci>=0?`<i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${C[ci]};margin-right:6px"></i>`:''}<button class="btn sm ghost" style="color:var(--blue);padding:0 4px;min-height:0" data-a="calDay" data-v="${x.date}">${esc(fmtDY(x.date))}</button></td>${[...Array(n).keys()].map(i=>`<td class="n">${x.t[i]!=null?ss2(x.t[i]):'—'}</td>`).join('')}<td class="n"><b>${m!=null?ss2(m):'—'}</b></td></tr>`}).join('')}</tbody></table></div>`;
   return `<div class="sec card" id="recEvo">${head}
-   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:10px">
-    <div><h3>FC pico y recuperación</h3><div class="fig" style="min-height:220px"><svg id="recEvoHr"></svg></div></div>
-    <div><h3>Tiempo medio hasta 130 ppm (s)</h3><div class="fig" style="min-height:220px"><svg id="recEvo130"></svg></div></div></div>
-   <div class="row sp" style="margin-top:12px"><h3>Por repetición</h3><select class="inp" style="width:auto" data-u="recMet" aria-label="Métrica">${Object.entries(RECM).map(([k,v])=>`<option value="${k}" ${k===mk?'selected':''}>${v[0]}</option>`).join('')}</select></div>
-   <div class="fig rec-fig">${repChart(rows,M[1],M[2])}</div>
-   <div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>Fecha</th><th class="n">Reps</th><th class="n">FC pico</th><th class="n">FC a 1 min (media)</th><th class="n">FC a 3 min (media)</th><th class="n">Hasta 130 ppm (media)</th></tr></thead><tbody>
-    ${rows.slice().reverse().map(x=>{const a1=avgN(x.R.reps.map(p=>p.hr1)),a3=avgN(x.R.reps.map(p=>p.hr3)),at=avgN(x.R.reps.map(p=>p.t130));return `<tr><td style="white-space:nowrap"><button class="btn sm ghost" style="color:var(--blue)" data-a="calDay" data-v="${x.date}">${fmtDY(x.date)}</button></td><td class="n">${x.R.reps.length}</td><td class="n"><b>${x.R.max}</b></td><td class="n">${a1!=null?Math.round(a1):'—'}</td><td class="n">${a3!=null?Math.round(a3):'—'}</td><td class="n">${at!=null?ss2(at):'—'}</td></tr>`}).join('')}</tbody></table></div></div>`}
+   <h3 style="margin-top:14px">Tiempo desde la FC pico hasta 130 ppm, por repetición</h3><p class="small muted" style="margin:2px 0 6px">Menos tiempo = recuperación más rápida. Cada línea es una sesión; la más reciente, más gruesa y con sus tiempos.${rows.length>6?' En la gráfica, las 6 últimas.':''} «—»: esa repetición no bajó a 130 ppm antes de la siguiente.</p>
+   <div class="fig rec-fig">${repChart(shown)}</div>${tab}</div>`}
 {const _ev=V.evolucion;V.evolucion=()=>{const h=_ev();if((P.ui.evoTab||'fuerza')!=='resistencia')return h;const sec=recEvoSection();if(!sec)return h;
   const i=h.indexOf('<div class="sec card" id="testsEvo">');return i<0?h+sec:h.slice(0,i)+sec+h.slice(i)}}
 
