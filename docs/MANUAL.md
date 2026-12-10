@@ -58,7 +58,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 **Resistencia**: en cada tarea marca lo realizado; puedes importar el archivo de Garmin (TCX o GPX). Si el archivo tiene frecuencia cardiaca, verás **«FC y recuperación»**: la gráfica de tu FC y, en cada repetición, la **FC pico**, la FC **al minuto** y **a los 3 minutos** de empezar a bajar y el **tiempo hasta bajar a 130 ppm**. Si empiezas otra repetición antes de esos minutos, esa marca no aparece.
 
 ### Evolución
-Puedes ver tu evolución (fuerza, resistencia, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos.
+Puedes ver tu evolución (fuerza, resistencia, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos. Tu entrenador elige qué apartados te aparecen.
 
 ### Privacidad y mis datos
 Menú › **Privacidad y mis datos**: lee qué datos se guardan, para qué y tus derechos, y pulsa **«Descargar mis datos»** para obtener un archivo con todo lo que hay guardado sobre ti. Para corregir o borrar datos, pídeselo a tu entrenador.
@@ -136,9 +136,14 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
   - **Registros manuales**: «+ Nuevo registro» pide un **nombre** y al menos **un concepto** (con su unidad); puedes añadir más conceptos («+ concepto»), también después. Cada registro tiene su tarjeta con la gráfica y la tabla; añade valores por fecha. Los registros antiguos (peso, CMJ…) se conservan.
   - **Registro de lo realizado**: las sesiones hechas en la **última semana** (o el **último mes**), cada una con su fecha, la sesión y la **similitud** con el plan. Pulsa la fecha para ir a ese día.
 - **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página). Si hay al menos dos pruebas de VAM distintas, también la **evolución de la VAM**.
-  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige la sesión en el desplegable: verás la evolución de la FC pico, la FC media a 1 y 3 minutos y el tiempo medio hasta 130 ppm, una gráfica por repetición (elige la métrica) y una tabla. Aparece cuando hay al menos dos sesiones así.
-- **Tests** (al final de Evolución): resultados de los tests de readaptación (con gráfica y LSI si son por lado). En **«Qué ve el deportista»** decides, test a test, si el deportista lo ve: desmarca «Visible para el deportista» para ocultarlo (por defecto todos son visibles). La misma casilla está en la tarjeta del test de cada sesión. Un test oculto desaparece de su Evolución; en su sesión ve el protocolo pero no el resultado, y en «Mi readaptación» ve si el objetivo está cumplido, pero no el valor.
-- El deportista ve todo esto de su propio perfil, sin poder editarlo.
+  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige el tipo de sesión en el desplegable: verás, repetición a repetición, el **tiempo desde la FC pico hasta 130 ppm** de cada sesión (una línea por sesión; la más reciente, más gruesa y con sus tiempos; menos tiempo = recuperación más rápida) y una tabla con esos tiempos y la media. Aparece cuando hay al menos dos sesiones así.
+- **Tests** (al final de Evolución): resultados de los tests de readaptación (con gráfica y LSI si son por lado). Un test oculto desaparece de la Evolución del deportista; en su sesión ve el protocolo pero no el resultado, y en «Mi readaptación» ve si el objetivo está cumplido, pero no el valor. La casilla «Visible para el deportista» está también en la tarjeta del test de cada sesión.
+- **Qué ve el deportista**: arriba, el banner **«👁 Qué ve <nombre> en Evolución»** resume cuántos apartados ve. Púlsalo para desplegar las opciones:
+  - Un interruptor por apartado (Fuerza: evolución por ejercicio, registros manuales y cada registro, registro de lo realizado; Resistencia: velocidad y FC, eficiencia, km, comparar sesiones, histórico, VAM y recuperación de la FC) y por test.
+  - Plantillas: **Todo** (como empieza cada deportista), **Lo esencial** (quita registro de lo realizado, eficiencia, comparar sesiones e histórico) y **Nada**. Después puedes ajustar uno a uno. «Vista deportista» te enseña cómo le queda.
+  - Tú lo sigues viendo todo: lo oculto aparece atenuado con «Oculto al deportista». Si una pestaña se queda vacía, el deportista no la ve; con «Nada», no ve Evolución.
+  - **Tests**: aparecen los de su lesión, los que le asignes y los que ya tienen resultados. **«+ Asignar test»** abre el catálogo con un buscador: marca los que quieras (los de su lesión ya vienen incluidos) y elige si serán visibles. Para quitar uno asignado, pulsa ✕ o desmárcalo en «Asignar test»; sus resultados se conservan. Los asignados se sugieren primero en «+ Test» del microciclo.
+- El deportista ve lo que actives de su propio perfil, sin poder editarlo. Ocultar es solo de presentación: si descarga sus datos («Privacidad y mis datos»), los recibe todos.
 
 ### 3.7 Valoraciones
 - **VAM**: pruebas y tabla de ritmos por %VAM.
@@ -158,7 +163,7 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
    - **Hitos**: «+ Hito» para anotar la operación, el alta médica, la vuelta al entrenamiento… u otro, con su fecha (se indica el día desde la lesión).
    - **Dolor (EVA)**: «+ Registrar dolor (EVA)» guarda el valor de 0 a 10 con su fecha y una nota; después, «+ Nuevo registro EVA» añade más y se ve la evolución (por ejemplo, «de 7 a 4») con una pequeña gráfica.
    - Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
-4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual).
+4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual y los asignados). Para un deportista sin lesión, asígnale tests desde Evolución › «Qué ve…» › «+ Asignar test».
 5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado) y pulsa «Guardar entrenamiento».
 6. **Evolución › Tests**: histórico de resultados, gráfica y LSI, y qué tests ve el deportista (ver 3.6).
 
