@@ -96,3 +96,15 @@ h1,h2{color:var(--gold-hi)}
 .tvisbox{margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}
 .tvisi{display:inline-flex;gap:8px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 .tvis .ck{width:18px;height:18px}
+/* FC y recuperación */
+details.rec{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft)}
+details.rec>summary{cursor:pointer;font-weight:700}
+.rec-fig{min-height:0;margin-top:6px}.rec-fig>svg{position:static}
+/* final de la sesión */
+.fin{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.fin h3{margin:0 0 4px}
+/* comentarios del calendario */
+.cmk{font-size:11px;font-weight:600;margin-left:2px}
+.coms{display:grid;gap:8px;max-height:40vh;overflow:auto}
+.com{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:6px 10px;background:var(--soft)}
+.com.coach{border-left-color:var(--gold)}
