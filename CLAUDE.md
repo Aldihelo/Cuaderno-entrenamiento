@@ -29,7 +29,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 29 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 30 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador) y `sw.js` (*service worker*: guarda la app, no los datos, para que abra sin conexión).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -112,6 +112,8 @@ js/app28.js           batería de alta (fase f.altaBat, barra tipo XP), enlaces 
                       calendario, comparar sesiones iguales), valores de registros manuales editables, informe del deportista
 js/app29.js           sin conexión: copia local en IndexedDB, cambios pendientes, fusión a tres bandas al reconectar y ventana
                       «Cambios en conflicto»; registro de sw.js
+js/app30.js           ejercicio de cada fila: casilla visible (escribir con sugerencias), «Buscar» y crear desde el buscador
+                      (al repositorio o solo en esa sesión), «Añadir ahora»; iconos de línea SVG (buscar, campana, avisos)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
@@ -206,6 +208,8 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - **Batería de alta y enlaces** (`app28.js`): en cada lesión, «+ Batería de alta» añade una fase con los criterios habituales (LSI de fuerza y de salto ≥ 90 %, sin dolor, sin derrame, confianza ≥ 8/10, carga ≥ 80 % de la habitual) y una barra por tramos tipo experiencia con el % cumplido. «del test X 📈» abre Evolución › Tests; las fechas de la tabla de tests abren el día del calendario; «📈 Comparar con sesiones iguales» en la recuperación de FC. Los valores de los registros manuales se pueden corregir en la tabla.
 - **Informe** (`app28.js`): «📄 Informe» en Evolución abre un resumen imprimible del deportista (periodo elegible: resumen de carga, fuerza, resistencia, tests, readaptación y comentario del entrenador); se guarda como PDF desde la ventana de impresión.
 - **Sin conexión** (`app29.js` y `sw.js`): tras un primer acceso con conexión en ese dispositivo, la app abre sin conexión con la última copia local y una franja «Sin conexión». Lo que se guarda va a `pend:`; al volver la conexión se descargan los datos del servidor y se fusionan a tres bandas (base = versión de la que se partió): los cambios que no se tocan entre sí se guardan todos; si los dos lados cambiaron lo mismo, la ventana **«Cambios en conflicto»** pregunta cuál prevalece (Mi versión / La del servidor) en cada caso.
+- **Ejercicios del microciclo** (`app30.js`): la casilla del ejercicio se ve como campo («Escribe o busca un ejercicio») y sugiere los del repositorio. «Buscar» abre «Buscar o crear un ejercicio»: si el nombre no existe, «Crear y añadir al repositorio» (gestores) o «Usar solo aquí»; Intro usa el que coincide. Un ejercicio escrito que no está en el repositorio muestra «Añadir ahora» (y se sigue proponiendo al guardar la programación).
+- **Iconos** (`app30.js`): buscar, la campana de notificaciones, sus tipos (nota, similitud, plan) y los avisos del calendario son iconos de línea SVG (`ic()`); un observador sustituye los emojis 🔔 🔍 💬 📉 que pintan los módulos anteriores.
 - **Datos del deportista** (`app26.js`): lesión con desplegable (Ninguna, las del Repositorio, Otra), campo «Otros» y, si hay lesión, escala EVA 0–10; FC máx.
 - **Deportistas y usuarios** (**solo admin**): **entrenador de cada deportista**, todos los perfiles, cuentas sin perfil, poderes de entrenador, **papelera** (restaurar o eliminar definitivamente) y **registro de actividad**. Si no queda ningún perfil, la papelera aparece en la pantalla de bienvenida.
 - **Privacidad**: al crear la cuenta hay que aceptar la política (casilla obligatoria). Quien entra sin haber aceptado la versión vigente (`PRIV_VER`) ve la política y debe aceptarla para continuar; si no acepta, sale. Se registra en `consentimientos`. «Privacidad y mis datos» muestra el texto y descarga un JSON con los datos (propios; el gestor también los del deportista activo).
@@ -256,6 +260,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2026-12-11 | Ejercicios: casilla visible para escribir, buscador que permite crear el ejercicio (al repositorio o solo en esa sesión) y «Añadir ahora»; iconos de línea para buscar y notificaciones. | PR #13 |
 | 2026-12-11 | Microciclo: tipos de bloque propios con color y variables, mover bloques, intensidad (%RM o VMP) antes que el control (%PV o C.E. con reps posibles), series por separado, secuencia vertical u horizontal; batería de alta con barra de progreso; enlaces entre apartados; valores de registros manuales editables; informe del deportista; uso sin conexión con fusión de cambios y ventana de conflictos. | PR #12 |
 | 2026-12-11 | Cabecera simplificada (deshacer con icono; sin aviso de guardado, selector ni «Actualizar»: refresco automático); notificaciones con campana (plan, notas y similitud < 80 %); Evolución y ritmos de la VAM plegables; resumen semanal por semana o mes con calendario y ⓘ; bienestar por semanas; «Mi entrenamiento» (perfil «Álvaro» enlazado a la cuenta del administrador); lesión con desplegable, Otros y EVA; FC máx. y umbrales; RPE por tarea. | PR #11 (SQL `20261211_07` aplicado) |
 | 2026-12-11 | FC: limpieza de artefactos, todos los esfuerzos (con aviso y «Contar»), inicio de la bajada al final de la meseta y recuperación en 1′ (también en Evolución); dolor a las 24 h con aviso; plazos biológicos; 🔔 en el calendario (comentarios nuevos y cambios de plan); renombrar/eliminar conceptos; plan de la semana en PDF. | PR #10 |
