@@ -1,0 +1,160 @@
+"use strict";
+/* ============ ASCENDR · módulo 27: microciclo ============
+   - Tipos de bloque (tabla tipos_bloque): los de serie se pueden renombrar y recolorear; los nuevos tienen además
+     sus variables y se pueden eliminar. Un color por tipo: cambiarlo cambia todos los bloques de ese tipo.
+   - Bloques: subir y bajar; «Vertical» / «Horizontal» sin descripción; descansos entre ejercicios y entre series.
+   - Pauta de cada ejercicio, en este orden: intensidad (%RM o VMP; por defecto lo de «Ejercicios principales»),
+     control (%PV o C.E.), series, repeticiones, carga y, con C.E., repeticiones posibles según el %RM (60 % → 16).
+   - Series: cada ejercicio puede desplegar sus series para cambiar carga, %RM… en alguna (it.sx[k]); el bloque
+     muestra su secuencia (vertical: por series; horizontal: ejercicio a ejercicio) con los descansos.
+   - Entrenamiento: el deportista ve la intensidad, el control y luego series, reps y carga; no puede cambiar el modo. */
+
+/* ---------- tipos de bloque ---------- */
+const TB_BUILTIN={fuerza:'#e3b04b',activacion:'#0e9fb0',resistencia:'#80a7ff',flexibilidad:'#8a5cf6',autoeval:'#c2410c'};
+const TB_NAMES={fuerza:'Fuerza',activacion:'Activación',resistencia:'Resistencia',flexibilidad:'Flexibilidad',autoeval:'Autoevaluación'};
+const TB_VARS=[['int','Intensidad (%RM / VMP)'],['ctl','Control (%PV / C.E.)'],['ser','Series'],['reps','Repeticiones'],['load','Carga'],['tiempo','Tiempo'],['dist','Distancia'],['desc','Descanso'],['nota','Notas']];
+let TB=[];const TBV={};
+function tbApply(){Object.keys(TB_BUILTIN).forEach(k=>{CATS[k]=TB_NAMES[k];CATCOL[k]=k==='fuerza'?'var(--red)':k==='resistencia'?'var(--blue)':TB_BUILTIN[k]});
+  TB.forEach(t=>{CATS[t.id]=t.nombre;CATCOL[t.id]=t.color;if(!TB_BUILTIN[t.id])TBV[t.id]=Array.isArray(t.variables)?t.variables:[]})}
+async function tbLoad(){try{const {data,error}=await sb.from('tipos_bloque').select('*').order('orden');if(error)throw error;TB=data||[]}catch(e){console.warn('tipos de bloque',e&&e.message);TB=[]}tbApply()}
+{const _al=afterLogin;afterLogin=async function(user){await _al(user);await tbLoad();render()}}
+const tbCustom=()=>TB.filter(t=>!TB_BUILTIN[t.id]);
+function blkVars(cat){if(TBV[cat])return TBV[cat];if(cat==='activacion')return ['ser','reps'];return ['int','ctl','ser','reps','load']}
+const colorHex=k=>(TB.find(t=>t.id===k)||{}).color||TB_BUILTIN[k]||'#9aa0a6';
+A.tbOpen=()=>{if(!isAdmin())return;const rows=[...Object.keys(TB_BUILTIN).filter(k=>k!=='autoeval').map(k=>({id:k,nombre:CATS[k]||TB_NAMES[k],color:colorHex(k),builtin:true})),...tbCustom().map(t=>({...t,builtin:false}))];
+  const row=(t,i)=>`<div class="tbrow" data-id="${esc(t.id)}"><input type="color" class="tbcol" value="${esc(t.color)}" aria-label="Color de ${esc(t.nombre)}"><input class="inp tbname" value="${esc(t.nombre)}" aria-label="Nombre del tipo">
+    ${t.builtin?'<span class="small muted">de serie</span>':`<button class="btn sm ghost" data-tbdel="${esc(t.id)}" aria-label="Eliminar tipo">✕</button>`}
+    ${t.builtin?'':`<div class="tbvars">${TB_VARS.map(([k,l])=>`<label class="row" style="gap:4px"><input type="checkbox" class="ck" value="${k}" ${(t.variables||[]).includes(k)?'checked':''}> <span class="small">${l}</span></label>`).join('')}</div>`}</div>`;
+  modal('Tipos de bloque',`<p class="small muted" style="margin:0">Cada tipo tiene un color: si lo cambias, cambia en todos los bloques de ese tipo. En los tipos nuevos eliges qué variables se pautan.</p>
+   <div id="tbList" style="display:grid;gap:8px">${rows.map(row).join('')}</div>
+   <div class="tbrow tbnew"><input type="color" class="tbcol" value="#5fd4d6" aria-label="Color del nuevo tipo"><input class="inp tbname" placeholder="Nuevo tipo (p. ej. Pliometría)" aria-label="Nombre del nuevo tipo">
+    <div class="tbvars">${TB_VARS.map(([k,l])=>`<label class="row" style="gap:4px"><input type="checkbox" class="ck" value="${k}" ${['ser','reps'].includes(k)?'checked':''}> <span class="small">${l}</span></label>`).join('')}</div></div>
+   <p class="small" id="tbErr" style="margin:0;color:var(--bad)"></p>`,
+   [{l:'Cancelar'},{l:'Guardar',pri:true,f:box=>{tbSave(box);return false}}]);
+  const box=$('#modalRoot .box');box.addEventListener('click',e=>{const b=e.target.closest('[data-tbdel]');if(!b)return;const id=b.dataset.tbdel;const used=usesCat(id);
+    if(used&&!confirm(`Hay ${used} bloque${used>1?'s':''} de este tipo. Se mostrarán como «Bloque» sin tipo. ¿Eliminarlo?`))return;b.closest('.tbrow').classList.add('tbgone');b.closest('.tbrow').hidden=true})};
+function usesCat(id){let n=0;(Object.values(S.profiles||{})).forEach(p=>(p.mesos||[]).forEach(m=>Object.values(m.micro||{}).forEach(c=>(c.days||[]).forEach(d=>(d.blocks||[]).forEach(b=>{if(b.cat===id)n++})))));return n}
+const slug=s=>nk(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'tipo';
+async function tbSave(box){const err=box.querySelector('#tbErr');const up=[],del=[];
+  box.querySelectorAll('#tbList .tbrow').forEach((r,i)=>{const id=r.dataset.id;if(r.classList.contains('tbgone')){del.push(id);return}const nombre=r.querySelector('.tbname').value.trim()||CATS[id]||id;const color=r.querySelector('.tbcol').value;
+    const vars=TB_BUILTIN[id]?[]:[...r.querySelectorAll('.tbvars input:checked')].map(x=>x.value);up.push({id,nombre,color,variables:vars,orden:i})});
+  const nw=box.querySelector('.tbnew');const nn=nw.querySelector('.tbname').value.trim();
+  if(nn){const vars=[...nw.querySelectorAll('.tbvars input:checked')].map(x=>x.value);if(!vars.length){err.textContent='Elige al menos una variable para el nuevo tipo.';return}
+    let id='tb-'+slug(nn);while(CATS[id]||up.some(x=>x.id===id))id+='-'+Math.random().toString(36).slice(2,4);up.push({id,nombre:nn.slice(0,60),color:nw.querySelector('.tbcol').value,variables:vars,orden:100+up.length})}
+  try{if(up.length){const {error}=await sb.from('tipos_bloque').upsert(up);if(error)throw error}if(del.length){const {error}=await sb.from('tipos_bloque').delete().in('id',del);if(error)throw error}}
+  catch(e){err.textContent='No se pudo guardar: '+(e.message||e);return}
+  del.forEach(id=>{delete CATS[id];delete CATCOL[id];delete TBV[id]});$('#modalRoot').innerHTML='';await tbLoad();render();toast('Tipos de bloque guardados')}
+
+/* ---------- pauta de cada ejercicio ---------- */
+const mainOf=(m,name)=>name&&m&&(m.main||[]).find(x=>x.name&&nk(x.name)===nk(name));
+const intOf=it=>it.int||'rm';
+const ctlOf=it=>it.ctl!=null?it.ctl:(it.mode==='ce'?'ce':it.mode==='vbt'?'pv':'');
+function effInt(m,w,it){const me=mainOf(m,it.name);const g=(k,mk)=>N(it[k])!=null?N(it[k]):(me&&me.mode!=='ce'||k!=='rm'?N(me&&me[mk]&&me[mk][w]):null);
+  return {rm:N(it.rm)!=null?N(it.rm):(me?N(me.ir&&me.ir[w]):null),vmp:N(it.vmp)!=null?N(it.vmp):(me?N(me.vel&&me.vel[w]):null),pv:N(it.pv)!=null?N(it.pv):(me?N(me.pv&&me.pv[w]):null),me}}
+const repsPos=rm=>rm==null?null:aeReps(rm);
+const syncMode=it=>{const c=ctlOf(it);it.mode=c==='ce'?'ce':'vbt'};
+A.itInt=d=>mut(()=>{const it=getP(P,d.p);it.ctl=ctlOf(it);it.int=d.v;syncMode(it)});
+A.itCtl=d=>mut(()=>{const it=getP(P,d.p);it.ctl=ctlOf(it)===d.v?'':d.v;syncMode(it);if(it.ctl==='ce'){if(N(it.reps)!=null)it.ceE=N(it.reps);const rp=repsPos(N(it.rm));if(rp!=null)it.ceT=rp}});
+A.sxTog=d=>{P.ui.sxOpen=P.ui.sxOpen||{};P.ui.sxOpen[d.id]=!P.ui.sxOpen[d.id];touch('__meta');render()};
+A.sxClear=d=>mut(()=>{const it=getP(P,d.p);delete it.sx});
+A.seqTog=d=>{P.ui.seqOpen=P.ui.seqOpen||{};P.ui.seqOpen[d.id]=!P.ui.seqOpen[d.id];touch('__meta');render()};
+/* C.E.: las repeticiones hechas son las del plan; las posibles salen del %RM */
+document.addEventListener('change',e=>{const t=e.target;if(!P||!t.dataset||!t.dataset.b)return;const mm=t.dataset.b.match(/^(.*\.items\.\d+)\.(reps|rm)$/);if(!mm)return;const it=getP(P,mm[1]);if(!it||ctlOf(it)!=='ce')return;
+  const v=mm[2]==='reps'?t.value:it.reps;const r=N(String(v||'').replace(',','.'));if(r!=null)it.ceE=r;const rm=mm[2]==='rm'?N(String(t.value).replace(',','.')):N(it.rm);const rp=repsPos(rm);if(rp!=null)it.ceT=rp});
+const segB=(act,p,v,on,l,title)=>`<button class="pend ${on?'on':''}" data-a="${act}" data-p="${p}" data-v="${v}" aria-pressed="${on}"${title?` title="${title}"`:''}>${l}</button>`;
+function rowCols(vars,act){const c=['Tipo','Ejercicio'];if(!act){if(vars.includes('int'))c.push('Intensidad');if(vars.includes('ctl'))c.push('Control')}
+  if(vars.includes('ser'))c.push('Series');if(vars.includes('reps'))c.push('Reps');if(!act&&vars.includes('load'))c.push('Carga');if(!act&&vars.includes('ctl'))c.push('Reps posibles');
+  if(vars.includes('tiempo'))c.push('Tiempo');if(vars.includes('dist'))c.push('Distancia');if(vars.includes('desc'))c.push('Descanso');if(vars.includes('nota'))c.push('Notas');c.push('');return c}
+const NUMC=new Set(['Series','Reps posibles']);
+function theadFor(vars,act){return `<thead><tr>${rowCols(vars,act).map(c=>`<th${NUMC.has(c)?' class="n"':''}>${c}</th>`).join('')}</tr></thead>`}
+itemRow=function(m,w,ib,it,date,actBlk){
+  const bp=ib.replace(/\.items\.\d+$/,'');const blk=getP(P,bp)||{};const vars=actBlk?['ser','reps']:blkVars(blk.cat);const noInt=actBlk||it.role==='act';
+  const E=effInt(m,w,it);const ctl=ctlOf(it),int=intOf(it);const ncol=rowCols(vars,actBlk).length;
+  const sg=noInt||!vars.includes('load')?null:loadSug(m,w,{...it,mode:'vbt',rm:int==='rm'?E.rm:null},date);
+  const ph=v=>v==null?'':esc(String(v).replace('.',','));
+  let h=`<tr><td><select class="ti" data-b="${ib}.role">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${it.role===k?'selected':''}>${l}</option>`).join('')}</select></td>
+   <td><input class="ti xw" list="exList" data-b="${ib}.name" value="${esc(it.name)}">${planHint(m,w,it.name)}</td>`;
+  if(!actBlk&&vars.includes('int'))h+=noInt?'<td class="muted small c">—</td>':`<td><div class="ints"><div class="seg mini">${segB('itInt',ib,'rm',int==='rm','%RM')}${segB('itInt',ib,'vmp',int==='vmp','VMP','Velocidad media propulsiva')}</div>
+     ${int==='vmp'?`<span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.vmp" data-t="n" value="${esc(it.vmp??'')}" placeholder="${ph(E.me?N(E.me.vel&&E.me.vel[w]):null)}" aria-label="VMP (m/s)"><span class="muted small">m/s</span></span>`
+       :`<span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.rm" data-t="n" value="${esc(it.rm??'')}" placeholder="${ph(E.me?N(E.me.ir&&E.me.ir[w]):null)}" aria-label="%RM">%</span>`}</div></td>`;
+  if(!actBlk&&vars.includes('ctl'))h+=noInt?'<td class="muted small c">—</td>':`<td><div class="ints"><div class="seg mini">${segB('itCtl',ib,'pv',ctl==='pv','%PV','Pérdida de velocidad')}${segB('itCtl',ib,'ce',ctl==='ce','C.E.','Carácter del esfuerzo')}</div>
+     ${ctl==='pv'?`<span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.pv" data-t="n" value="${esc(it.pv??'')}" placeholder="${ph(E.me?N(E.me.pv&&E.me.pv[w]):null)}" aria-label="%PV">%</span>`:''}</div></td>`;
+  if(vars.includes('ser'))h+=`<td><input class="ti nr" style="min-width:3em" data-b="${ib}.ser" value="${esc(it.ser??'')}" aria-label="Series"></td>`;
+  if(vars.includes('reps'))h+=`<td><input class="ti" style="min-width:4em" data-b="${ib}.reps" value="${esc(it.reps??'')}" aria-label="Repeticiones"></td>`;
+  if(!actBlk&&vars.includes('load'))h+=noInt?'<td class="muted small c">—</td>':`<td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="${sg&&!sg.none?esc(r1(sg.kr)):'kg'}" aria-label="Carga">${sg?(sg.none?`<div class="hint">sin RM en Valoraciones › VBT para «${esc(it.name)}»</div>`:`<div class="hint">${esc(sg.txt)}${numLoad(it.load)!==sg.kr?` <button class="btn sm ghost" style="min-height:26px;padding:0 6px" data-a="useLoad" data-p="${ib}" data-v="${sg.kr}">Usar</button>`:''}</div>`):''}</td>`;
+  if(!actBlk&&vars.includes('ctl')){const rp=ctl==='ce'&&!noInt?(repsPos(E.rm)??N(it.ceT)):null;h+=`<td class="n calc" title="Repeticiones posibles con ese %RM">${ctl==='ce'&&!noInt?(rp?`${esc(it.reps||'?')}(${rp})`:'<span class="small muted">pon el %RM</span>'):'<span class="muted">—</span>'}</td>`}
+  [['tiempo','Tiempo','45 s'],['dist','Distancia','m'],['desc','Descanso',"1'"],['nota','Notas','']].forEach(([k,l,p])=>{if(vars.includes(k))h+=`<td><input class="ti" style="min-width:${k==='nota'?'10em':'4.5em'}" data-b="${ib}.${k}" value="${esc(it[k]??'')}" placeholder="${p}" aria-label="${l}"></td>`});
+  const canSx=!noInt&&vars.includes('ser')&&(N(it.ser)||0)>1;const sxOn=!!(P.ui.sxOpen&&P.ui.sxOpen[it.id]);const sxN=(it.sx||[]).filter(x=>x&&Object.values(x).some(v=>v!=null&&v!=='')).length;
+  h+=`<td style="white-space:nowrap">${canSx?`<button class="btn sm ghost sxb ${sxN?'on':''}" data-a="sxTog" data-id="${esc(it.id)}" aria-expanded="${sxOn}" title="Desplegar las series para cambiar alguna">${sxOn?'▾':'▸'} series${sxN?` (${sxN})`:''}</button>`:''}<button class="btn sm ghost" data-a="itUp" data-p="${ib}" aria-label="Subir">↑</button><button class="btn sm ghost" data-a="itDel" data-p="${ib}" aria-label="Quitar">✕</button></td></tr>`;
+  if(canSx&&sxOn){const n=Math.min(20,N(it.ser));const base={reps:it.reps||'',rm:E.rm,vmp:E.vmp,pv:E.pv,load:it.load||(sg&&!sg.none?r1(sg.kr):'')};
+    h+=`<tr class="sxrow"><td colspan="${ncol}"><div class="sxbox"><div class="row sp"><b class="small">Series de «${esc(it.name||'ejercicio')}» · deja en blanco lo que no cambie</b>${sxN?`<button class="btn sm ghost" data-a="sxClear" data-p="${ib}">Quitar cambios por serie</button>`:''}</div>
+     <table class="t sxt"><thead><tr><th>Serie</th><th>Reps</th><th>${int==='vmp'?'VMP (m/s)':'%RM'}</th>${ctl==='pv'?'<th>%PV</th>':''}<th>Carga</th></tr></thead><tbody>
+     ${[...Array(n).keys()].map(k=>{const s=(it.sx||[])[k]||{};const f=(key,pl,w2)=>`<td><input class="ti${s[key]!=null&&s[key]!==''?' sxset':''}" style="min-width:${w2}" data-b="${ib}.sx.${k}.${key}" ${key!=='reps'&&key!=='load'?'data-t="n" inputmode="decimal"':''} value="${esc(s[key]??'')}" placeholder="${esc(pl??'')}"></td>`;
+       return `<tr><td class="small"><b>S${k+1}</b></td>${f('reps',base.reps,'3.5em')}${int==='vmp'?f('vmp',base.vmp,'4em'):f('rm',base.rm,'4em')}${ctl==='pv'?f('pv',base.pv,'4em'):''}${f('load',base.load,'5em')}</tr>`}).join('')}</tbody></table></div></td></tr>`}
+  return nameExtras(h,isAdmin())};
+
+/* ---------- secuencia del bloque ---------- */
+const sxv=(it,k,key,E)=>{const s=(it.sx||[])[k]||{};if(s[key]!=null&&s[key]!=='')return s[key];return key==='rm'?E.rm:key==='vmp'?E.vmp:key==='pv'?E.pv:it[key]};
+function serTxt(it,k,E){const int=intOf(it),ctl=ctlOf(it);const p=[];const r=sxv(it,k,'reps',E);if(r)p.push(r+' reps');const l=sxv(it,k,'load',E);if(l)p.push(/kg/i.test(l)?l:l+' kg');
+  const iv=int==='vmp'?sxv(it,k,'vmp',E):sxv(it,k,'rm',E);if(iv!=null&&iv!=='')p.push(int==='vmp'?String(iv).replace('.',',')+' m/s':iv+' %RM');
+  if(ctl==='pv'){const pv=sxv(it,k,'pv',E);if(pv!=null&&pv!=='')p.push('PV '+pv+' %')}if(ctl==='ce'&&E.rm!=null){const rp=repsPos(N(sxv(it,k,'rm',E)));if(rp)p.push(`C.E. ${r||'?'}(${rp})`)}
+  const sx=((it.sx||[])[k]||{});return {t:p.join(' · ')||'—',ch:Object.values(sx).some(v=>v!=null&&v!=='')}}
+function seqHtml(b,m,w){const its=(b.items||[]).filter(i=>i.name);if(!its.length)return '';const rin=b.rIn||'',rout=b.rOut||'';const num=i=>'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'[i]||(i+1)+'.';
+  const R=(t,big)=>t?`<span class="rst ${big?'big':''}">⏱ ${esc(t)}${big?' <span class="small muted">'+(b.org==='horizontal'?'antes del siguiente ejercicio':'entre series')+'</span>':''}</span>`:'';
+  if(b.org==='horizontal')return its.map((it,i)=>{const E=effInt(m,w,it);const n=Math.max(1,N(it.ser)||1);
+    return `<details class="seq" ${i===0?'open':''}><summary>${num(i)} <b>${esc(it.name)}</b> <span class="small muted">· ${n} serie${n>1?'s':''}</span></summary><div class="seqline">${[...Array(n).keys()].map(k=>{const s=serTxt(it,k,E);return `<span class="sq ${s.ch?'ch':''}"><b>S${k+1}</b> ${esc(s.t)}</span>${k<n-1?R(rin):''}`}).join('')}${i<its.length-1?R(rout,true):''}</div></details>`}).join('');
+  const nS=Math.max(1,...its.map(it=>N(it.ser)||1));
+  return [...Array(nS).keys()].map(k=>{const row=its.filter(it=>(N(it.ser)||1)>k);
+    return `<details class="seq" ${k===0?'open':''}><summary><b>Serie ${k+1}</b> <span class="small muted">· ${row.length} ejercicio${row.length>1?'s':''}</span></summary><div class="seqline">${row.map((it,i)=>{const E=effInt(m,w,it);const s=serTxt(it,k,E);return `<span class="sq ${s.ch?'ch':''}">${num(its.indexOf(it))} <b>${esc(it.name)}</b> ${esc(s.t)}</span>${i<row.length-1?R(rin):''}`}).join('')}${k<nS-1?R(rout,true):''}</div></details>`}).join('')}
+
+/* ---------- microciclo: cabeceras, mover bloques, tipos propios, secuencia ---------- */
+A.blkDown=d=>{const {m,w}=curMicroWeek();mut(()=>{const a=m.micro[w].days[+d.d].blocks;const i=+d.i;if(i<a.length-1)[a[i],a[i+1]]=[a[i+1],a[i]]})};
+{const _mc=V.microciclo;V.microciclo=()=>{let h=_mc();const m=selMeso();if(!m)return h;const w=P.ui.week;
+  const tpl=document.createElement('template');tpl.innerHTML=h;const C=tpl.content;
+  C.querySelectorAll('select[data-b$=".org"]').forEach(s=>{s.querySelectorAll('option').forEach(o=>{o.textContent=o.value==='vertical'?'Vertical':'Horizontal'});
+    const bb=s.dataset.b.replace(/\.org$/,'');const b=getP(P,bb);const hd=s.closest('.blkhead');if(!b||!hd)return;
+    const lin=hd.querySelector(`input[data-b="${bb}.rIn"]`);if(lin)lin.closest('label').firstChild.textContent=b.org==='horizontal'?'Desc. entre series':'Desc. entre ejercicios';
+    const lout=hd.querySelector(`input[data-b="${bb}.rOut"]`);if(lout)lout.closest('label').firstChild.textContent='Desc. entre series';
+    if(b.org==='horizontal'&&!lout&&lin)lin.closest('label').insertAdjacentHTML('afterend',`<label class="f">Desc. entre ejercicios<input class="inp" style="width:7em" data-b="${bb}.rOut" value="${esc(b.rOut||'')}" placeholder="3'"></label>`)});
+  C.querySelectorAll('button[data-a="blkUp"]').forEach(b=>{if(!b.nextElementSibling||b.nextElementSibling.dataset.a!=='blkDown')b.insertAdjacentHTML('afterend',`<button class="btn sm" data-a="blkDown" data-d="${b.dataset.d}" data-i="${b.dataset.i}" aria-label="Bajar bloque">↓</button>`)});
+  C.querySelectorAll('.blk').forEach(blk=>{const add=blk.querySelector(':scope > button[data-a="itAdd"]');if(!add)return;const bb=add.dataset.p;const b=getP(P,bb);if(!b||b.cat==='autoeval')return;
+    const tb=blk.querySelector('table.t');if(tb){const th=tb.querySelector('thead');if(th){const w2=document.createElement('template');w2.innerHTML=`<table>${theadFor(b.cat==='activacion'?['ser','reps']:blkVars(b.cat),b.cat==='activacion')}</table>`;th.replaceWith(w2.content.querySelector('thead'))}}
+    if((b.items||[]).filter(i=>i.name).length&&b.cat!=='resistencia'&&b.id){const on=!!(P.ui.seqOpen&&P.ui.seqOpen[b.id]);
+      add.insertAdjacentHTML('beforebegin',`<div class="seqwrap"><button class="btn sm ghost seqb" data-a="seqTog" data-id="${esc(b.id)}" aria-expanded="${on}">${on?'▾':'▸'} Ver la secuencia ${b.org==='horizontal'?'ejercicio a ejercicio':'por series'}</button>${on?`<div class="seqbox">${seqHtml(b,m,w)}</div>`:''}</div>`)}
+    const tt=blk.querySelector('.blktitle');if(tt&&!CATS[b.cat])tt.textContent=tt.textContent.replace(/·\s*$/,'· Bloque')});
+  const cust=tbCustom();if(cust.length)C.querySelectorAll('button[data-a="blkAdd"][data-v="flexibilidad"]').forEach(b=>{const row=b.parentElement;const last=[...row.querySelectorAll('button[data-a="blkAdd"]')].at(-1);
+    last.insertAdjacentHTML('afterend',cust.map(t=>`<button class="btn sm tbadd" style="--tc:${esc(t.color)}" data-a="blkAdd" data-d="${b.dataset.d}" data-v="${esc(t.id)}">+ ${esc(t.nombre)}</button>`).join(''))});
+  const tools=C.querySelector('button[data-a="copyFrom"]');if(tools&&isAdmin())tools.insertAdjacentHTML('afterend','<button class="btn" data-a="tbOpen">Tipos de bloque…</button>');
+  return tpl.innerHTML}}
+
+/* ---------- del plan al registro ---------- */
+{const _lb=logBlocks;logBlocks=function(pl){const bl=_lb(pl);const m=pl.m,w=pl.w;
+  bl.forEach(b=>(b.items||[]).forEach(it=>{const E=effInt(m,w,it);const ctl=ctlOf(it),int=intOf(it);
+    if(int==='rm'&&N(it.rm)==null&&E.rm!=null)it.rm=E.rm;if(int==='vmp'&&N(it.vmp)==null&&E.vmp!=null)it.vmp=E.vmp;if(ctl==='pv'&&N(it.pv)==null&&E.pv!=null)it.pv=E.pv;
+    if(ctl==='ce'){const r=N(String(it.reps||'').replace(',','.'));if(r!=null)it.ceE=r;const rp=repsPos(N(it.rm));if(rp!=null)it.ceT=rp}syncMode(it);
+    it.dRm=int==='rm'?N(it.rm):null;it.dVmp=int==='vmp'?N(it.vmp):null;it.dPv=ctl==='pv'?N(it.pv):null;if(ctl==='ce'){it.dCeE=N(it.ceE);it.dCeT=N(it.ceT)}else{it.dCeE=null;it.dCeT=null}}));return bl}}
+planText=function(it){const p=[];const int=intOf(it),ctl=ctlOf(it);
+  if(int==='vmp'&&N(it.vmp)!=null)p.push(String(N(it.vmp)).replace('.',',')+' m/s');else if(N(it.rm)!=null)p.push(N(it.rm)+' %RM');
+  if(ctl==='pv'&&N(it.pv)!=null)p.push('PV '+N(it.pv)+' %');
+  if(it.ser!=null&&it.ser!=='')p.push(it.ser+(it.reps?'×'+it.reps:' series'));else if(it.reps)p.push(it.reps);
+  if(it.load)p.push(/kg/i.test(it.load)?it.load:it.load+' kg');if(ctl==='ce'&&(N(it.ceE)!=null||N(it.ceT)!=null))p.push(`C.E. ${N(it.ceE)??'?'}(${N(it.ceT)??'?'})`);
+  ['tiempo','dist','desc'].forEach(k=>{if(it[k])p.push(it[k])});
+  const sx=(it.sx||[]).map((s,k)=>s&&Object.values(s).some(v=>v!=null&&v!=='')?`S${k+1}: ${[s.reps?s.reps+' reps':'',s.load?s.load+' kg':'',s.rm!=null&&s.rm!==''?s.rm+' %RM':'',s.vmp!=null&&s.vmp!==''?s.vmp+' m/s':'',s.pv!=null&&s.pv!==''?'PV '+s.pv+' %':''].filter(Boolean).join(' ')}`:'').filter(Boolean);
+  if(sx.length)p.push('('+sx.join('; ')+')');if(it.nota)p.push(it.nota);return p.join(' · ')||'—'};
+
+/* ---------- registro: intensidad y control fijados por el plan ---------- */
+{const _sc=sessCard;sessCard=function(date,si,s){const h=_sc(date,si,s);if(s.status==='skipped')return h;const tpl=document.createElement('template');tpl.innerHTML=h;let ch=false;
+  tpl.content.querySelectorAll('table.t').forEach(tb=>{const th=tb.querySelector('thead');if(!th||!/Intensidad realizada/.test(th.textContent))return;ch=true;
+    th.innerHTML='<tr><th class="c">Hecho</th><th>Ejercicio</th><th>Planificado</th><th>Intensidad</th><th>%PV / C.E.</th><th class="n">Series</th><th>Reps</th><th class="n">Carga kg</th><th></th></tr>';
+    tb.querySelectorAll('tbody tr').forEach(tr=>{const ser=tr.querySelector('input[data-b$=".dSer"]');if(!ser)return;const ib=ser.dataset.b.replace(/\.dSer$/,'');const it=getP(P,ib);if(!it)return;
+      const tds=[...tr.children];if(tds.length<8)return;const [tH,tE,tP,tS,tR,tL,tI,tA]=tds;const bv=blkVars((getP(P,ib.replace(/\.items\.\d+$/,''))||{}).cat);const noInt=it.role==='act';const int=bv.includes('int')?intOf(it):'';const ctl=bv.includes('ctl')?ctlOf(it):'';
+      tP.textContent=planText(it);
+      const rm=int==='rm'&&N(it.dRm)==null&&N(it.dLoad)!=null?rmAt(it.name,date):null;const auto=rm?N(it.dLoad)/rm*100:null;
+      const ti=document.createElement('td'),tc=document.createElement('td');
+      if(noInt||(!int&&!ctl)){ti.className=tc.className='muted small c';ti.textContent=tc.textContent='—'}
+      else{ti.innerHTML=!int?'<span class="muted">—</span>':int==='vmp'?`<span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.dVmp" data-t="n" value="${esc(it.dVmp??'')}" placeholder="${esc(it.vmp??'')}" aria-label="VMP realizada (m/s)"><span class="muted small">m/s</span></span>`
+          :`<span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.dRm" data-t="n" value="${esc(it.dRm??'')}" placeholder="${auto?esc(r1(auto)):''}" title="${auto?'Calculado con la carga y el último RM evaluado':''}" aria-label="%RM realizado">%</span>`;
+        tc.innerHTML=ctl==='pv'?`<span class="ce"><span class="muted small">PV</span><input class="ti" inputmode="decimal" data-b="${ib}.dPv" data-t="n" value="${esc(it.dPv??'')}" aria-label="%PV realizada">%</span>`
+          :ctl==='ce'?`<span class="ce"><span class="muted small">C.E.</span><input class="ti" data-b="${ib}.dCeE" data-t="n" value="${esc(it.dCeE??'')}" aria-label="Repeticiones hechas">(<input class="ti" data-b="${ib}.dCeT" data-t="n" value="${esc(it.dCeT??'')}" placeholder="${esc(repsPos(N(it.dRm)??N(it.rm))??'')}" aria-label="Repeticiones posibles">)</span>`:'<span class="muted">—</span>'}
+      tI.remove();tr.innerHTML='';[tH,tE,tP,ti,tc,tS,tR,tL,tA].forEach(x=>tr.appendChild(x))})});
+  return ch?tpl.innerHTML:h}}
