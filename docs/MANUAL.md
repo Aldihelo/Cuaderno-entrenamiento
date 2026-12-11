@@ -14,7 +14,7 @@ Para tenerla como una app, ábrela y elige «Añadir a pantalla de inicio» (mó
 - **He olvidado la contraseña**: te llega un enlace para crear una nueva.
 - **Salir**: Menú › Salir.
 
-Arriba a la derecha tienes **↶** (deshacer el último cambio), la **campana 🔔** de notificaciones y el **Menú**. Los datos se actualizan solos: si alguien registra o cambia algo, lo verás sin recargar. Si algo no se puede guardar, aparece un aviso abajo.
+Arriba a la derecha tienes **↶** (deshacer el último cambio), la **campana** de notificaciones y el **Menú**. Los datos se actualizan solos: si alguien registra o cambia algo, lo verás sin recargar. Si algo no se puede guardar, aparece un aviso abajo.
 
 **Notificaciones**: la campana se resalta en dorado con el número de novedades. Púlsala para verlas; al tocar una vas a ese día y queda leída. «Marcar todo como leído» las limpia. Lo leído se recuerda en todos tus dispositivos.
 - Deportista: cuando tu entrenador cambia el plan o te deja una nota en el calendario.
@@ -35,7 +35,7 @@ Tipos de cuenta:
 ### Inicio
 Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiada, no realizada, pendiente…), tus datos y tus objetivos.
 
-**Comentarios en el calendario**: pulsa un día para ver sus sesiones y sus comentarios. Escribe en el cuadro y pulsa **«Comentar»**; tu entrenador lo verá, y tú verás los suyos. Puedes borrar los tuyos (✕). Los días con comentarios llevan 💬. Si hay algo nuevo (un comentario de tu entrenador o un **cambio en el plan** de ese día) verás **🔔**: al abrir el día lo verás marcado y el 🔔 desaparecerá. «Ir al entrenamiento» te lleva a ese día.
+**Comentarios en el calendario**: pulsa un día para ver sus sesiones y sus comentarios. Escribe en el cuadro y pulsa **«Comentar»**; tu entrenador lo verá, y tú verás los suyos. Puedes borrar los tuyos (✕). Los días con comentarios llevan 💬. Si hay algo nuevo (un comentario de tu entrenador o un **cambio en el plan** de ese día) verás una **campana**: al abrir el día lo verás marcado y la campana desaparecerá. «Ir al entrenamiento» te lleva a ese día.
 
 ### Registrar una sesión (Entrenamiento)
 1. Al entrar se abre **el día de hoy** con su sesión. Para otro día, elígelo en la tira de la semana.
@@ -118,7 +118,7 @@ Nacimiento (mes y año), estatura, peso y fecha del peso (calcula edad e IMC), d
 - **Lesión**: elige en el desplegable **Ninguna**, una de las lesiones del Repositorio u **Otra**. En **Otros** puedes escribir cualquier información (cuál, desde cuándo, limitaciones…). Si hay lesión, aparece la **escala EVA (0–10)** para el dolor.
 - Se muestran también los mesociclos completados.
 
-**Calendario y comentarios**: en el Resumen, pulsa un día para ver sus sesiones y comentarios y escribir uno (lo verá el deportista; tú ves los suyos). Cada uno puede borrar solo los suyos. «Ir al entrenamiento» abre ese día. 🔔 indica comentarios nuevos del deportista. Cuando cambias el plan de un día futuro y guardas la programación, al deportista le aparece 🔔 en ese día.
+**Calendario y comentarios**: en el Resumen, pulsa un día para ver sus sesiones y comentarios y escribir uno (lo verá el deportista; tú ves los suyos). Cada uno puede borrar solo los suyos. «Ir al entrenamiento» abre ese día. La campana indica comentarios nuevos del deportista. Cuando cambias el plan de un día futuro y guardas la programación, al deportista le aparece la campana en ese día.
 
 ### 3.4 Programación
 Arriba eliges **Mesociclos** u **Objetivos**.
@@ -131,7 +131,7 @@ Arriba eliges **Mesociclos** u **Objetivos**.
   - **Cómo se prescribe cada ejercicio**: primero la **intensidad**, en %RM o en VMP (si el ejercicio está en Ejercicios principales, se pone la de esa semana; si no, la escribes). Después el **control**: %PV (pérdida de velocidad) o **C.E.** (carácter del esfuerzo); con C.E. verás las **reps posibles** a esa intensidad (por ejemplo, 60 %RM → 16). Luego **Series, Reps y Carga**. El deportista ve la intensidad, el control y las variables, pero no puede cambiar el tipo de control.
   - **Series distintas**: pulsa ▸ junto al ejercicio para ver una fila por serie y cambiar el %RM, la carga, las reps… de una serie concreta (deja en blanco lo que no cambie). «Quitar cambios por serie» vuelve a series iguales.
   - **Secuencia**: **Vertical** = todas las series de un ejercicio y luego el siguiente; **Horizontal** = una serie de cada ejercicio por vuelta (circuito). Se muestra el orden con los descansos.
-  - Ejercicios: escribe el nombre (sugiere los del repositorio) o usa «🔍 buscar». Si no está en el repertorio, al guardar se te propondrá añadirlo.
+  - **Ejercicios**: escribe el nombre en su casilla («Escribe o busca un ejercicio»; te sugiere los del repositorio) o pulsa **Buscar**. En el buscador, si el ejercicio no existe, elige **«Crear y añadir al repositorio»** o **«Usar solo aquí»** (solo para esa sesión). Si escribes uno que no está en el repositorio, aparece **«Añadir ahora»**; si no lo añades, al guardar la programación se te propondrá.
   - **Carga sugerida**: si pones un %RM y el deportista tiene un registro VBT de ese ejercicio con ese mismo %RM (por ejemplo, 60 % = 85 kg a 0,8 m/s), se propone esa carga tal cual. Si no, se calcula con su RM o RM estimado (VBT o autoevaluación), redondeada a 2,5 kg. Botón «Usar» para escribirla; si no la escribes, en Entrenamiento se propone igualmente.
   - **Bloques complementarios** (debajo de las sesiones): crea un bloque con sus ejercicios, márcalo en los días que quieras y edítalo en un solo sitio: cambia en todos esos días, salvo en las sesiones ya realizadas, que conservan la versión con la que se hicieron. En cada día el bloque aparece bloqueado (se edita en su sección).
   - **Autoevaluación**: indica el ejercicio y el % de RM objetivo; las repeticiones se calculan solas.
