@@ -239,3 +239,26 @@ fieldset.cfl legend{padding:0 4px}
 .btn.exsb:hover{color:var(--gold-hi);background:#33291a}
 .exnew{display:grid;gap:6px;padding:10px;border:1px dashed var(--gold);border-radius:10px}
 .exnew .btn{display:inline-flex;gap:6px;align-items:center}
+/* series: selector Global / 1 / 2 / 3 (vertical) */
+.sersel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px}
+.sersel .seg.mini button{min-width:36px}
+tr.sxoff td{opacity:.55}
+.seg.mini.limb{margin-top:4px}.seg.mini.limb button{min-height:24px;padding:2px 6px;font-size:11px}
+.fixv{display:inline-block;padding:4px 6px;font-weight:700;white-space:nowrap}
+/* manual y novedades */
+.modal .box.wide{width:min(1000px,100%);max-height:92vh}
+.manwrap{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;max-height:72vh}
+.mantoc{display:grid;align-content:start;gap:2px;overflow:auto;border-right:1px solid var(--line);padding-right:8px}
+.mantoc .lnk{all:unset;cursor:pointer;font-size:13px;padding:4px 6px;border-radius:6px;color:var(--ink)}
+.mantoc .lnk:hover,.mantoc .lnk:focus-visible{background:var(--soft);color:var(--gold-hi)}
+.mantoc .lv3{padding-left:16px;color:var(--mut)}
+.mandoc{overflow:auto;padding-right:6px;line-height:1.55}
+.mandoc h3{margin:18px 0 6px;color:var(--gold-hi)}.mandoc h4{margin:14px 0 4px;color:var(--gold-hi)}
+.mandoc code{background:var(--soft);padding:1px 4px;border-radius:4px;font-size:.92em}
+.mandoc hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:700px){.manwrap{grid-template-columns:1fr}.mantoc{border-right:0;border-bottom:1px solid var(--line);max-height:22vh;padding:0 0 8px}}
+#verBtn{display:flex!important;justify-content:space-between;gap:10px;color:var(--mut)!important;border-top:1px solid var(--line)!important;border-radius:0 0 8px 8px;margin-top:4px}
+#manBtn{display:flex!important;gap:8px;align-items:center}
+.newsv{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--soft)}
+.newsv.cur{border-color:var(--gold)}
+.newsv ul{margin:6px 0 0;padding-left:18px}
