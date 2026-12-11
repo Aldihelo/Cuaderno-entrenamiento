@@ -18,7 +18,9 @@ Arriba a la derecha tienes **↶** (deshacer el último cambio), la **campana** 
 
 **Notificaciones**: la campana se resalta en dorado con el número de novedades. Púlsala para verlas; al tocar una vas a ese día y queda leída. «Marcar todo como leído» las limpia. Lo leído se recuerda en todos tus dispositivos.
 - Deportista: cuando tu entrenador cambia el plan o te deja una nota en el calendario.
-- Entrenador: cuando un deportista deja una nota o registra una sesión con una similitud por debajo del 80 %.
+- Entrenador: cuando un deportista deja una nota o registra una sesión con una similitud por debajo del 80 %, y las **novedades** de cada nueva versión de la app.
+
+**Menú › Manual de usuario**: este manual, con su índice. Al final del menú verás la **versión** de la app; púlsala para ver las novedades.
 
 Tipos de cuenta:
 
@@ -45,7 +47,8 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
    - Ámbar · Precaución: mantén la intensidad y reduce el volumen (por ejemplo, una serie menos) si las sensaciones no mejoran tras el calentamiento.
    - Rojo · Baja disposición: sesión suave o regenerativa, o descanso; coméntalo con tu entrenador.
    Si luego cambias algún dato del bienestar, vuelve a pulsar «Guardar bienestar».
-4. Revisa lo que hiciste. Cada ejercicio muestra lo **planificado**, la **intensidad** (%RM o VMP), el **%PV o el carácter del esfuerzo**, y después **series, repeticiones y carga** (los valores del plan vienen ya puestos; si el plan solo indica un %RM, se propone la carga correspondiente). Cambia lo que no se cumplió.
+4. Revisa lo que hiciste. Cada ejercicio muestra lo **planificado**, la **intensidad** (%RM o VMP) y el **carácter del esfuerzo** que ha fijado tu entrenador (no se pueden cambiar), y después **series, repeticiones y carga** (los valores del plan vienen ya puestos; si el plan solo indica un %RM, se propone la carga correspondiente). Cambia las repeticiones y la carga que no se cumplieron; si mides la **pérdida de velocidad**, apúntala en %PV.
+   - **Serie a serie**: si el bloque es vertical, arriba tienes **Global / 1 / 2 / 3**: elige una serie para ver lo planificado en ella y apuntar sus repeticiones y carga. En un bloque horizontal, pulsa **▸ series** en el ejercicio. En «Global» lo que apuntas vale para todas las series.
 5. Al final de la sesión, en **«Al terminar la sesión»**: el **RPE de la sesión (0–10)** y la **duración** (se calcula tu carga sRPE), tu **percepción de fatiga** en la escala de caras del 1 al 5 (😄 Nada cansado · 🙂 Poco cansado · 😐 Algo cansado · 😣 Muy cansado · 😫 Agotado; si pulsas otra vez la misma cara, se quita) y tus **comentarios**. Si tienes una lesión y tu entrenador lo ha activado, también el **dolor a las 24 h** (0–10): al día siguiente te saldrá un aviso en cualquier pantalla para contestarlo sin volver a la sesión («Ahora no» lo deja para más tarde).
 6. Pulsa **«Guardar entrenamiento»**. Hasta entonces la sesión no se guarda: si intentas salir o cambiar de apartado, la app te avisa.
 
@@ -93,6 +96,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 - **Repositorio (ejercicios, tests, lesiones)**: biblioteca común. **Ejercicios** con nombre, descripción y vídeo (el enlace tiene que empezar por `https://` o `http://`); **Tests** y **Lesiones** con su protocolo de readaptación (ver 3.8).
 - **Privacidad y mis datos**: la política de privacidad y la descarga de datos (los tuyos o los del deportista que tengas abierto).
 - **Vista deportista**: ver la app como la ve el deportista activo.
+- **Manual de usuario** y, al final, la **versión** de la app con sus novedades.
 
 **Cómo se organiza**: fuera de un deportista están las pestañas **Inicio** (el resumen de todos tus deportistas; es lo primero que ves), **Mis deportistas** (la lista para abrir cada uno y añadir usuarios), **Mi entrenamiento** (tu propio perfil, ver 3.10) y, solo para el administrador, **Mis clases** (ver 3.9). Para ver o cambiar la programación, el entrenamiento, la evolución o las valoraciones de alguien, **pulsa en ese deportista** (en su fila o en «Abrir»). Arriba aparecerán «← Mis deportistas», su nombre y sus pestañas: **Resumen, Programación, Entrenamiento, Evolución y Valoraciones**, todas con los datos solo de ese deportista. «← Mis deportistas» te devuelve a la lista para abrir otro.
 
@@ -128,9 +132,12 @@ Arriba eliges **Mesociclos** u **Objetivos**.
 - **Ejercicios principales**: por semana, intensidad (%RM), velocidad objetivo, % pérdida de velocidad, series o carácter del esfuerzo. Debajo, **Resistencia del mesociclo**: capacidad o potencia y método de entrenamiento.
 - **Microciclo**: sesiones de la semana con bloques (fuerza, activación, resistencia, flexibilidad, autoevaluación o tus tipos propios). Mueve un bloque con **↑ / ↓**.
   - **Tipos de bloque…**: crea tus propios tipos (por ejemplo, «Pliometría» o «Core») con su **color** y sus **variables** (intensidad, control, series, repeticiones, carga, tiempo, distancia, descanso, notas); el bloque solo muestra esas columnas. También puedes cambiar o eliminar los tuyos.
-  - **Cómo se prescribe cada ejercicio**: primero la **intensidad**, en %RM o en VMP (si el ejercicio está en Ejercicios principales, se pone la de esa semana; si no, la escribes). Después el **control**: %PV (pérdida de velocidad) o **C.E.** (carácter del esfuerzo); con C.E. verás las **reps posibles** a esa intensidad (por ejemplo, 60 %RM → 16). Luego **Series, Reps y Carga**. El deportista ve la intensidad, el control y las variables, pero no puede cambiar el tipo de control.
-  - **Series distintas**: pulsa ▸ junto al ejercicio para ver una fila por serie y cambiar el %RM, la carga, las reps… de una serie concreta (deja en blanco lo que no cambie). «Quitar cambios por serie» vuelve a series iguales.
-  - **Secuencia**: **Vertical** = todas las series de un ejercicio y luego el siguiente; **Horizontal** = una serie de cada ejercicio por vuelta (circuito). Se muestra el orden con los descansos.
+  - **Cómo se prescribe cada ejercicio**: **Intensidad** (%RM o VMP; si el ejercicio está en Ejercicios principales, se pone la de esa semana), **%PV** (pérdida de velocidad), **C.E.** (carácter del esfuerzo), **Series, Reps y Carga**.
+    - El **C.E.** se muestra como repeticiones hechas (posibles): las **posibles** salen del %RM (por ejemplo, 60 %RM → 16) y las **hechas**, del %PV o, si no hay %PV, de las repeticiones que escribas.
+    - Con **%PV**, las repeticiones se calculan con la tabla de pérdida de velocidad. La tabla de sentadilla vale para todos los ejercicios de **miembro inferior** y la de press banca para los de **miembro superior**; la app lo deduce del nombre y puedes cambiarlo con **MI / MS**. Por ejemplo, sentadilla al 75 %RM (10 posibles) con un 20 % de PV → 6(10). Si escribes las repeticiones a mano, se respetan.
+    - El deportista ve todo esto, pero no puede cambiar el %RM ni el C.E.
+  - **Series distintas**: en un bloque **vertical**, arriba tienes **Global / 1 / 2 / 3**: en «Global» lo que cambias vale para todas las series; al pulsar una serie, la tabla muestra solo esa serie y lo que cambies (%RM, %PV, reps, carga) se aplica solo a ella (lo que dejes en blanco sigue lo global). En un bloque **horizontal**, pulsa **▸ series** en el ejercicio para desplegar sus series. «Quitar cambios por serie» vuelve a series iguales.
+  - **Secuencia**: **Vertical** = una serie de cada ejercicio por vuelta (circuito), con descanso entre ejercicios y entre vueltas; **Horizontal** = todas las series de un ejercicio y luego el siguiente. Se muestra el orden con los descansos.
   - **Ejercicios**: escribe el nombre en su casilla («Escribe o busca un ejercicio»; te sugiere los del repositorio) o pulsa **Buscar**. En el buscador, si el ejercicio no existe, elige **«Crear y añadir al repositorio»** o **«Usar solo aquí»** (solo para esa sesión). Si escribes uno que no está en el repositorio, aparece **«Añadir ahora»**; si no lo añades, al guardar la programación se te propondrá.
   - **Carga sugerida**: si pones un %RM y el deportista tiene un registro VBT de ese ejercicio con ese mismo %RM (por ejemplo, 60 % = 85 kg a 0,8 m/s), se propone esa carga tal cual. Si no, se calcula con su RM o RM estimado (VBT o autoevaluación), redondeada a 2,5 kg. Botón «Usar» para escribirla; si no la escribes, en Entrenamiento se propone igualmente.
   - **Bloques complementarios** (debajo de las sesiones): crea un bloque con sus ejercicios, márcalo en los días que quieras y edítalo en un solo sitio: cambia en todos esos días, salvo en las sesiones ya realizadas, que conservan la versión con la que se hicieron. En cada día el bloque aparece bloqueado (se edita en su sección).
@@ -208,7 +215,7 @@ Pestaña **Mis clases** (junto a «Mis deportistas»). Son sesiones para grupos 
 - Pulsa **«Guardar clase»** (o «Guardar todo»); si sales con cambios sin guardar, la app te avisa.
 
 ### 3.10 Mi entrenamiento
-Pestaña **Mi entrenamiento** (junto a «Mis deportistas»): tu propio perfil, para programar y registrar tu entrenamiento aparte de tus deportistas (no aparece en Inicio ni en Mis deportistas). La primera vez, el administrador pulsa «Crear mi perfil de entrenamiento»; a un entrenador se lo crea el administrador (añadiéndolo como deportista y asignándole a él mismo como entrenador). Dentro, «← Mi entrenamiento» te devuelve.
+Pestaña **Mi entrenamiento** (junto a «Mis deportistas»): tu propio perfil, para programar y registrar tu entrenamiento aparte de tus deportistas (no aparece en Inicio ni en Mis deportistas). La primera vez pulsa **«Crear mi entrenamiento»** (administrador o entrenador): se crea con tu nombre y tu correo y queda asignado a ti. Dentro, «← Mi entrenamiento» te devuelve.
 
 ---
 
