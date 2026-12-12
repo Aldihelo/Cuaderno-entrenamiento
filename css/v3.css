@@ -1,0 +1,35 @@
+.sxout{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 2px;padding:6px 10px;border:1px dashed var(--line,#3a3b42);border-radius:8px}
+.sxo{display:inline-flex;align-items:center;gap:6px}
+/* v3.01: batería del C.E., variables del ejercicio, vídeo, sesión completada, ficha, perfiles */
+.bat{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 4px;cursor:pointer;color:var(--ink);font:inherit;border-radius:6px}
+.bat:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.batb{position:relative;width:34px;height:14px;border:1.5px solid var(--mut);border-radius:3px;padding:1.5px;box-sizing:border-box;display:inline-block}
+.batb::after{content:'';position:absolute;right:-4px;top:3px;width:2.5px;height:5px;background:var(--mut);border-radius:0 1px 1px 0}
+.batb>span{display:block;height:100%;background:var(--gold);border-radius:1.5px}
+.bat.hi .batb>span{background:#e8833a}
+.batn{font-size:12px;white-space:nowrap;color:var(--mut)}.batn b{color:var(--ink);font-size:14px}
+.xvline{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 6px 0}
+.xvc{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line,#3a3b42);color:var(--ink);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.xvc .ti{min-height:24px;padding:0 4px;font-size:12px}
+.xvx{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 0 0 2px;font-size:11px}
+.xvvar{margin-top:4px;min-width:9em;font-size:13px}
+.xvadd{font-weight:800;font-size:16px;min-width:30px}
+.exrow{display:flex;align-items:center;gap:6px;padding:0 6px}.exname{font-size:14px}.exed{min-height:26px;padding:0 6px}
+.vidb{margin:4px 6px 0;min-height:28px}
+.vidbox{padding:4px 0}.vidfr{position:relative;width:100%;max-width:640px;aspect-ratio:16/9}.vidfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.day.sessmin{border:2px solid var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
+.day.sessmin .dayhead:hover{background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.day.sessok{border:1px solid color-mix(in srgb,var(--ok) 55%,transparent)}
+.okmark{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#0b1b10;font-weight:900;margin-right:8px}
+.sessinfo{margin-left:8px}
+.biogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin-top:10px}
+.bioi{display:grid;gap:2px}.bioi>span{font-size:12px;color:var(--mut);font-weight:600}.bioi>b{font-size:15px}
+.d24row.solo button:not(.on){display:none}
+.d24row button.d24b{min-width:30px;min-height:30px;padding:0 6px;font-size:13px}
+details.fold>summary{cursor:pointer;list-style:none}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary>*{display:inline-flex;margin:0}details.fold>summary::before{content:'▸ ';color:var(--gold)}details.fold[open]>summary::before{content:'▾ '}
+details.fold>summary .row.sp{display:inline-flex;width:calc(100% - 20px);vertical-align:middle}
+tr.arch td{opacity:.6}.archtag{background:color-mix(in srgb,var(--mut) 20%,transparent)}
+.btn.danger{color:var(--bad)}
+.foldh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}.foldh h3{margin:0}.foldh .small{margin-left:auto}
+.seg.planos button{min-width:30px}
