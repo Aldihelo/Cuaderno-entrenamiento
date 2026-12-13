@@ -7,8 +7,9 @@
    - «Crear mi entrenamiento» también para los entrenadores (su propio perfil, asignado a sí mismos). */
 
 /* ---------- versión y novedades ---------- */
-const APP_VER='2.01';
+const APP_VER='3.01';
 const NOVEDADES=[
+  {v:'3.01',ts:'2026-12-13T12:00:00+01:00',items:['Pauta: botón + en cada ejercicio para añadir variante, por lado, tipo de contracción, segundos, AMRAP, EMOM y vídeo; modalidad AMRAP o EMOM por bloque; «Otro…» para crear tipos de ejercicio y de bloque','Carácter del esfuerzo como batería; al pulsarla, la pérdida de velocidad estimada','Vista por series: quitar un ejercicio solo de una serie y series de más solo con los ejercicios que las tienen','Repositorio: clasificación, MI/MS y planos de movimiento; aviso si se añade un ejercicio muy parecido; Configuración (solo el administrador)','Registro: vídeo dentro de la sesión, nombre con lápiz, aviso si falta el esfuerzo percibido, duración propuesta y sesión completada plegada en verde','Perfiles: apartados plegados, archivar deportistas y eliminar cuentas; Mis deportistas con buscador','Nueva similitud por bloques y ejercicios, y semanal; carga, uniformidad y exigencia solo para el entrenador, con avisos']},
   {v:'2.01',ts:'2026-12-11T16:45:00+01:00',items:[
     'Series en vertical: botones Global / 1 / 2 / 3 para ver y cambiar cada serie; en horizontal, cada ejercicio despliega sus series. El deportista también lo ve al registrar.',
     '%PV y carácter del esfuerzo por separado: el %PV calcula las repeticiones con la tabla de pérdida de velocidad (miembro inferior o superior) y el C.E. muestra hechas (posibles según el %RM).',
