@@ -57,7 +57,8 @@ const repsPos=rm=>rm==null?null:aeReps(rm);
 const LIMB_INF=/sentadilla|squat|peso muerto|deadlift|zancada|lunge|b[uú]lgara|hip thrust|gl[uú]te|prensa|leg press|salto|jump|cmj|gemelo|s[oó]leo|cu[aá]driceps|isquio|femoral|n[oó]rdic|step|pierna|rodilla|tobillo|cadera|aductor|abductor|good morning|swing|cargada|clean|arrancada|snatch|trap bar/i;
 const LIMB_SUP=/press|banca|bench|remo|row|dominada|pull|jal[oó]n|curl|b[ií]ceps|tr[ií]ceps|fondos|dips|hombro|militar|pecho|flexiones|push|pullover|elevaci[oó]n lateral/i;
 const limbGuess=n=>LIMB_INF.test(n||'')?'inf':LIMB_SUP.test(n||'')?'sup':'inf';
-const limbOf=it=>{const r=typeof repoFind==='function'?repoFind(it.name):null;return (r&&r.miembro)||it.limb||limbGuess(it.name)};
+/* mixto (MX): miembro inferior y superior a la vez; el carácter del esfuerzo usa la tabla de miembro superior */
+const limbOf=it=>{const r=typeof repoFind==='function'?repoFind(it.name):null;const l=(r&&r.miembro)||it.limb||limbGuess(it.name);return l==='mix'?'sup':l};
 const PVT={inf:{12:[[20,6],[30,8],[40,10],[45,12]],10:[[20,6],[30,8],[45,10]],8:[[20,4],[30,6],[40,8]],6:[[20,3],[30,4],[40,6]],4:[[20,2],[30,4]]},
   sup:{12:[[25,6],[40,8],[47.5,10],[60,12]],10:[[30,6],[47.5,8],[60,10]],8:[[25,4],[40,6],[55,8]],6:[[25,3],[30,4],[55,6]],4:[[25,2],[47.5,4]]}};
 function pvAt(rows,pv){if(pv<=rows[0][0])return rows[0][1];for(let i=1;i<rows.length;i++)if(pv<=rows[i][0]){const [a,x]=rows[i-1],[b,y]=rows[i];return x+(y-x)*(pv-a)/(b-a)}return rows.at(-1)[1]}
@@ -173,7 +174,7 @@ A.blkDown=d=>{const {m,w}=curMicroWeek();mut(()=>{const a=m.micro[w].days[+d.d].
   C.querySelectorAll('select[data-b$=".org"]').forEach(s=>{s.querySelectorAll('option').forEach(o=>{o.textContent=o.value==='vertical'?'Vertical':'Horizontal'});
     const bb=s.dataset.b.replace(/\.org$/,'');const b=getP(P,bb);const hd=s.closest('.blkhead');if(!b||!hd)return;
     const lin=hd.querySelector(`input[data-b="${bb}.rIn"]`);if(lin)lin.closest('label').firstChild.textContent=b.org==='horizontal'?'Desc. entre series':'Desc. entre ejercicios';
-    const lout=hd.querySelector(`input[data-b="${bb}.rOut"]`);if(lout)lout.closest('label').firstChild.textContent='Desc. entre series';
+    const lout=hd.querySelector(`input[data-b="${bb}.rOut"]`);if(lout)lout.closest('label').firstChild.textContent=b.org==='horizontal'?'Desc. entre ejercicios':'Desc. entre series';
     if(b.org==='horizontal'&&!lout&&lin)lin.closest('label').insertAdjacentHTML('afterend',`<label class="f">Desc. entre ejercicios<input class="inp" style="width:7em" data-b="${bb}.rOut" value="${esc(b.rOut||'')}" placeholder="3'"></label>`)});
   C.querySelectorAll('button[data-a="blkUp"]').forEach(b=>{if(!b.nextElementSibling||b.nextElementSibling.dataset.a!=='blkDown')b.insertAdjacentHTML('afterend',`<button class="btn sm" data-a="blkDown" data-d="${b.dataset.d}" data-i="${b.dataset.i}" aria-label="Bajar bloque">↓</button>`)});
   C.querySelectorAll('.blk').forEach(blk=>{const add=blk.querySelector(':scope > button[data-a="itAdd"]');if(!add)return;const bb=add.dataset.p;const b=getP(P,bb);if(!b||b.cat==='autoeval')return;

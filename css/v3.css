@@ -33,3 +33,27 @@ tr.arch td{opacity:.6}.archtag{background:color-mix(in srgb,var(--mut) 20%,trans
 .btn.danger{color:var(--bad)}
 .foldh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}.foldh h3{margin:0}.foldh .small{margin-left:auto}
 .seg.planos button{min-width:30px}
+/* ---------- v3.02 ---------- */
+.regt .grp th{text-align:center;font-size:11px;letter-spacing:.02em;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:2px}
+.regt .grp th:empty{border-bottom:0}
+.regt th.c,.regt td.c{text-align:center}
+.regt .gv{color:var(--gold);font-weight:700;white-space:nowrap}
+.regt .gv .bat{cursor:pointer}
+.regt .est{display:block;font-size:11px;color:var(--mut);font-weight:500;margin-top:2px;white-space:nowrap}
+.regt .inw{display:inline-flex;align-items:center;gap:4px}
+.regt .xl{font-size:11px;color:var(--mut);white-space:nowrap}
+.regt .ctr{margin-left:6px}
+.regt .rrow td{padding:3px 10px;border-top:0}
+.regt .rest{color:var(--gold);font-size:12px;font-weight:600}
+.regt .hsub td{background:rgba(255,255,255,.025);padding-top:3px;padding-bottom:3px;font-size:12px}
+.regt .hsub input.ti{padding-top:2px;padding-bottom:2px}
+.hsbar{display:flex;gap:8px;align-items:center;margin-top:6px}
+.hsb{border-color:var(--gold)!important;color:var(--gold)}
+.hsb.on{background:var(--gold);color:#1b1b1f}
+.rvc{border-style:dashed}
+.tbhid{opacity:.55}
+.tgone{opacity:.55}
+/* casillas que se rellenan: escritura centrada */
+input.rc,table.t input.ti:not(.w):not(.xw):not([type=date]):not([type=checkbox]),.inp[inputmode=numeric],.inp[inputmode=decimal]{text-align:center}
+.regt input.rc{width:4.6em;min-width:0;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.03)}
+.regt .hsub input.rc{width:4.2em}
