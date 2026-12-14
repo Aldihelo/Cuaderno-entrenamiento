@@ -20,9 +20,16 @@
 let TIPOS=[];
 const EJT_FIX=[['fuerza','Fuerza'],['movilidad','Movilidad'],['activacion','Activación'],['estiramiento','Estiramiento']];
 const ROLES_FIX=Object.keys(ROLES);
-const ejTipos=()=>[...EJT_FIX,...TIPOS.filter(t=>t.clase==='ejercicio').map(t=>[t.id,t.nombre])];
-const ejTipoName=id=>(ejTipos().find(t=>t[0]===id)||[])[1]||'';
-function tiposApply(){Object.keys(ROLES).forEach(k=>{if(!ROLES_FIX.includes(k))delete ROLES[k]});TIPOS.filter(t=>t.clase==='rol').forEach(t=>{ROLES[t.id]=t.nombre})}
+/* los tipos de serie se renombran o se eliminan con una fila en «tipos» con id base-ej-<clave> o base-rol-<clave> (oculto = eliminado) */
+const EJT_DEF=Object.fromEntries(EJT_FIX),ROLES_DEF={...ROLES};
+const isBase=t=>/^base-(ej|rol)-/.test(t.id);
+const baseOv=(cl,k)=>TIPOS.find(t=>t.id===`base-${cl}-${k}`);
+const baseHid=(cl,k)=>!!(baseOv(cl,k)||{}).oculto;
+const ejTipos=()=>[...EJT_FIX.filter(([k])=>!baseHid('ej',k)),...TIPOS.filter(t=>t.clase==='ejercicio'&&!isBase(t)).map(t=>[t.id,t.nombre])];
+const ejTipoName=id=>([...EJT_FIX,...TIPOS.filter(t=>t.clase==='ejercicio'&&!isBase(t)).map(t=>[t.id,t.nombre])].find(t=>t[0]===id)||[])[1]||'';
+function tiposApply(){Object.keys(ROLES).forEach(k=>{if(!ROLES_FIX.includes(k))delete ROLES[k]});
+  ROLES_FIX.forEach(k=>{ROLES[k]=(baseOv('rol',k)||{}).nombre||ROLES_DEF[k]});EJT_FIX.forEach(t=>{t[1]=(baseOv('ej',t[0])||{}).nombre||EJT_DEF[t[0]]});
+  TIPOS.filter(t=>t.clase==='rol'&&!isBase(t)).forEach(t=>{ROLES[t.id]=t.nombre})}
 async function tiposLoad(){if(!sb||!ME)return;try{const {data,error}=await sb.from('tipos').select('*').order('orden');if(error)throw error;TIPOS=data||[]}catch(e){console.warn('tipos',e&&e.message);TIPOS=[]}tiposApply()}
 {const _al=afterLogin;afterLogin=async function(user){await _al(user);await tiposLoad();render()}}
 {const _rf=A.refresh;if(_rf)A.refresh=async()=>{await _rf();await tiposLoad();render()}}
@@ -34,7 +41,7 @@ const askName=(title,label,ph)=>new Promise(res=>{let done=false;const fin=v=>{i
 const confirmP=(title,html,ok)=>new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   modal(title,html,[{l:'Cancelar',f:()=>fin(false)},{l:ok||'Continuar',pri:true,f:()=>fin(true)}]);
   const root=$('#modalRoot');const obs=new MutationObserver(()=>{if(!root.children.length){obs.disconnect();fin(false)}});obs.observe(root,{childList:true})});
-async function tipoNew(clase,nombre){if(TIPOS.some(t=>t.clase===clase&&nk(t.nombre)===nk(nombre)))return TIPOS.find(t=>t.clase===clase&&nk(t.nombre)===nk(nombre));
+async function tipoNew(clase,nombre){const own=TIPOS.find(t=>t.clase===clase&&!isBase(t)&&nk(t.nombre)===nk(nombre));if(own)return own;
   if(clase==='rol'&&Object.values(ROLES).some(l=>nk(l)===nk(nombre)))return {id:Object.keys(ROLES).find(k=>nk(ROLES[k])===nk(nombre)),nombre};
   if(clase==='ejercicio'){const f=EJT_FIX.find(t=>nk(t[1])===nk(nombre));if(f)return {id:f[0],nombre:f[1]}}
   const row={id:newPid(),clase,nombre:nombre.slice(0,60),orden:100+TIPOS.length};const {error}=await sb.from('tipos').insert(row);
@@ -53,7 +60,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t||t.tagName!=
 /* ---------- repositorio: clasificación, miembro y planos ---------- */
 const PLANOS=[['sagital','Sagital'],['frontal','Frontal'],['transversal','Transversal']];
 const ejTipoSel=(attrs,val,withAll)=>`<select class="inp" ${attrs}>${withAll?'<option value="*">Todas las clasificaciones</option>':''}<option value="" ${!val?'selected':''}>${withAll?'Sin clasificar':'—'}</option>${ejTipos().map(([k,l])=>`<option value="${esc(k)}" ${val===k?'selected':''}>${esc(l)}</option>`).join('')}${isAdmin()&&!withAll?'<option value="__otro">Otro…</option>':''}</select>`;
-const limbBtns=(r,act)=>`<div class="seg mini">${[['inf','MI','Miembro inferior'],['sup','MS','Miembro superior']].map(([k,l,t])=>`<button type="button" class="pend ${r.miembro===k?'on':''}" ${act}="${k}" title="${t}" aria-pressed="${r.miembro===k}">${l}</button>`).join('')}</div>`;
+const limbBtns=(r,act)=>`<div class="seg mini">${[['inf','MI','Miembro inferior'],['sup','MS','Miembro superior'],['mix','MX','Mixto: inferior y superior (tabla de MS)']].map(([k,l,t])=>`<button type="button" class="pend ${r.miembro===k?'on':''}" ${act}="${k}" title="${t}" aria-pressed="${r.miembro===k}">${l}</button>`).join('')}</div>`;
 const planBtns=(r,act)=>`<div class="seg mini planos">${PLANOS.map(([k,l])=>`<button type="button" class="pend ${(r.planos||[]).includes(k)?'on':''}" ${act}="${k}" title="Plano ${l.toLowerCase()}" aria-pressed="${(r.planos||[]).includes(k)}">${l[0]}</button>`).join('')}</div>`;
 async function repoUpd(r,up){setSt('Guardando…');const {error}=await sb.from('ejercicios').update({...up,actualizado:new Date().toISOString()}).eq('id',r.id);if(error){setSt('No se pudo guardar');modal('No se pudo guardar',`<p>${esc(error.message)}</p>`,[{l:'Vale',pri:true}]);return false}Object.assign(r,up);setSt('Guardado');return true}
 A.repoLimb=async d=>{const r=REPO.find(x=>x.id===d.id);if(!r||!isAdmin())return;if(await repoUpd(r,{miembro:r.miembro===d.v?null:d.v}))render()};
@@ -85,25 +92,39 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='rpT'||t
   const fT=P.ui.repoTipo||'*';
   C.querySelectorAll('#repoBody tr[data-rname]').forEach(tr=>{const inp=tr.querySelector('[data-repo]');const r=inp&&REPO.find(x=>x.id===inp.dataset.repo);if(!r)return;
     tr.children[0].insertAdjacentHTML('afterend',`<td>${adm?ejTipoSel(`data-rtipo="${esc(r.id)}" style="min-width:9em" aria-label="Clasificación de ${esc(r.nombre)}"`,r.tipo):esc(ejTipoName(r.tipo)||'—')}</td>
-      <td>${adm?limbBtns(r,`data-a="repoLimb" data-id="${esc(r.id)}" data-v`):(r.miembro==='inf'?'MI':r.miembro==='sup'?'MS':'—')}</td><td>${adm?planBtns(r,`data-a="repoPlano" data-id="${esc(r.id)}" data-v`):esc((r.planos||[]).join(', ')||'—')}</td>`);
+      <td>${adm?limbBtns(r,`data-a="repoLimb" data-id="${esc(r.id)}" data-v`):(r.miembro==='inf'?'MI':r.miembro==='sup'?'MS':r.miembro==='mix'?'MX':'—')}</td><td>${adm?planBtns(r,`data-a="repoPlano" data-id="${esc(r.id)}" data-v`):esc((r.planos||[]).join(', ')||'—')}</td>`);
     if(fT!=='*'&&(r.tipo||'')!==fT)tr.style.display='none'});
   const empty=C.querySelector('#repoBody td[colspan="4"]');if(empty)empty.colSpan=7;
   const add=C.querySelector('button[data-a="repoAdd"]');if(add)add.insertAdjacentHTML('beforebegin',`<label class="f" style="flex:0 1 170px">Clasificación${ejTipoSel('id="rpT"','')}</label>
-     <div class="f">Miembro<div class="seg mini" id="rpM"><button type="button" class="pend" data-v="inf" title="Miembro inferior">MI</button><button type="button" class="pend" data-v="sup" title="Miembro superior">MS</button></div></div>
+     <div class="f">Miembro<div class="seg mini" id="rpM"><button type="button" class="pend" data-v="inf" title="Miembro inferior">MI</button><button type="button" class="pend" data-v="sup" title="Miembro superior">MS</button><button type="button" class="pend" data-v="mix" title="Mixto: inferior y superior (tabla de MS)">MX</button></div></div>
      <div class="f">Plano<div class="seg mini planos" id="rpPl">${PLANOS.map(([k,l])=>`<button type="button" class="pend" data-v="${k}" title="Plano ${l.toLowerCase()}">${l[0]}</button>`).join('')}</div></div>`);
   const q=C.querySelector('#repoQ');if(q)q.closest('label').insertAdjacentHTML('afterend',`<label class="f" style="flex:0 1 220px">Clasificación${ejTipoSel('id="repoTipoF"',fT==='*'?'*':fT,true).replace(`value="*"`,`value="*" ${fT==='*'?'selected':''}`)}</label>`);
-  const lead=C.querySelector('p.lead');if(lead)lead.insertAdjacentHTML('beforeend',' Clasifica cada ejercicio, indica si es de miembro inferior (MI) o superior (MS) —con ello se elige la tabla de pérdida de velocidad— y sus planos de movimiento (S, F, T).');
+  const lead=C.querySelector('p.lead');if(lead)lead.insertAdjacentHTML('beforeend',' Clasifica cada ejercicio, indica si es de miembro inferior (MI), superior (MS) o mixto (MX, usa la tabla de MS) —con ello se elige la tabla de pérdida de velocidad— y sus planos de movimiento (S, F, T).');
   return tpl.innerHTML}}
 
 /* ---------- Repositorio › Configuración (solo el administrador) ---------- */
-function cfgView(){const sec=(clase,tit,txt)=>{const L=TIPOS.filter(t=>t.clase===clase);
-    return `<div class="sec card"><h3>${tit}</h3><p class="small muted" style="margin:4px 0 8px">${txt}</p>${L.length?`<div style="display:grid;gap:6px">${L.map(t=>`<div class="row"><input class="inp" style="flex:1 1 220px" data-tipoed="${esc(t.id)}" value="${esc(t.nombre)}" aria-label="Nombre"><button class="btn sm ghost" data-a="tipoDel" data-id="${esc(t.id)}" aria-label="Eliminar ${esc(t.nombre)}">Eliminar</button></div>`).join('')}</div>`:'<p class="small muted" style="margin:0">Aún no hay ninguno.</p>'}</div>`};
-  const tb=tbCustom();
+function cfgView(){const sec=(clase,tit,txt)=>{const cl=clase==='rol'?'rol':'ej';const L=TIPOS.filter(t=>t.clase===clase&&!isBase(t));
+    const B=(clase==='rol'?ROLES_FIX.map(k=>[k,ROLES[k]]):EJT_FIX.map(t=>[t[0],t[1]])).map(([k,l])=>{const hid=baseHid(cl,k);
+      return `<div class="row${hid?' tgone':''}"><input class="inp" style="flex:1 1 220px" data-baseed="${cl}:${esc(k)}" value="${esc(l)}" aria-label="Nombre" ${hid?'disabled':''}><span class="small muted">de serie${hid?' · eliminado':''}</span><button class="btn sm ghost" data-a="baseDel" data-k="${cl}:${esc(k)}" aria-label="${hid?'Recuperar':'Eliminar'} ${esc(l)}">${hid?'Recuperar':'Eliminar'}</button></div>`}).join('');
+    return `<div class="sec card"><h3>${tit}</h3><p class="small muted" style="margin:4px 0 8px">${txt}</p><div style="display:grid;gap:6px">${B}${L.map(t=>`<div class="row"><input class="inp" style="flex:1 1 220px" data-tipoed="${esc(t.id)}" value="${esc(t.nombre)}" aria-label="Nombre"><button class="btn sm ghost" data-a="tipoDel" data-id="${esc(t.id)}" aria-label="Eliminar ${esc(t.nombre)}">Eliminar</button></div>`).join('')}</div></div>`};
+  const tb=TB.filter(t=>!t.oculto).map(t=>t.nombre);
   return `<h1>Repositorio</h1><p class="lead">Configuración: los tipos que se han creado con «Otro…». Los entrenadores pueden crearlos; solo tú puedes cambiarles el nombre o eliminarlos.</p>
    <div class="sec chips"><button class="chip" data-a="repoTab" data-v="ej">Ejercicios<small>${REPO.length}</small></button><button class="chip" data-a="repoTab" data-v="tests">Tests<small>${TESTS.length}</small></button><button class="chip" data-a="repoTab" data-v="les">Lesiones<small>${LESIONES.length}</small></button><button class="chip on" data-a="repoTab" data-v="cfg">Configuración</button></div>
-   ${sec('ejercicio','Clasificaciones de ejercicios','Las de serie son Fuerza, Movilidad, Activación y Estiramiento. Estas son las añadidas en el repositorio.')}
-   ${sec('rol','Tipos de ejercicio en la pauta','Los de serie son Principal, Secundario, Accesorio, Activación y Movilidad. Para la similitud, los añadidos cuentan como un secundario.')}
-   <div class="sec card"><div class="row sp"><h3>Tipos de bloque</h3><button class="btn" data-a="tbOpen">Editar tipos de bloque…</button></div><p class="small muted" style="margin:4px 0 0">${tb.length?tb.map(t=>esc(t.nombre)).join(' · '):'Aún no hay tipos de bloque propios.'}</p></div>`}
+   ${sec('ejercicio','Clasificaciones de ejercicios','Todas se pueden renombrar o eliminar, también las de serie. Un ejercicio con una clasificación eliminada la conserva, pero ya no se ofrece.')}
+   ${sec('rol','Tipos de ejercicio en la pauta','Todos se pueden renombrar o eliminar, también los de serie. Para la similitud, el principal vale el doble y los añadidos cuentan como un secundario.')}
+   <div class="sec card"><div class="row sp"><h3>Tipos de bloque</h3><button class="btn" data-a="tbOpen">Editar tipos de bloque…</button></div><p class="small muted" style="margin:4px 0 0">Nombre, color y variables de todos los tipos, también los de serie, y eliminarlos.${tb.length?' Cambiados: '+tb.map(esc).join(' · '):''}</p></div>`}
+/* tipos de serie: renombrar o eliminar (fila base-… en «tipos») */
+async function baseSet(cl,k,patch){const id=`base-${cl}-${k}`;const cur=baseOv(cl,k);const def=cl==='rol'?ROLES_DEF[k]:EJT_DEF[k];
+  const row={id,clase:cl==='rol'?'rol':'ejercicio',nombre:(patch.nombre??(cur&&cur.nombre)??def),oculto:patch.oculto??!!(cur&&cur.oculto),orden:0};
+  const {error}=await sb.from('tipos').upsert(row);if(error){setSt('No se pudo guardar');return false}
+  if(cur)Object.assign(cur,row);else TIPOS.push(row);tiposApply();return true}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.baseed||!isSuper())return;const [cl,k]=t.dataset.baseed.split(':');const v=t.value.trim();
+  const names=cl==='rol'?Object.entries(ROLES).filter(([x])=>x!==k).map(([,l])=>l):ejTipos().filter(([x])=>x!==k).map(([,l])=>l);
+  if(!v||names.some(l=>nk(l)===nk(v))){t.value=cl==='rol'?ROLES[k]:EJT_FIX.find(x=>x[0]===k)[1];setSt(v?'Ese nombre ya existe':'El nombre no puede quedar vacío');return}
+  if(await baseSet(cl,k,{nombre:v})){setSt('Guardado');render()}});
+A.baseDel=d=>{if(!isSuper())return;const [cl,k]=String(d.k).split(':');const hid=baseHid(cl,k);const nm=cl==='rol'?ROLES[k]:(EJT_FIX.find(x=>x[0]===k)||[])[1];
+  if(hid){baseSet(cl,k,{oculto:false}).then(ok=>ok&&render());return}
+  confirmM('Eliminar tipo',`Se eliminará «${nm}». Lo que ya lo usa lo conserva, pero dejará de ofrecerse. Puedes recuperarlo aquí mismo.`,async()=>{if(await baseSet(cl,k,{oculto:true}))render()},'Eliminar')};
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.tipoed||!isSuper())return;const r=TIPOS.find(x=>x.id===t.dataset.tipoed);if(!r)return;const v=t.value.trim();
   if(!v||TIPOS.some(x=>x!==r&&x.clase===r.clase&&nk(x.nombre)===nk(v))){t.value=r.nombre;setSt(v?'Ese nombre ya existe':'El nombre no puede quedar vacío');return}
   const {error}=await sb.from('tipos').update({nombre:v}).eq('id',r.id);if(error){t.value=r.nombre;setSt('No se pudo guardar');return}r.nombre=v;tiposApply();setSt('Guardado');render()});
@@ -112,27 +133,31 @@ A.tipoDel=d=>{const r=TIPOS.find(x=>x.id===d.id);if(!r||!isSuper())return;
 {const _tb=A.tbOpen;A.tbOpen=d=>{if(!isSuper())return;return _tb(d)}}
 
 /* ---------- pauta: variables opcionales por ejercicio ([+]) y modalidad del bloque ---------- */
-const XV=[['variante','Variante','Al lado del nombre del ejercicio'],['lado','Por lado','Las series y repeticiones son de cada lado'],['contr','Tipo de contracción','Concéntrica, excéntrica, isométrica, CEA o continua'],['seg','Segundos','Duración de cada serie o repetición'],['amrap','AMRAP','Tantas repeticiones como sea posible en un tiempo'],['emom','EMOM','Cada minuto, durante un tiempo'],['video','Vídeo del repositorio','El deportista lo verá al registrar la sesión']];
+const XV=[['variante','Variante','Al lado del nombre del ejercicio'],['lado','x lado','Las repeticiones o los segundos son de cada lado'],['contr','Tipo de contracción','Concéntrica, excéntrica, isométrica, CEA o continua'],['seg','Segundos','Duración de cada serie o repetición'],['amrap','AMRAP','Tantas repeticiones como sea posible en un tiempo'],['emom','EMOM','Cada minuto, durante un tiempo'],['video','Vídeo del repositorio','El deportista lo verá al registrar la sesión']];
 const CONTR=[['conc','Concéntrica'],['exc','Excéntrica'],['iso','Isométrica'],['cea','CEA'],['cont','Continua']];
 const contrName=k=>(CONTR.find(c=>c[0]===k)||[])[1]||'';
 const hasVid=it=>{const r=repoFind(it.name);return !!(r&&r.video)};
 const xvOn=(it,k)=>k==='video'?hasVid(it)&&!(it.xv&&it.xv.video===false):!!(it.xv&&k in it.xv&&it.xv[k]!==false);
 A.xvAdd=d=>{const it=getP(P,d.p);if(!it)return;const vid=hasVid(it);
   modal('Variables del ejercicio',`<p class="small muted" style="margin:0">Elige qué más quieres pautar en «${esc(it.name||'este ejercicio')}». Solo aparecen las que marques.</p>
-   <div style="display:grid;gap:6px;margin-top:6px">${XV.map(([k,l,t])=>`<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" class="ck" value="${k}" ${xvOn(it,k)?'checked':''} ${k==='video'&&!vid?'disabled':''}><span><b class="small">${l}</b><br><span class="small muted">${k==='video'&&!vid?'Este ejercicio no tiene vídeo en el repositorio':t}</span></span></label>`).join('')}</div>`,
-   [{l:'Cancelar'},{l:'Aplicar',pri:true,f:box=>{const on=new Set([...box.querySelectorAll('input.ck:checked')].map(x=>x.value));
-     mut(()=>{const o=it.xv||{};XV.forEach(([k])=>{if(k==='video'){if(vid){if(on.has(k))delete o.video;else o.video=false}return}
+   <div style="display:grid;gap:6px;margin-top:6px">${XV.map(([k,l,t])=>`<label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" class="ck xvk" value="${k}" ${xvOn(it,k)?'checked':''} ${k==='video'&&!vid?'disabled':''}><span><b class="small">${l}</b><br><span class="small muted">${k==='video'&&!vid?'Este ejercicio no tiene vídeo en el repositorio':t}</span></span></label>`).join('')}</div>
+   <h4 style="margin:10px 0 0">Qué apunta el deportista</h4><p class="small muted" style="margin:0">Solo le aparecen estas casillas en Entrenamiento.</p>
+   <div class="row" style="gap:14px;margin-top:4px">${RV.map(([k,l])=>`<label class="row" style="gap:6px"><input type="checkbox" class="ck rvk" value="${k}" ${rvOf(it,getP(P,d.p.replace(/\.items\.\d+$/,''))).includes(k)?'checked':''}> <span class="small">${l}</span></label>`).join('')}</div>
+   <p class="small" id="rvE" style="margin:0;color:var(--bad)"></p>`,
+   [{l:'Cancelar'},{l:'Aplicar',pri:true,f:box=>{const on=new Set([...box.querySelectorAll('input.xvk:checked')].map(x=>x.value));const rv=[...box.querySelectorAll('input.rvk:checked')].map(x=>x.value);
+     if(!rv.length){box.querySelector('#rvE').textContent='Elige al menos una casilla para el deportista.';return false}
+     mut(()=>{it.rv=rv;const o=it.xv||{};XV.forEach(([k])=>{if(k==='video'){if(vid){if(on.has(k))delete o.video;else o.video=false}return}
        if(on.has(k)){if(!(k in o)||o[k]===false)o[k]=k==='lado'?true:''}else delete o[k]});if(Object.keys(o).length)it.xv=o;else delete it.xv})}}])};
 A.xvDel=d=>mut(()=>{const it=getP(P,d.p);if(!it||!it.xv)return;if(d.k==='video')it.xv.video=false;else delete it.xv[d.k];if(!Object.keys(it.xv).length)delete it.xv});
 function xvLine(it,ib,ed){const x=it.xv||{};const out=[];const del=k=>ed?`<button type="button" class="xvx" data-a="xvDel" data-p="${ib}" data-k="${k}" aria-label="Quitar">✕</button>`:'';
-  if(xvOn(it,'lado'))out.push(`<span class="xvc">Por lado${del('lado')}</span>`);
+  if(xvOn(it,'lado'))out.push(`<span class="xvc">x lado${del('lado')}</span>`);
   if(xvOn(it,'contr'))out.push(ed?`<span class="xvc"><select class="ti" data-b="${ib}.xv.contr" aria-label="Tipo de contracción"><option value="">Contracción…</option>${CONTR.map(([k,l])=>`<option value="${k}" ${x.contr===k?'selected':''}>${l}</option>`).join('')}</select>${del('contr')}</span>`:(x.contr?`<span class="xvc">${esc(contrName(x.contr))}</span>`:''));
   if(xvOn(it,'seg'))out.push(ed?`<span class="xvc"><input class="ti" style="width:3.2em" inputmode="numeric" data-b="${ib}.xv.seg" value="${esc(x.seg??'')}" aria-label="Segundos"> s${del('seg')}</span>`:(filled(x.seg)?`<span class="xvc">${esc(x.seg)} s</span>`:''));
   if(xvOn(it,'amrap'))out.push(ed?`<span class="xvc">AMRAP <input class="ti" style="width:3em" inputmode="decimal" data-b="${ib}.xv.amrap" value="${esc(x.amrap??'')}" aria-label="Minutos de AMRAP"> min${del('amrap')}</span>`:`<span class="xvc">AMRAP${filled(x.amrap)?' '+esc(x.amrap)+' min':''}</span>`);
   if(xvOn(it,'emom'))out.push(ed?`<span class="xvc">EMOM <input class="ti" style="width:3em" inputmode="decimal" data-b="${ib}.xv.emom" value="${esc(x.emom??'')}" aria-label="Minutos de EMOM"> min${del('emom')}</span>`:`<span class="xvc">EMOM${filled(x.emom)?' '+esc(x.emom)+' min':''}</span>`);
   if(ed&&xvOn(it,'video'))out.push(`<span class="xvc" title="El deportista podrá verlo al registrar la sesión">Vídeo para el deportista${del('video')}</span>`);
   return out.length?`<div class="xvline">${out.join('')}</div>`:''}
-const xvTxt=it=>{const x=it.xv||{};return [filled(x.variante)?x.variante:'',xvOn(it,'lado')?'por lado':'',x.contr?contrName(x.contr).toLowerCase():'',filled(x.seg)?x.seg+' s':'',xvOn(it,'amrap')?'AMRAP'+(filled(x.amrap)?' '+x.amrap+' min':''):'',xvOn(it,'emom')?'EMOM'+(filled(x.emom)?' '+x.emom+' min':''):''].filter(Boolean).join(' · ')};
+const xvTxt=it=>{const x=it.xv||{};return [filled(x.variante)?x.variante:'',xvOn(it,'lado')?'x lado':'',x.contr?contrName(x.contr).toLowerCase():'',filled(x.seg)?x.seg+' s':'',xvOn(it,'amrap')?'AMRAP'+(filled(x.amrap)?' '+x.amrap+' min':''):'',xvOn(it,'emom')?'EMOM'+(filled(x.emom)?' '+x.emom+' min':''):''].filter(Boolean).join(' · ')};
 {const _ir=itemRow;itemRow=function(m,w,ib,it,date,actBlk){let h=_ir(m,w,ib,it,date,actBlk);if(!h)return h;const tpl=document.createElement('template');tpl.innerHTML=`<table><tbody>${h}</tbody></table>`;
   const tr=tpl.content.querySelector('tr');if(!tr)return h;
   const rs=tr.querySelector('select[data-b$=".role"]');if(rs&&isAdmin()){if(it.role&&!ROLES[it.role])rs.insertAdjacentHTML('beforeend',`<option value="${esc(it.role)}" selected>(tipo eliminado)</option>`);rs.insertAdjacentHTML('beforeend','<option value="__otro">Otro…</option>')}
