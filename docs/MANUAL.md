@@ -22,6 +22,8 @@ Arriba a la derecha tienes **↶** (deshacer el último cambio), la **campana** 
 
 **Menú › Manual de usuario**: este manual, con su índice. Al final del menú verás la **versión** de la app; púlsala para ver las novedades.
 
+**Versiones nuevas**: al abrir la app (en el navegador o instalada) siempre se carga la última versión publicada. Si sale una versión nueva mientras la tienes abierta, arriba aparece el aviso **«Hay una versión nueva · Actualizar»**: púlsalo para cargarla. Si tienes cambios sin guardar, la app te avisa antes para que los guardes. Lo que hayas registrado sin conexión no se pierde al actualizar.
+
 Tipos de cuenta:
 
 | Cuenta | Qué ve |
@@ -243,4 +245,5 @@ Pestaña **Mi entrenamiento** (junto a «Mis deportistas»): tu propio perfil, p
 - **No veo lo que acaba de registrar un deportista**: espera un momento (los datos se refrescan solos cada minuto) o recarga la página.
 - **¿Se guarda solo?** La programación, las sesiones y el bienestar se guardan con su botón «Guardar» (la barra se pone dorada mientras hay cambios sin guardar). Lo demás (valoraciones, ficha del deportista…) se guarda solo; si algo falla, aparece un aviso abajo.
 - **¿Funciona sin conexión?** Sí, en un dispositivo donde ya se haya entrado con conexión: se ve la última copia y lo que se guarde se envía al volver la conexión. Si alguien cambió lo mismo mientras tanto, la app pregunta qué versión prevalece; si los cambios no se tocan, se guardan todos.
+- **No veo la versión nueva.** Recarga la página una vez (Ctrl + R o arrastrando hacia abajo en el móvil). En la app instalada, ciérrala y vuelve a abrirla, o pulsa «Actualizar» en el aviso. No hace falta borrar los datos del sitio (podrías perder lo registrado sin conexión).
 - **Deshacer**: botón **↶** (o Ctrl+Z) para el último cambio de programación.
