@@ -15,7 +15,22 @@ const IDB={db:null,async open(){if(this.db)return this.db;this.db=await new Prom
 let OFFLINE=false,PENDING=null;
 const isNetErr=e=>!!e&&(typeof navigator!=='undefined'&&navigator.onLine===false||/fetch|network|offline|load failed/i.test(String(e.message||e)));
 const ckey=()=>'cache:'+(ME?ME.id:''),pkey=()=>'pend:'+(ME?ME.id:'');
-if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e&&e.message))});
+/* v3.03 · actualización: sw.js se pide sin caché HTTP; al volver a la app (pestaña o ventana instalada) se busca
+   una versión nueva; si llega con la app abierta, aviso «Actualizar» (avisa antes si hay cambios sin guardar) */
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>{
+  const hadCtl=!!navigator.serviceWorker.controller;let lastChk=0;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>{if(Date.now()-lastChk<60e3||(typeof navigator!=='undefined'&&navigator.onLine===false))return;lastChk=Date.now();reg.update().catch(()=>{})};
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+    window.addEventListener('focus',chk);setInterval(chk,30*60e3)}).catch(e=>console.warn('sw',e&&e.message));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)updBan()})});
+function updBan(){if($('#updBan'))return;const b=document.createElement('div');b.id='updBan';b.setAttribute('role','status');
+  b.innerHTML=`<span>Hay una versión nueva de ASCENDR</span><button type="button" class="btn pri">Actualizar</button><button type="button" class="btn" aria-label="Cerrar aviso">✕</button>`;
+  const [go,x]=b.querySelectorAll('button');x.onclick=()=>b.remove();
+  go.onclick=()=>{const reload=()=>location.reload();
+    if(typeof holdAny==='function'&&holdAny())confirmM('Cambios sin guardar','Tienes cambios sin guardar. Si actualizas ahora se perderán. Pulsa «Cancelar», guárdalos y vuelve a pulsar «Actualizar».',reload,'Actualizar igualmente');
+    else reload()};
+  document.body.appendChild(b)}
 
 /* lo que se enviaría al servidor: las partes retenidas (sin «Guardar») van con la versión guardada */
 function sendSnap(p){const sn=snapOf(p),sv=SAVED[p.id];if(sv&&typeof HOLD!=='undefined'&&HOLD.pid===p.id){if(HOLD.datos)sn.datos=sv.datos;HOLD.log.forEach(d=>{if(sv.log[d]!==undefined)sn.log[d]=sv.log[d];else delete sn.log[d]});HOLD.ci.forEach(k=>{if(sv.ci[k]!==undefined)sn.ci[k]=sv.ci[k];else delete sn.ci[k]})}return sn}
