@@ -45,10 +45,11 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 Orden de carga (importa: los módulos posteriores envuelven funciones de los anteriores):
 
 ```
-sw.js                 service worker (caché «ascendr-v1»: index.html, css, js e icono; supabase-js de jsDelivr)
+sw.js                 service worker (caché «ascendr-v2»; desde v3.03 red primero para los archivos propios, con la
+                      copia guardada si no hay conexión o tarda > 4 s; supabase-js de jsDelivr: caché + actualización)
 index.html            estilos base + cabecera (logo, menú) + carga de scripts
 css/ascendr.css       tema ASCENDR: oscuro, acentos dorados (--gold), logo en la pantalla de acceso
-css/v3.css            estilos de la v3.01 y v3.02 (series, batería del C.E., variables, vídeo, sesión completada, ficha, perfiles,
+css/v3.css            estilos de la v3.01 a la v3.03 (series, batería del C.E., variables, vídeo, sesión completada, ficha, perfiles,
                       tabla del registro, descansos dorados, casillas centradas)
 icon.svg              logo e icono de la app (también en manifest.webmanifest)
 js/app01.js           utilidades (fechas, N(), esc(), getP/setP), modelos (blankProfile, blankMeso…),
@@ -114,7 +115,8 @@ js/app27.js           microciclo: tipos de bloque propios (tabla tipos_bloque, c
 js/app28.js           batería de alta (fase f.altaBat, barra tipo XP), enlaces entre apartados (test → Evolución, fecha →
                       calendario, comparar sesiones iguales), valores de registros manuales editables, informe del deportista
 js/app29.js           sin conexión: copia local en IndexedDB, cambios pendientes, fusión a tres bandas al reconectar y ventana
-                      «Cambios en conflicto»; registro de sw.js
+                      «Cambios en conflicto»; registro de sw.js (updateViaCache:'none', busca versión nueva al volver
+                      a la app y cada 30 min; aviso «Actualizar» `updBan`, que pregunta antes si `holdAny()`)
 js/app30.js           ejercicio de cada fila: casilla visible (escribir con sugerencias), «Buscar» y crear desde el buscador
                       (al repositorio o solo en esa sesión), «Añadir ahora»; iconos de línea SVG (buscar, campana, avisos)
 js/app31.js           versión (APP_VER) y novedades (NOVEDADES) en el menú y en las notificaciones de los gestores, manual de
@@ -242,6 +244,7 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 - **Mis deportistas**: sin «Usuarios registrados» (sigue en la pantalla sin perfiles), con buscador (`athQ`) y «+ Añadir deportista»; «Archivar» por fila; los archivados no salen (`noArch`) y el entrenador los ve al final («Archivados»). **Mi entrenamiento** abre directamente el Resumen del perfil propio; dentro, «← Inicio».
 - **Registro (v3.02, `app33.js`)**: `regTable` rehace la tabla de cada bloque de fuerza (no resistencia ni autoevaluación) a partir de los datos: columnas Intensidad (%RM o VMP, %PV, C.E.) en dorado y de solo lectura para todos, Volumen (Reps, Seg.) y Carga solo con las variables de `rvOf(it)`; sin Planificado ni Series. Con carga y RM estimado (`rmAt`), `realEst` calcula el %RM real, las posibles (`aeReps`), «hecho d de P» y la PV (`pvEstShort`), en gris bajo el dorado. Contracción junto al nombre, «x lado» junto a reps (o seg.). Descansos en filas `.rrow` doradas: vertical, `rIn` entre ejercicios y `rOut` al final; horizontal, `rIn` entre series (desplegadas con el botón «Series» del bloque, `HSOPEN`) y `rOut` entre ejercicios. Casillas centradas (`.rc`).
 - **Otros (v3.02)**: Programación entra en el microciclo de la semana actual (`PROGK`); «Eliminar bienestar» en la tarjeta del día (`ciDelDay`); `loadSection` con Mes (semanas del mes) y Semana (días); Valoraciones con «Mostrar u ocultar apartados» (pestañas `t:` y apartados `s:<pestaña>:<título>`) y la calculadora de VAM (% VAM 1–200, metros 0–1000, enteros); tipos de bloque de serie con variables (fuerza, activación, flexibilidad) y eliminables (`oculto`, se quitan de los desplegables con `hideTypeOpts`).
+- **Actualizaciones (v3.03, `sw.js` y `app29.js`)**: los archivos propios se piden primero a la red sin la caché HTTP (`cache:'no-cache'`), así una recarga normal trae la versión publicada; sin conexión, o si la red tarda más de 4 s, se usa la copia de «ascendr-v2». Al cambiar `sw.js`, el nuevo service worker se activa enseguida y, si la página ya estaba abierta, aparece el aviso «Hay una versión nueva · Actualizar» (`updBan`, arriba). Si hay cambios retenidos (`holdAny()`), pide confirmación antes de recargar. Los cambios hechos sin conexión (`pend:` en IndexedDB) no se pierden al recargar. Paso único desde la v3.02 (service worker antiguo): hacen falta como mucho dos recargas.
 - **Versiones y novedades** (`app31.js`): `APP_VER` y `NOVEDADES` ({v, ts, items}). Las versiones 1.01–1.13 corresponden a las PR #1–#13; desde la 2.01, **cada cambio sube el segundo número** (2.01 → 2.02) y **un cambio grande con opciones nuevas sube el primero** (→ 3.01). Al publicar: actualizar `APP_VER`, añadir la entrada a `NOVEDADES` (con la hora de publicación) y la fila del registro de cambios. Los gestores ven cada versión de los últimos 30 días en las notificaciones (clave `ver:<versión>`).
 
 ### Fórmulas clave
@@ -290,6 +293,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2026-12-15 | **v3.03**: la app carga siempre la versión publicada (service worker con red primero, caché «ascendr-v2»); aviso «Actualizar» cuando sale una versión nueva con la app abierta. | PR #17 |
 | 2026-12-14 | **v3.02**: registro sin Planificado ni Series, intensidad/%PV/C.E. en dorado de solo lectura con estimaciones reales; variables que apunta el deportista (reps, seg., carga); descansos dorados; botón «Series» en horizontal; MX; tipos de serie editables y eliminables; Programación en el microciclo actual; eliminar bienestar; carga por mes o semana; Valoraciones con interruptores y calculadora de VAM. | PR #16 (SQL `20261214_11` aplicado) |
 | 2026-12-13 | **v3.01**: vista por series (quitar un ejercicio solo de una serie; series de más solo con sus ejercicios); repositorio con clasificación, MI/MS, planos, aviso de parecidos y Configuración; «Otro…» en tipos de ejercicio y de bloque; variables con [+], AMRAP/EMOM y vídeo; C.E. como batería con %PV estimado; registro con ✎, vídeo, aviso de esfuerzo percibido, duración propuesta y sesión completada plegada; VBT y registros manuales con ejercicios del repositorio; clases con reps y contracción; ficha en modo lectura y EVA compacta; Perfiles plegados, archivar y eliminar cuentas; Mis deportistas con buscador; índices de carga renombrados, solo para el entrenador y con avisos; nueva similitud. | PR #15 (SQL `20261212_09` y `_10` aplicados) |
 | 2026-12-11 | **v2.01**: series en vertical con botones Global / 1 / 2 / 3 y en horizontal por ejercicio (también en el registro); %PV y C.E. por separado (el %PV calcula las repeticiones con la tabla por miembro); el deportista no cambia %RM ni C.E. y apunta repeticiones y carga por serie; «Crear mi entrenamiento» para entrenadores; versión y novedades en el menú y en las notificaciones de los gestores; manual de usuario en el menú. | PR #14 (SQL `20261211_08` aplicado) |
