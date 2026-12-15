@@ -57,3 +57,7 @@ tr.arch td{opacity:.6}.archtag{background:color-mix(in srgb,var(--mut) 20%,trans
 input.rc,table.t input.ti:not(.w):not(.xw):not([type=date]):not([type=checkbox]),.inp[inputmode=numeric],.inp[inputmode=decimal]{text-align:center}
 .regt input.rc{width:4.6em;min-width:0;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.03)}
 .regt .hsub input.rc{width:4.2em}
+/* v3.03 · aviso de versión nueva */
+#updBan{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:75;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 24px));padding:8px 10px 8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:13px;font-weight:700}
+#updBan span{flex:1}
+#updBan .btn{padding:6px 12px}
