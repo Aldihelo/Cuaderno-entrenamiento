@@ -40,15 +40,19 @@ function claseEdit(c0){const c=clCur(c0),id=c0.id,dirty=!!CDRAFT[id],nuevo=!!c0.
     <span class="small muted" style="margin-bottom:10px">Total: <b>${fmtSec(clTotal(c))}</b></span></div>
    <label class="f" style="margin-top:8px">Notas<textarea class="inp" data-cl="${id}|notas" style="min-height:44px">${esc(c.notas||'')}</textarea></label>
    ${(c.bloques||[]).map((b,bi)=>`<div class="blk" style="--bc:var(--gold)"><div class="blkhead"><label class="f" style="flex:1 1 200px">Bloque<input class="inp" data-cl="${id}|bloques.${bi}.nombre" value="${esc(b.nombre||'')}" placeholder="Calentamiento"></label>
-     <span class="row" style="margin-left:auto">${bi?`<button class="btn sm" data-a="clBlkUp" data-id="${id}" data-i="${bi}" aria-label="Subir bloque">↑</button>`:''}<button class="btn sm ghost" data-a="clBlkDel" data-id="${id}" data-i="${bi}">Quitar bloque</button></span></div>
+     <span class="row" style="margin-left:auto"><button class="btn sm" data-a="clBlkUp" data-id="${id}" data-i="${bi}" aria-label="Subir bloque">↑</button><button class="btn sm ghost" data-a="clBlkDel" data-id="${id}" data-i="${bi}">Quitar bloque</button></span></div>
      <div class="scroll" style="margin-top:6px"><table class="t"><thead><tr><th>Ejercicio</th><th>Tiempo de ejecución</th><th></th></tr></thead><tbody>
      ${(b.ejercicios||[]).map((e,ei)=>`<tr><td><input class="ti w" list="exList" data-cl="${id}|bloques.${bi}.ejercicios.${ei}.nombre" value="${esc(e.nombre||'')}" placeholder="Ejercicio"></td><td>${f(`bloques.${bi}.ejercicios.${ei}.tiempo`,e.tiempo,'45 s · 3 min · 1:30')}</td>
-       <td style="white-space:nowrap">${ei?`<button class="btn sm ghost" data-a="clExUp" data-id="${id}" data-b="${bi}" data-i="${ei}" aria-label="Subir">↑</button>`:''}<button class="btn sm ghost" data-a="clExDel" data-id="${id}" data-b="${bi}" data-i="${ei}" aria-label="Quitar">✕</button></td></tr>`).join('')}
+       <td style="white-space:nowrap"><button class="btn sm ghost" data-a="clExUp" data-id="${id}" data-b="${bi}" data-i="${ei}" aria-label="Subir">↑</button><button class="btn sm ghost" data-a="clExDel" data-id="${id}" data-b="${bi}" data-i="${ei}" aria-label="Quitar">✕</button></td></tr>`).join('')}
      </tbody></table></div><button class="btn sm" style="margin-top:6px" data-a="clExAdd" data-id="${id}" data-b="${bi}">+ Ejercicio</button></div>`).join('')}
    <div class="row" style="margin-top:12px"><button class="btn sm" data-a="clBlkAdd" data-id="${id}">+ Bloque</button><span style="flex:1"></span>
     ${nuevo?'':`<button class="btn sm ghost" data-a="clDel" data-id="${id}">Eliminar</button><button class="btn sm" data-a="clCopy" data-id="${id}">Copiar</button>`}
     <button class="btn sm ghost" data-a="clDiscard" data-id="${id}" ${dirty||CEDIT.has(id)?'':'disabled'}>${nuevo?'Descartar':dirty?'Deshacer cambios':'Cerrar'}</button><button class="btn sm pri" data-a="clSave" data-id="${id}" ${dirty?'':'disabled'}>Guardar clase</button></div></div>`}
 
+/* v4.01: ninguna clase abierta al entrar; cada tipo es una lista plegada */
+const CL_TOP=new Set(),CL_SHOW=new Set();
+A.clGrp=d=>{CL_TOP.has(d.v)?CL_TOP.delete(d.v):CL_TOP.add(d.v);render()};
+A.clShow=d=>{CL_SHOW.has(d.id)?CL_SHOW.delete(d.id):CL_SHOW.add(d.id);render()};
 V.clases=()=>{if(!(typeof isSuper==='function'&&isSuper()))return '<h1>Clases</h1><p class="lead">Este apartado solo lo ve el administrador.</p>';
   if(CLASES===null){loadClases().then(()=>{if(TAB==='clases')render()});return '<h1>Clases</h1><p class="muted">Cargando…</p>'}
   if(CLASES===false)return '<h1>Clases</h1><p class="lead">No se han podido cargar las clases.</p>';
@@ -58,9 +62,10 @@ V.clases=()=>{if(!(typeof isSuper==='function'&&isSuper()))return '<h1>Clases</h
   return `<h1>Clases</h1><p class="lead">Clases para grupos, sin asignar a ningún deportista: ejercicios y tiempo de ejecución. Solo las ves tú.</p>
    <div class="sec row sp"><div class="seg"><button class="pend ${CMODE==='ver'?'on':''}" data-a="clMode" data-v="ver">Modo visualización</button><button class="pend ${CMODE==='editar'?'on':''}" data-a="clMode" data-v="editar">Modo edición</button></div>
     <button class="btn pri" data-a="clNew">+ Nueva clase</button></div>
-   <div class="sec chips" style="margin-top:14px"><button class="chip ${CFILT==='todas'?'on':''}" data-a="clFilt" data-v="todas">Todas<small>${cnt('todas')}</small></button>${CTIPOS.map(([k,l])=>`<button class="chip ${CFILT===k?'on':''}" data-a="clFilt" data-v="${k}">${l}<small>${cnt(k)}</small></button>`).join('')}</div>
    ${clDirty()?`<div class="savebar dirty"><span class="sbst">● ${Object.keys(CDRAFT).length} clase${Object.keys(CDRAFT).length>1?'s':''} con cambios sin guardar</span><span class="row"><button class="btn sm pri" data-a="clSaveAll">Guardar todo</button></span></div>`:''}
-   <div class="clgrid sec">${L.map(c=>CMODE==='editar'||CDRAFT[c.id]||CEDIT.has(c.id)?claseEdit(c):claseView(c)).join('')||'<div class="empty">No hay clases de este tipo. Pulsa «+ Nueva clase».</div>'}</div>
+   ${CTIPOS.map(([k,l])=>{const G=all.filter(c=>(c.tipo||'Libre')===k||(k==='Libre'&&!CTIPOS.some(t=>t[0]===c.tipo)));const forced=G.filter(c=>CDRAFT[c.id]||CEDIT.has(c.id));const op=CL_TOP.has(k)||forced.length>0;
+     return `<div class="sec card clgrp"><button type="button" class="clgh" data-a="clGrp" data-v="${k}" aria-expanded="${op}"><span>${op?'▾':'▸'}</span><b>${l}</b><small class="muted">${G.length} clase${G.length!==1?'s':''}</small></button>
+      ${op?(G.length?`<div class="cllist">${G.map(c=>{const sh=CL_SHOW.has(c.id)||CDRAFT[c.id]||CEDIT.has(c.id);return `<div class="clitem"><button type="button" class="clrow ${sh?'on':''}" data-a="clShow" data-id="${c.id}" aria-expanded="${!!sh}"><span>${sh?'▾':'▸'}</span><span class="clnm">${esc(c.nombre||'Sin nombre')}</span><span class="small muted">${fmtSec(clTotal(clCur(c)))}</span></button>${sh?(CMODE==='editar'||CDRAFT[c.id]||CEDIT.has(c.id)?claseEdit(c):claseView(c)):''}</div>`}).join('')}</div>`:'<div class="empty small" style="margin-top:8px">No hay clases de este tipo. Pulsa «+ Nueva clase».</div>'):''}</div>`}).join('')}
    <datalist id="exList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`};
 
 /* edición sobre el borrador */

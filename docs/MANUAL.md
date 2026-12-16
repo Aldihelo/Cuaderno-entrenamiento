@@ -80,7 +80,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 **Plan en PDF**: en Entrenamiento, «📄 Plan de la semana en PDF» abre la impresión de la semana del día elegido; elige «Guardar como PDF».
 
 ### Evolución
-Cada apartado aparece plegado: pulsa su título para desplegarlo. Puedes ver tu evolución (fuerza, resistencia, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos. Tu entrenador elige qué apartados te aparecen.
+Cada apartado aparece plegado: pulsa su título para desplegarlo. Puedes ver tu evolución (fuerza, resistencia, bienestar, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos. Tu entrenador elige qué apartados te aparecen.
 
 ### Privacidad y mis datos
 Menú › **Privacidad y mis datos**: lee qué datos se guardan, para qué y tus derechos, y pulsa **«Descargar mis datos»** para obtener un archivo con todo lo que hay guardado sobre ti. Para corregir o borrar datos, pídeselo a tu entrenador.
@@ -109,21 +109,18 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 **Cómo se organiza**: fuera de un deportista están las pestañas **Inicio** (el resumen de todos tus deportistas; es lo primero que ves), **Mis deportistas** (la lista para abrir cada uno y añadir usuarios), **Mi entrenamiento** (tu propio perfil, ver 3.10) y, solo para el administrador, **Mis clases** (ver 3.9). Para ver o cambiar la programación, el entrenamiento, la evolución o las valoraciones de alguien, **pulsa en ese deportista** (en su fila o en «Abrir»). Arriba aparecerán «← Mis deportistas», su nombre y sus pestañas: **Resumen, Programación, Entrenamiento, Evolución y Valoraciones**, todas con los datos solo de ese deportista. «← Mis deportistas» te devuelve a la lista para abrir otro.
 
 ### 3.1 Perfiles (solo el administrador)
-- Los apartados aparecen **plegados**: pulsa su título para abrirlos.
-- **Entrenador de cada deportista**: elige en el desplegable qué entrenador lleva a cada deportista (puedes ser tú). Ese entrenador será el único, además de ti, que vea y modifique su programación, entrenamiento, evolución y valoraciones. «Sin asignar» = solo lo ves tú.
-- Un **perfil** es la ficha de un deportista; una **cuenta** es quien entra en la app. Se unen por el **correo**.
-- **+ Añadir deportista**: elige una cuenta registrada (queda enlazada) o crea un perfil sin cuenta.
-- En cada perfil: editar **nombre** y **correo** en la propia fila, **Abrir** (va a su programación), **Archivar**, **Duplicar** (copia la programación sin registros), **Copia** (copia de seguridad al portapapeles), **Eliminar** y, si tiene cuenta, **Eliminar cuenta**.
-- **Archivar**: el deportista deja de aparecer en Inicio y en Mis deportistas, pero conserva todos sus datos y aparece aquí como «Archivado». «Desarchivar» lo devuelve. (Un entrenador también puede archivar a los suyos desde Mis deportistas; los ve al final, en «Archivados».)
-- **Eliminar cuenta** (también la de un entrenador): borra la cuenta de acceso y no podrá volver a entrar con ella. Su perfil de deportista, si lo tiene, se conserva sin cuenta, y los deportistas de un entrenador eliminado pasan a ti. No se puede deshacer ni eliminar tu propia cuenta.
-- **Restaurar copia**: pega una copia de seguridad para recuperar un perfil. Al pulsar «Copia» se avisa de que contiene datos de salud: guárdala en un lugar seguro.
-- **Papelera**: al eliminar un perfil se guarda aquí **30 días** con todos sus registros, bienestar y actividades. «Restaurar» lo recupera tal cual; «Eliminar definitivamente» lo borra ya. Si eliminas el último perfil, la papelera aparece en la pantalla de inicio.
+- **Personas**: una sola lista en la que cada persona aparece **una vez**, con su perfil de entrenamiento, su cuenta y su ficha de fisioterapia (etiquetas «Entrenamiento» y «Fisioterapia»). Filtros: Activos, Deportistas, Pacientes, Equipo y Archivados, y un buscador.
+- Un **perfil** es la ficha de entrenamiento; una **ficha de paciente**, la de fisioterapia; una **cuenta** es quien entra en la app. Se unen por el **correo**.
+- En cada fila: **nombre** y **correo** (se editan en la propia fila), **Rol** (desplegable: cliente, entrenador, readaptador o fisioterapeuta), **Entrenador** y **Fisioterapeuta** asignados, y las acciones **Abrir**, **Crear perfil de entrenamiento** (si solo tiene cuenta), **Archivar**, **Duplicar**, **Copia** y **Eliminar**.
+- **Roles**: el **entrenador** ve el entrenamiento de sus deportistas; el **fisioterapeuta**, solo la fisioterapia de sus pacientes; el **readaptador**, las dos cosas en dos apartados (Entrenamiento y Fisioterapia). Ninguno puede cambiar roles: solo tú.
+- **Archivar**: la persona deja de aparecer en las listas de trabajo, conserva sus datos y aparece en «Archivados» (también una cuenta sin perfil). «Desarchivar» la devuelve.
+- **Eliminar**: si tiene cuenta, **se borra todo**: la cuenta (no podrá volver a entrar), su perfil de entrenamiento (va a la papelera 30 días) y su ficha de paciente. Los deportistas de un entrenador eliminado pasan a ti. Si solo quieres que no aparezca, usa «Archivar».
+- **+ Añadir deportista**, **Restaurar copia** y **Actualizar lista**, arriba de la lista.
+- **Papelera**: al eliminar un perfil se guarda aquí **30 días** con todos sus registros, bienestar y actividades. «Restaurar» lo recupera tal cual; «Eliminar definitivamente» lo borra ya.
 - **Registro de actividad**: quién creó, eliminó o restauró perfiles y quién cambió roles, y cuándo (se guarda un año).
-- **Cuentas sin perfil**: personas registradas que aún no tienen ficha; «Crear su perfil de deportista».
-- **Poderes de entrenador** (solo el administrador): «Dar / Quitar poderes de entrenador». Para que alguien sea entrenador, primero tiene que crear su cuenta.
 
 ### 3.2 Inicio y Mis deportistas
-**Inicio**: resumen de la semana de todos: sesiones registradas, similitud con el plan, bienestar (con su semáforo frente a lo habitual), carga, km y avisos. Debajo, la **ficha** de cada uno: edad, estatura, peso, deporte, experiencia, lesión, mesociclos completados, readiness del día, últimos datos de evaluación y últimas 5 sesiones. Pulsa en un deportista para entrar en su ficha.
+**Inicio**: resumen de la semana de todos: sesiones registradas, similitud con el plan, bienestar (con su semáforo frente a lo habitual), carga, km y avisos. Debajo, la **ficha** de cada uno: edad, estatura, peso, deporte, experiencia, lesión, mesociclos completados, readiness del día, últimos datos de evaluación y últimas 5 sesiones. Pulsa en un deportista para entrar en su ficha. La **ficha del deportista** se ve de uno en uno: cambia con las flechas ◀ ▶ o eligiéndolo en el desplegable.
 
 **Mis deportistas**: la lista de los deportistas que tienes asignados (cuenta, mesociclo y último entreno) con «Abrir ›» y «Archivar», y un **buscador** por nombre o correo. El administrador puede cambiar entre **«Asignados a mí»** y **«Todos los deportistas»** (también en Inicio), y tiene **«+ Añadir deportista»**: elige una cuenta registrada o crea el perfil de alguien que aún no tiene cuenta (se enlaza cuando se registre con ese correo). Lo que crea queda asignado a él.
 
@@ -172,18 +169,19 @@ Lo mismo que el deportista, más los **resultados de los tests** programados (po
   - **Carga percibida** (sRPE de Foster) = esfuerzo percibido de la sesión × minutos, en **puntos** (unidades arbitrarias). La **carga del día** suma sus sesiones y la **de la semana**, sus 7 días.
   - **Uniformidad de la semana** (monotonía de Foster) = carga media diaria ÷ su desviación típica (los días sin entreno cuentan como 0). Por encima de ≈ 2, la semana es muy uniforme.
   - **Exigencia semanal** (tensión de Foster) = carga de la semana × uniformidad.
-- **Resumen del deportista › «Carga, uniformidad y exigencia»** (solo el entrenador, plegado): con **Mes** ves las semanas del mes (con una gráfica de la carga y su línea de tendencia) y con **Semana**, los días de la semana con su carga y sus sesiones; ‹ › pasa al mes o la semana anterior o siguiente y «Hoy» vuelve al actual. En rojo, la uniformidad por encima de 2 o la exigencia por encima de lo habitual (media + 1 desviación típica de sus 4 semanas anteriores, con al menos 3 semanas registradas); en ese caso te llega un aviso, y al pulsarlo se abre esa semana.
+- **Resumen del deportista › «Carga, uniformidad y exigencia»** (solo el entrenador, plegado): con **Mes** ves las semanas del mes (con una gráfica de la carga y su línea de tendencia) y con **Semana**, los días de la semana con su carga y sus sesiones; ‹ › pasa al mes o la semana anterior o siguiente y «Hoy» vuelve al actual. En rojo, la uniformidad por encima de 2 o la exigencia por encima de lo habitual (media + 1 desviación típica de sus 4 semanas anteriores, con al menos 3 semanas registradas); en ese caso te llega un aviso, y al pulsarlo se abre esa semana. El botón **«Mostrar al deportista»** hace que este apartado también le aparezca al deportista en su Inicio («✓ Visible para el deportista» para quitarlo).
 - Gráfica de bienestar y HRV.
 - **Registros de bienestar** (plegados): al pulsarlos muestran los de la semana actual; ‹ ›, «Hoy» y 📅 para ver cualquier semana.
 
 ### 3.6 Evolución
 Todos los apartados aparecen **plegados**; pulsa el título para desplegarlo (se recuerda lo que dejas abierto).
 - **Fuerza**:
-  - **Evolución por ejercicio**: elige el ejercicio en el desplegable y verás su **carga**, su **%RM** y el **RM estimado** a lo largo del tiempo, en gráficas y en una tabla. Junta dos orígenes: los registros **VBT** (Valoraciones) y, marcados como **«Registro manual»**, la carga y el carácter del esfuerzo apuntados en Entrenamiento (solo de los ejercicios principales de Programación). El %RM sale del carácter del esfuerzo: 1 repetición = 100 %, 2 = 95 %, 4 = 90 %… (por ejemplo, 100 kg con C.E. 6 de 8 → 80 %RM → RM estimado 125 kg).
+  - **Evolución por ejercicio**: elige el ejercicio en el desplegable y verás su **carga** y el **RM estimado** a lo largo del tiempo (el %RM, en la tabla), en gráficas y en una tabla. Junta dos orígenes: los registros **VBT** (Valoraciones) y, marcados como **«Registro manual»**, la carga y el carácter del esfuerzo apuntados en Entrenamiento (solo de los ejercicios principales de Programación). El %RM sale del carácter del esfuerzo: 1 repetición = 100 %, 2 = 95 %, 4 = 90 %… (por ejemplo, 100 kg con C.E. 6 de 8 → 80 %RM → RM estimado 125 kg).
   - **Registros manuales**: «+ Nuevo registro» pide un **ejercicio del repositorio** y al menos **un concepto** (con su unidad); puedes añadir más conceptos («+ concepto»), también después, y **renombrar** o **eliminar** cada concepto (si es el único, se ofrece eliminar el registro). Cada registro tiene su tarjeta con la gráfica y la tabla; añade valores por fecha. Los registros antiguos (peso, CMJ…) se conservan.
   - **Registro de lo realizado**: las sesiones hechas en la **última semana** (o el **último mes**), cada una con su fecha, la sesión y la **similitud** con el plan. Pulsa la fecha para ir a ese día.
 - **Resistencia**: velocidad y FC, eficiencia, km por día y por semana, comparación de actividades de Garmin e histórico (5, 10 o 20 por página). Si hay al menos dos pruebas de VAM distintas, también la **evolución de la VAM**.
-  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige el tipo de sesión en el desplegable: verás, repetición a repetición, la **recuperación en 1′** de cada sesión (cuántas pulsaciones baja la FC en el primer minuto desde que empieza a bajar; una línea por sesión; la más reciente, más gruesa y con sus valores; más ppm = recuperación más rápida) y una tabla con esos valores y la media. Aparece cuando hay al menos dos sesiones así.
+  - **Recuperación de la FC**: compara las sesiones con archivo de Garmin que **coinciden** (mismo tipo, material, trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar). Elige el tipo de sesión en el desplegable: verás, repetición a repetición, la **recuperación en 1′** de cada sesión (cuántas pulsaciones baja la FC en el primer minuto desde que empieza a bajar; una línea por sesión; la más reciente, más gruesa y con sus valores; más ppm = recuperación más rápida) y una tabla con esos valores y la media. Aparece cuando hay al menos dos sesiones así. Arriba de la gráfica eliges **1′, 2′ o 3′**: lo que baja la FC en el primer minuto, en los dos primeros o en los tres primeros, por repetición.
+- **Bienestar** (pestaña de Evolución): la puntuación de bienestar **por semana o por mes**, con ‹ › para ir a periodos anteriores y posteriores, «Hoy» y 📅; la media del periodo frente al anterior, gráfica y tabla día a día (fatiga, sueño, estrés, dolor y HRV).
 - **Tests** (al final de Evolución): resultados de los tests de readaptación (con gráfica y LSI si son por lado). Un test oculto desaparece de la Evolución del deportista; en su sesión ve el protocolo pero no el resultado, y en «Mi readaptación» ve si el objetivo está cumplido, pero no el valor. La casilla «Visible para el deportista» está también en la tarjeta del test de cada sesión.
 - **FC de una sesión**: si se detectan más esfuerzos que series registradas (por ejemplo, el calentamiento), la app avisa; desmarca en «Contar» los que no sean repeticiones y no entrarán en la comparación.
 - **Qué ve el deportista**: arriba, el banner **«👁 Qué ve <nombre> en Evolución»** resume cuántos apartados ve. Púlsalo para desplegar las opciones:
@@ -204,39 +202,66 @@ Todos los apartados aparecen **plegados**; pulsa el título para desplegarlo (se
 - **FC y umbrales**: la **FC máxima** (escríbela; si no, se usa la máxima registrada en sus sesiones de resistencia) y los **umbrales** de pruebas específicas («+ Umbral»: fecha, tipo —VT1, VT2, LT1, LT2, FTP u otro—, prueba, FC, velocidad, potencia, % VO₂máx, lactato y notas). Arriba se resume el último de cada tipo con su % de FC máx.
 
 ### 3.8 Lesiones y tests (readaptación)
-1. **Tests** (Repositorio › Tests): crea cada test con su protocolo, unidad, si se mide por lado (izquierdo y derecho, con índice de simetría **LSI** = lado afectado / lado sano) y si es mejor un resultado mayor o menor.
-2. **Lesiones** (Repositorio › Lesiones): crea la lesión y su protocolo por **fases**. Cada fase tiene **objetivos** y **tests**:
+1. **Tests** (Repositorio › Tests): viene cargado con 67 test ortopédicos y funcionales. Filtra por tipo, busca por nombre, lo que evalúa o un signo, y pulsa un test para ver su **ficha**: qué evalúa, cuándo es positivo (o cuándo hay déficit), qué signos revela, validez, fiabilidad, protocolo, referencia, **test complementarios** y **lesiones** en las que se recomienda (con enlaces). **«+ Nuevo test»** crea uno a mano: tipo, resultado (positivo/negativo o un valor con unidad), si es por lado (con **LSI** = lado afectado / lado sano), la ficha completa y las lesiones a las que se asocia.
+2. **Lesiones** (Repositorio › Lesiones): viene cargado con 24 lesiones. Cada una muestra su descripción, su protocolo por **fases** con sus **objetivos** y el apartado **«Test recomendados»** («Se recomienda realizar estos test»). Si el protocolo tiene **variantes** (por ejemplo, meniscectomía o sutura de menisco), se ve cada una con su botón. Las lesiones sin protocolo (dolor femoropatelar, rotura de Aquiles y las frecuentes en la población general) solo tienen descripción y test recomendados.
+   - **Editar** una lesión: nombre, descripción, fuente, test recomendados, **variantes** («+ Variante», su nombre y «Quitar variante») y, en la variante elegida, sus fases. Cada fase tiene **objetivos** y **tests**:
    - Objetivo **sí/no** (se cumple o no se cumple).
    - Objetivo **gradual**, con una meta (por ejemplo, 90° de flexión de rodilla). Puede ir **vinculado a un test**: se rellena solo con el último resultado (el valor del lado afectado o el LSI).
    Pulsa **«Guardar lesión»**.
-3. **Asignar al deportista** (Programación › Objetivos › «+ Asignar lesión»): elige la lesión, el lado y la **fecha de la lesión**. Se copian sus fases, objetivos y tests (la fase 1 queda activa). Si no hay protocolo, elige «Lesión sin protocolo» y crea las fases y los objetivos a mano.
+3. **Asignar al deportista** (Programación › Objetivos › «+ Asignar lesión»): elige la lesión (y su **variante**, si tiene), el lado y la **fecha de la lesión**. Se copian sus fases, objetivos y tests (la fase 1 queda activa). La tarjeta de la lesión muestra sus **Test recomendados** con «Asignar al deportista».
    - Marca **«En esta fase»** en todas las fases en las que esté (pueden ser varias a la vez).
    - Los objetivos graduales muestran un **medidor** (45° de 90° = 50 %).
    - **«Cerrar fase»** solo se activa cuando están cumplidos todos sus objetivos.
-   - **Hitos**: «+ Hito» para anotar la operación, el alta médica, la vuelta al entrenamiento… u otro, con su fecha (se indica el día desde la lesión).
-   - **Dolor (EVA)**: «+ Registrar dolor (EVA)» guarda el valor de 0 a 10 con su fecha y una nota; después, «+ Nuevo registro EVA» añade más y se ve la evolución (por ejemplo, «de 7 a 4») con una pequeña gráfica.
-   - **Plazos biológicos**: «+ Plazo» para anotar el tiempo de recuperación de un tejido (por ejemplo, «Injerto de plastia · 12 semanas») con su fecha de inicio; una barra muestra «Día X de Y · faltan Z días». El deportista lo ve en «Mi readaptación».
-   - **Dolor a las 24 h**: marca «Pedir el dolor a las 24 h» y el deportista lo registrará tras cada sesión (le sale un aviso). Los últimos valores aparecen en la tarjeta de la lesión.
-   - **Batería de alta**: «+ Batería de alta» añade una fase con los criterios habituales para el alta (LSI de fuerza y de salto ≥ 90 %, sin dolor, sin derrame, confianza ≥ 8/10, carga ≥ 80 % de la habitual), que puedes cambiar. Una barra por tramos, como de experiencia, muestra cuánto se ha cumplido.
-   - Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
+   - **Hitos**, **Dolor (EVA)**, **Plazos biológicos**, **Dolor a las 24 h** y **Batería de alta**, como siempre. Puedes añadir fases, objetivos y tests a mano, dar de alta la lesión o eliminarla. Recuerda **«Guardar programación»**.
 4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual y los asignados). Para un deportista sin lesión, asígnale tests desde Evolución › «Qué ve…» › «+ Asignar test».
-5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado) y pulsa «Guardar entrenamiento».
+5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado; en los test de positivo/negativo, elígelo) y pulsa «Guardar entrenamiento».
 6. **Evolución › Tests**: histórico de resultados, gráfica y LSI, y qué tests ve el deportista (ver 3.6).
 
 ### 3.9 Clases (solo el administrador)
 Pestaña **Mis clases** (junto a «Mis deportistas»). Son sesiones para grupos que no se asignan a ningún deportista y se quedan guardadas aquí.
-- **Tipos**: Sesión A, B, C, D y Libre (con filtros arriba).
-- **«+ Nueva clase»**: nombre, tipo, notas y bloques (calentamiento, parte principal, vuelta a la calma… o los que quieras). En cada bloque, el **ejercicio**, su **tiempo de ejecución** (por ejemplo, 45 s, 3 min o 1:30), el **rango de repeticiones** (por ejemplo, 8–12) y el **tipo de contracción**; se calcula el tiempo total.
-- **Modo visualización** (para consultarlas o usarlas en clase) y **modo edición** (todas editables). En visualización, «Editar» abre solo esa clase.
-- **Copiar** crea una copia que puedes cambiar y guardar como otra clase.
+- Al entrar no se abre ninguna: hay un apartado por tipo (**Sesión A, B, C, D y Libre**) con el número de clases. Pulsa un apartado para ver su **lista** y pulsa una clase para abrirla.
+- **«+ Nueva clase»**: nombre, tipo, notas y bloques (calentamiento, parte principal, vuelta a la calma… o los que quieras). En cada bloque, el **ejercicio** y su **tiempo de ejecución**.
+- **Modo visualización** y **modo edición**. En visualización, «Editar» abre solo esa clase. **Copiar** crea una copia.
 - Pulsa **«Guardar clase»** (o «Guardar todo»); si sales con cambios sin guardar, la app te avisa.
 
 ### 3.10 Mi entrenamiento
 Pestaña **Mi entrenamiento** (junto a «Mis deportistas»): tu propio perfil, para programar y registrar tu entrenamiento aparte de tus deportistas (no aparece en Inicio ni en Mis deportistas). La primera vez pulsa **«Crear mi entrenamiento»** (administrador o entrenador): se crea con tu nombre y tu correo y queda asignado a ti. Después, la pestaña abre directamente su **Resumen**; «← Inicio» te devuelve.
 
+### 3.11 Plegar apartados y ordenar listas
+- Cada apartado (tarjeta con título) y cada **bloque** de una sesión, en la programación y en el entrenamiento, tiene **▾/▸** para plegarlo o desplegarlo. La app recuerda en ese dispositivo cómo los dejaste. El **bloque complementario** sale plegado la primera vez.
+- En todas las listas que se pueden ordenar, junto a **↑ (subir)** está **↓ (bajar)**, ambos dorados.
+- **Ejercicio del microciclo**: la **lupa** 🔍 junto al ejercicio abre «Buscar o crear un ejercicio». Si escribes uno que no está en el repositorio, al guardar se te propone añadirlo.
+- **Series · n**: en cada ejercicio con varias series (progresión vertical u horizontal), el botón dorado de su **izquierda** abre solo las series de ese ejercicio para cambiarlas una a una.
+- **Continuo variable**: debajo de los bloques, **«Repeticiones de la secuencia»** repite toda la secuencia (por ejemplo, 4 × (3′ rápido + 2′ suave)); los totales y la pauta lo tienen en cuenta.
+
+## 4. Fisioterapia
+### Quién la ve
+- **Fisioterapeuta**: solo la fisioterapia de sus pacientes (no ve el entrenamiento).
+- **Readaptador** y **administrador**: arriba a la izquierda, el conmutador **Entrenamiento | Fisioterapia**.
+- **Paciente con cuenta**: «Mis ejercicios». Si además tiene perfil de entrenamiento, también tiene el conmutador.
+- **Paciente sin cuenta**: entra con el **enlace** que le comparte su fisioterapeuta, sin registrarse.
+
+### Mis pacientes
+Lista con la lesión y el diagnóstico, el último tratamiento, el último dolor (EVA) y las sesiones que ha completado en 7 días («sin ver» si hay nuevas). **«+ Nuevo paciente»** pide el nombre, el correo (opcional, para que pueda tener cuenta) y confirmar su **consentimiento informado** (obligatorio). Pulsa un paciente para abrir su ficha.
+
+### Ficha del paciente
+- **Resumen**: nombre y correo, **avisos** (cuando complete cada sesión, cuando complete todas o sin avisos), diagnóstico, próximos días del calendario, últimas valoraciones y evolución del dolor.
+- **Anamnesis**: apartados habituales (motivo de consulta, historia actual, dolor, factores que agravan y alivian, 24 h, antecedentes, medicación, pruebas, banderas rojas y amarillas, actividad, objetivos). **«+ Apartado»** añade uno, ✕ lo quita, ↑↓ lo ordena y «Recuperar apartados habituales» repone los que faltan. Arriba, la **lesión del repositorio** y el lado, con sus test recomendados.
+- **Valoración**: habilita los bloques que uses con ese paciente (**ROM**, **test ortopédicos**, **test funcionales**, **escala de Daniels**, **dinamometría** y **ejercicio**). Cada bloque admite **varias mediciones con su fecha** («+ Medición»; «Repetir» copia una medición a hoy para volver a medirla). Los test salen del repositorio (con su criterio de positivo).
+- **Diagnóstico**: fecha y texto libre.
+- **Objetivos y tratamiento**:
+  - **Calendario**: pulsa un día y anota sus **objetivos** (márcalos al cumplirlos), el **tratamiento pasivo**, las sesiones de **terapia activa** de ese día, el **dolor (EVA)** y el **estado del paciente**. «Copiar el día a otra fecha» lo repite.
+  - **Terapia activa**: sesiones de ejercicios como en el microciclo (ejercicio del repositorio, series, repeticiones, carga, tiempo, descanso e indicaciones; ↑↓ para ordenar). Marca **«Compartida»** las que debe ver el paciente. **«Compartir»** crea su **enlace** (cópialo y envíaselo); vale hasta que pulses **«Revocar enlace»**.
+  - **Seguimiento**: las sesiones que el paciente ha completado (ejercicios hechos, dolor y comentario). «Marcar como revisadas» quita el aviso.
+- **Evolución**: compara la primera y la última medición de cada prueba (mismo movimiento, posición y lado) con su cambio y gráfica, los resultados de los test ortopédicos y el **estado del paciente** y el dolor con cada tratamiento.
+- Todo se **guarda solo** al cambiarlo (verás «Guardando…» y «Guardado»).
+
+### Para el paciente: Mis ejercicios
+Ves las sesiones que te ha compartido tu fisioterapeuta. Marca cada ejercicio hecho (y, si quieres, las series y repeticiones), anota el dolor al terminar y un comentario, y pulsa **«Completar sesión»**: a tu fisioterapeuta le llega un aviso. Con el enlace no hace falta registrarse; si te creas una cuenta con el correo que tiene tu fisioterapeuta, verás tus ejercicios al entrar.
+
 ---
 
-## 4. Preguntas frecuentes
+## 5. Preguntas frecuentes
 
 - **El deportista no ve su plan**: comprueba en Perfiles que su perfil tiene su correo y aparece «Enlazada». Si pone «Sin cuenta», puede que aún no haya confirmado su correo (el enlace del correo de alta).
 - **He borrado un perfil por error**: Perfiles › Papelera › Restaurar (durante 30 días).

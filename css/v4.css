@@ -1,0 +1,57 @@
+/* ============ ASCENDR · estilos de la v4.01 ============ */
+/* subir y bajar con formato dorado */
+.btn.mv{color:var(--gold-hi);border:1px solid var(--gold);background:transparent;min-width:28px;justify-content:center}
+.btn.mv:hover{background:#33291a;color:var(--gold-hi)}
+/* plegar apartados y bloques */
+.btn.foldb{min-height:22px;padding:0 6px;margin-right:6px;color:var(--gold-hi);font-size:13px;vertical-align:middle}
+.sec.card.fold-col>:not(.fold-hd){display:none!important}
+.blk.fold-col>:not(.fold-hd){display:none!important}
+.blk.fold-col{padding-bottom:10px}
+/* clases: listas plegadas por tipo */
+.clgrp{padding:10px 14px}
+.clgh{all:unset;cursor:pointer;display:flex;gap:10px;align-items:baseline;width:100%;font-size:16px;color:var(--ink)}
+.clgh>span:first-child{color:var(--gold-hi);width:1em}
+.clgh:focus-visible,.clrow:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.cllist{margin-top:8px;display:grid;gap:6px}
+.clrow{all:unset;cursor:pointer;display:flex;gap:10px;align-items:baseline;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.clrow:hover,.clrow.on{border-color:var(--gold)}
+.clrow>span:first-child{color:var(--gold-hi);width:1em}
+.clrow .clnm{flex:1;font-weight:700}
+.clitem>.card.clase{margin-top:6px}
+/* botón «Series · n» a la izquierda del ejercicio */
+.btn.sxb{margin-right:6px;color:var(--gold-hi);border:1px solid var(--gold);white-space:nowrap;min-height:26px;padding:0 8px}
+.btn.sxb.on{background:#33291a}
+/* repositorio: fichas de test y lesiones */
+.tlist{display:grid;gap:8px}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.tcard.on{border-color:var(--gold)}
+.thead{all:unset;cursor:pointer;display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0}
+.thead:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.thead .chev,.chev{color:var(--gold-hi);width:1em;flex:none}
+.tdet{margin:10px 0 2px 1.6em;display:grid;gap:6px}
+.tdrow{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:10px;font-size:14px}
+.tdrow>span{color:var(--mut);font-weight:600;font-size:13px}
+@media (max-width:560px){.tdrow{grid-template-columns:1fr;gap:2px}}
+.btn.tlink{color:var(--gold-hi);border:1px solid var(--line);min-height:26px;padding:0 8px}
+.lphase{border-left:3px solid var(--gold);padding:4px 0 4px 10px;margin:6px 0}
+.lphase ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.lrec{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin-top:6px}
+.tchk{display:flex;flex-wrap:wrap;gap:6px 14px;max-height:180px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:8px}
+.tchk label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+.pnsel{width:auto;min-width:8em}
+/* fisioterapia */
+.modosw{display:inline-flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden;margin-right:10px;vertical-align:middle}
+.modosw button{all:unset;cursor:pointer;padding:5px 12px;font-size:13px;font-weight:700;color:var(--gold-hi)}
+.modosw button.on{background:var(--gold);color:#1b1b1f}
+.modosw button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-2px}
+.anams{border-top:1px solid var(--line);padding:8px 0}
+.fcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.fcal .h{text-align:center;font-size:12px;color:var(--mut);font-weight:700}
+.fcd{all:unset;cursor:pointer;min-height:54px;border:1px solid var(--line);border-radius:8px;padding:4px;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;box-sizing:border-box}
+.fcd .n{width:100%;font-size:13px;font-weight:700}
+.fcd.out{opacity:.4}.fcd.hoy{border-color:var(--blue)}.fcd.sel{border-color:var(--gold);background:#33291a}
+.fcd i{font-style:normal;font-size:11px;font-weight:700;padding:0 4px;border-radius:4px;background:var(--line)}
+.fcd i.d{background:var(--ok);color:#10140f}.fcd i.a{background:var(--gold);color:#1b1b1f}
+.fcd:focus-visible{outline:2px solid var(--gold-hi);outline-offset:1px}
+tr.nuevo td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.cap{text-transform:capitalize}

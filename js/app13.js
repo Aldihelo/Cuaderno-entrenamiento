@@ -5,7 +5,7 @@
    - Privacidad (RGPD): texto, consentimiento al registrarse o al entrar, descargar mis datos (punto 11; tabla consentimientos)
    - Enlaces de vídeo solo http/https (punto 3) y contraseña mínima de 8 en el formulario (punto 6)
 */
-const PRIV_VER='2026-12-09';
+const PRIV_VER='2026-12-16';
 
 /* ---------- Enlaces de vídeo: solo http/https (evita javascript:, data:…) ---------- */
 function safeUrl(u){u=String(u||'').trim();if(!u)return '';try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?x.href:''}catch(e){return ''}}
@@ -26,14 +26,14 @@ window.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.
 
 /* ---------- Texto de privacidad ---------- */
 function privText(){return `<div class="small" style="display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px">
- <p style="margin:0"><b>Responsable.</b> El entrenador que gestiona ASCENDR (administrador de la aplicación). Puedes contactar con él directamente para cualquier cuestión sobre tus datos.</p>
- <p style="margin:0"><b>Qué datos guardamos.</b> Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; la readaptación de tus lesiones (fechas e hitos, dolor, fases, objetivos y resultados de los tests); tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin.</p>
- <p style="margin:0"><b>Para qué.</b> Solo para planificar tu entrenamiento y hacer su seguimiento. No se usan para publicidad ni se venden.</p>
+ <p style="margin:0"><b>Responsable.</b> El profesional que gestiona ASCENDR (administrador de la aplicación). Puedes contactar con él directamente para cualquier cuestión sobre tus datos.</p>
+ <p style="margin:0"><b>Qué datos guardamos.</b> Tu cuenta (nombre y correo); los datos de tu perfil (mes y año de nacimiento, estatura, peso, deporte, experiencia, lesiones y otras notas); tu programación y los entrenamientos que registras; la readaptación de tus lesiones (fechas e hitos, dolor, fases, objetivos y resultados de los tests); tu bienestar (fatiga, sueño, estrés, dolor, HRV, esfuerzo percibido) y las actividades que importes de Garmin. Si eres paciente de fisioterapia: tu historia clínica (anamnesis, valoraciones, diagnóstico, objetivos y tratamiento, evolución) y las sesiones de ejercicios que completes.</p>
+ <p style="margin:0"><b>Para qué.</b> Solo para planificar tu entrenamiento o tu tratamiento de fisioterapia y hacer su seguimiento. No se usan para publicidad ni se venden.</p>
  <p style="margin:0"><b>Base legal.</b> Tu consentimiento explícito, también para los datos de salud (art. 6.1.a y 9.2.a del RGPD). Puedes retirarlo cuando quieras pidiendo a tu entrenador que elimine tu perfil.</p>
- <p style="margin:0"><b>Quién los ve.</b> Tú, tu entrenador y el administrador. Se guardan en Supabase, con servidores en la Unión Europea (París), que actúa como encargado del tratamiento. La web se sirve desde GitHub Pages, que no guarda tus datos.</p>
+ <p style="margin:0"><b>Quién los ve.</b> Tú, tu entrenador (el entrenamiento), tu fisioterapeuta (la fisioterapia) y el administrador. El entrenador no ve tu historia clínica y el fisioterapeuta no ve tu entrenamiento, salvo que la misma persona sea tu readaptador. Si tu fisioterapeuta te comparte un enlace, quien lo tenga puede ver tus ejercicios (no tu historia clínica); se puede revocar en cualquier momento. Se guardan en Supabase, con servidores en la Unión Europea (París), que actúa como encargado del tratamiento. La web se sirve desde GitHub Pages, que no guarda tus datos.</p>
  <p style="margin:0"><b>Cuánto tiempo.</b> Mientras entrenes con nosotros. Si se elimina tu perfil, queda 30 días en una papelera (por si fue un error) y después se borra definitivamente. El registro de actividad (altas, bajas y cambios de rol) se guarda un año.</p>
  <p style="margin:0"><b>Tus derechos.</b> Acceso, rectificación, supresión, oposición, limitación y portabilidad. Puedes descargar tus datos desde Menú › Privacidad y mis datos. Para corregir o borrar, pídeselo a tu entrenador. Si crees que no se respetan tus derechos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
- <p style="margin:0"><b>Seguridad.</b> Conexión cifrada, acceso con contraseña y permisos por rol: cada deportista solo ve sus propios datos.</p>
+ <p style="margin:0"><b>Seguridad.</b> Conexión cifrada, acceso con contraseña y permisos por rol: cada deportista o paciente solo ve sus propios datos.</p>
  <p class="muted" style="margin:0">Versión ${PRIV_VER}.</p></div>`}
 
 /* ---------- Descargar datos ---------- */

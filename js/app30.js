@@ -2,7 +2,7 @@
 /* ============ ASCENDR · módulo 30 ============
    - Ejercicio de cada fila: casilla visible para escribir (con sugerencias del repositorio) y botón «Buscar».
      En el buscador, si no existe, «Crear …»: se añade al repositorio y se usa (o solo se usa en esta sesión).
-     Si un ejercicio escrito no está en el repositorio, «Añadir ahora» lo añade sin esperar a guardar.
+     v4.01: la búsqueda es solo una lupa junto al ejercicio; si no está en el repositorio, se propone al guardar.
    - Iconos de línea (SVG) en lugar de emojis: buscar, notificaciones (campana) y los avisos del calendario. */
 
 /* ---------- iconos ---------- */
@@ -28,8 +28,9 @@ icObs.observe(document.body,{childList:true,subtree:true,characterData:true});
   const m=html.match(/<input class="ti (?:xw|w)" list="exList" data-b="([^"]+)\.name" value="([^"]*)">/);if(!m)return _ne(html,admin);
   const path=m[1],nm=unesc(m[2]).trim();let h=_ne(html,admin);
   h=h.replace(m[0],m[0].replace('class="ti ','class="ti exn ').replace(/>$/,` placeholder="Escribe o busca un ejercicio" autocomplete="off" aria-label="Ejercicio">`));
-  h=h.replace(/<button class="btn sm ghost" style="min-height:2[46]px;padding:0 6px" data-a="repoPick" data-p="([^"]+)"[^>]*>🔍 buscar<\/button>/g,(a,p)=>`<button class="btn sm ghost exsb" data-a="repoPick" data-p="${p}" title="Buscar en el repositorio">${ic('search')}<span>Buscar</span></button>`);
-  if(admin&&nm&&!repoFind(nm))h=h.replace('No está en el repertorio · se te propondrá añadirlo al guardar · ',`<span>No está en el repositorio</span> <button class="btn sm ghost exsb" data-a="repoAddName" data-p="${path}">${ic('plus')}<span>Añadir ahora</span></button> `);
+  h=h.replace(/<button class="btn sm ghost" style="min-height:2[46]px;padding:0 6px" data-a="repoPick" data-p="([^"]+)"[^>]*>🔍 buscar<\/button>/g,(a,p)=>`<button class="btn sm ghost exsb" data-a="repoPick" data-p="${p}" title="Buscar en el repositorio" aria-label="Buscar en el repositorio">${ic('search')}</button>`);
+  /* v4.01: sin «Añadir ahora»; al guardar se propone añadirlo al repositorio */
+  if(nm&&!repoFind(nm))h=h.replace('No está en el repertorio · se te propondrá añadirlo al guardar · ','<span>No está en el repositorio · se propondrá añadirlo al guardar</span> ');
   return h}}
 A.repoPick=d=>{const it=getP(P,d.p);if(!it)return;const can=isAdmin();
   const list=q=>{const k=nk(q||'');const L=REPO.filter(r=>!k||nk(r.nombre+' '+r.descripcion).includes(k)).slice(0,60);const exact=k&&REPO.some(r=>nk(r.nombre)===k);
