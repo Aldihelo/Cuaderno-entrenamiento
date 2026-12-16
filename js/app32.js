@@ -63,12 +63,12 @@ const ejTipoSel=(attrs,val,withAll)=>`<select class="inp" ${attrs}>${withAll?'<o
 const limbBtns=(r,act)=>`<div class="seg mini">${[['inf','MI','Miembro inferior'],['sup','MS','Miembro superior'],['mix','MX','Mixto: inferior y superior (tabla de MS)']].map(([k,l,t])=>`<button type="button" class="pend ${r.miembro===k?'on':''}" ${act}="${k}" title="${t}" aria-pressed="${r.miembro===k}">${l}</button>`).join('')}</div>`;
 const planBtns=(r,act)=>`<div class="seg mini planos">${PLANOS.map(([k,l])=>`<button type="button" class="pend ${(r.planos||[]).includes(k)?'on':''}" ${act}="${k}" title="Plano ${l.toLowerCase()}" aria-pressed="${(r.planos||[]).includes(k)}">${l[0]}</button>`).join('')}</div>`;
 async function repoUpd(r,up){setSt('Guardando…');const {error}=await sb.from('ejercicios').update({...up,actualizado:new Date().toISOString()}).eq('id',r.id);if(error){setSt('No se pudo guardar');modal('No se pudo guardar',`<p>${esc(error.message)}</p>`,[{l:'Vale',pri:true}]);return false}Object.assign(r,up);setSt('Guardado');return true}
-A.repoLimb=async d=>{const r=REPO.find(x=>x.id===d.id);if(!r||!isAdmin())return;if(await repoUpd(r,{miembro:r.miembro===d.v?null:d.v}))render()};
-A.repoPlano=async d=>{const r=REPO.find(x=>x.id===d.id);if(!r||!isAdmin())return;const s=new Set(r.planos||[]);s.has(d.v)?s.delete(d.v):s.add(d.v);if(await repoUpd(r,{planos:PLANOS.map(p=>p[0]).filter(k=>s.has(k))}))render()};
+A.repoLimb=async d=>{const r=REPO.find(x=>x.id===d.id);if(!r||!isPro())return;if(await repoUpd(r,{miembro:r.miembro===d.v?null:d.v}))render()};
+A.repoPlano=async d=>{const r=REPO.find(x=>x.id===d.id);if(!r||!isPro())return;const s=new Set(r.planos||[]);s.has(d.v)?s.delete(d.v):s.add(d.v);if(await repoUpd(r,{planos:PLANOS.map(p=>p[0]).filter(k=>s.has(k))}))render()};
 document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.rtipo)return;const r=REPO.find(x=>x.id===t.dataset.rtipo);if(!r)return;let v=t.value;
   if(v==='__otro'){t.value=r.tipo||'';const nm=await askName('Nueva clasificación','Nombre','Pliometría');if(!nm)return;const n=await tipoNew('ejercicio',nm);if(!n)return;v=n.id}
   if(await repoUpd(r,{tipo:v||null}))render()});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='repoTipoF'){P.ui.repoTipo=t.value;uiSave();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='repoTipoF'){RUI().repoTipo=t.value;uiSave();render()}});
 /* nombres muy parecidos: mismas palabras en otro orden, uno dentro del otro o 1–2 letras de diferencia */
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
 function similarEx(name){const k=nk(name||'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();if(k.length<3)return null;const ws=k.split(' ').sort().join(' ');
@@ -83,13 +83,13 @@ A.repoAdd=async()=>{const sel=$('#rpT');const o={nombre:$('#rpN').value,descripc
 document.addEventListener('click',e=>{const b=e.target.closest('#rpM button,#rpPl button');if(!b)return;e.preventDefault();if(b.closest('#rpM'))b.parentElement.querySelectorAll('button').forEach(x=>{if(x!==b)x.classList.remove('on')});b.classList.toggle('on')});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='rpT'||t.value!=='__otro')return;const nm=await askName('Nueva clasificación','Nombre','Pliometría');const n=nm&&await tipoNew('ejercicio',nm);
   const s=$('#rpT');if(!s)return;if(n){if(![...s.options].some(o=>o.value===n.id))s.insertAdjacentHTML('afterbegin',`<option value="${esc(n.id)}">${esc(n.nombre)}</option>`);s.value=n.id}else s.value=''});
-{const _rv=V.repositorio;V.repositorio=()=>{const tab=P.ui.repoTab||'ej';
-  if(tab==='cfg'){if(!isSuper()){P.ui.repoTab='ej';return V.repositorio()}return cfgView()}
+{const _rv=V.repositorio;V.repositorio=()=>{const tab=RUI().repoTab||'ej';
+  if(tab==='cfg'){if(!isSuper()){RUI().repoTab='ej';return V.repositorio()}return cfgView()}
   let h=_rv();if(isSuper())h=h.replace(/(<button class="chip [^"]*" data-a="repoTab" data-v="les">[\s\S]*?<\/button>)/,`$1<button class="chip" data-a="repoTab" data-v="cfg">Configuración</button>`);
-  if(tab!=='ej')return h;const tpl=document.createElement('template');tpl.innerHTML=h;const C=tpl.content;const adm=isAdmin();
+  if(tab!=='ej')return h;const tpl=document.createElement('template');tpl.innerHTML=h;const C=tpl.content;const adm=isPro();
   const th=C.querySelector('#repoBody')&&C.querySelector('#repoBody').closest('table').querySelector('thead tr');
   if(th){th.children[0].insertAdjacentHTML('afterend','<th>Clasificación</th><th>Miembro</th><th>Plano</th>')}
-  const fT=P.ui.repoTipo||'*';
+  const fT=RUI().repoTipo||'*';
   C.querySelectorAll('#repoBody tr[data-rname]').forEach(tr=>{const inp=tr.querySelector('[data-repo]');const r=inp&&REPO.find(x=>x.id===inp.dataset.repo);if(!r)return;
     tr.children[0].insertAdjacentHTML('afterend',`<td>${adm?ejTipoSel(`data-rtipo="${esc(r.id)}" style="min-width:9em" aria-label="Clasificación de ${esc(r.nombre)}"`,r.tipo):esc(ejTipoName(r.tipo)||'—')}</td>
       <td>${adm?limbBtns(r,`data-a="repoLimb" data-id="${esc(r.id)}" data-v`):(r.miembro==='inf'?'MI':r.miembro==='sup'?'MS':r.miembro==='mix'?'MX':'—')}</td><td>${adm?planBtns(r,`data-a="repoPlano" data-id="${esc(r.id)}" data-v`):esc((r.planos||[]).join(', ')||'—')}</td>`);
