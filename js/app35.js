@@ -15,8 +15,8 @@ A.tFilt=d=>{TFILT=d.v;render()};
 A.tOpen=d=>{TOPEN.has(d.id)?TOPEN.delete(d.id):TOPEN.add(d.id);render()};
 A.lOpen=d=>{LOPEN.has(d.id)?LOPEN.delete(d.id):LOPEN.add(d.id);render()};
 A.lVar=d=>{LVAR[d.id]=+d.v;render()};
-A.tGo=d=>{P.ui.repoTab='tests';TOPEN.add(d.id);TFILT='todos';TQ='';render();setTimeout(()=>{const el=document.getElementById('tc_'+d.id);if(el)el.scrollIntoView({block:'center'})},30)};
-A.lGo=d=>{P.ui.repoTab='les';LDRAFT=null;LOPEN.add(d.id);LQ='';render();setTimeout(()=>{const el=document.getElementById('lc_'+d.id);if(el)el.scrollIntoView({block:'center'})},30)};
+A.tGo=d=>{RUI().repoTab='tests';TOPEN.add(d.id);TFILT='todos';TQ='';render();setTimeout(()=>{const el=document.getElementById('tc_'+d.id);if(el)el.scrollIntoView({block:'center'})},30)};
+A.lGo=d=>{RUI().repoTab='les';LDRAFT=null;LOPEN.add(d.id);LQ='';render();setTimeout(()=>{const el=document.getElementById('lc_'+d.id);if(el)el.scrollIntoView({block:'center'})},30)};
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='tQ'||t.id==='lQ'){if(t.id==='tQ')TQ=t.value;else LQ=t.value;const pos=t.selectionStart;render();const n=document.getElementById(t.id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 
 /* ficha de un test */
@@ -47,9 +47,9 @@ function lesView(chips,adm){const k=nk(LQ);const L=LESIONES.filter(l=>!k||nk(l.n
    <div class="sec tlist">${L.map(l=>{const op=LOPEN.has(l.id);const V=lesVars(l);const nf=V[0].fases.length;const nr=recTests(l.id).length;
      return `<div class="tcard ${op?'on':''}" id="lc_${l.id}"><div class="row sp" style="align-items:center;flex-wrap:nowrap"><button type="button" class="thead" data-a="lOpen" data-id="${l.id}" aria-expanded="${op}"><span class="chev">${op?'▾':'▸'}</span><span><b>${esc(l.nombre)}</b><br><span class="small muted">${nf?`${V.length>1?V.length+' variantes · ':''}${nf} fases`:'Sin protocolo'} · ${nr} test recomendado${nr!==1?'s':''}</span></span></button>
       ${adm?`<span class="row" style="flex-wrap:nowrap"><button class="btn sm" data-a="lesEdit" data-id="${l.id}">Editar</button><button class="btn sm ghost" data-a="lesDel" data-id="${l.id}" aria-label="Eliminar lesión">✕</button></span>`:''}</div>${op?lesDetail(l):''}</div>`}).join('')||'<div class="empty">Aún no hay lesiones.</div>'}</div>`}
-{const _rv=V.repositorio;V.repositorio=()=>{const h=_rv();const tab=P.ui.repoTab||'ej';if((tab!=='tests'&&tab!=='les')||(tab==='les'&&LDRAFT))return h;
+{const _rv=V.repositorio;V.repositorio=()=>{const h=_rv();const tab=RUI().repoTab||'ej';if((tab!=='tests'&&tab!=='les')||(tab==='les'&&LDRAFT))return h;
   const tpl=document.createElement('template');tpl.innerHTML=h;const ch=tpl.content.querySelector('.sec.chips');const chips=ch?ch.outerHTML:'';
-  return tab==='tests'?testsView(chips,isAdmin()):lesView(chips,isAdmin())}}
+  return tab==='tests'?testsView(chips,isPro()):lesView(chips,isPro())}}
 
 /* alta y edición de un test (también se asocia a lesiones y a otros test) */
 A.testEdit=d=>{const t0=d.id?testById(d.id):null;if(d.id&&!t0)return;
