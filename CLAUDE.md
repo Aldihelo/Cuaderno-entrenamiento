@@ -290,7 +290,7 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
 ## Seguridad
 
 - **RLS** en todas las tablas; nunca confiar en el frontend para permisos.
-- **Contraseñas**: mínimo 8 caracteres en el formulario (alta y cambio; `app13.js`). El mínimo del servidor se fija en Supabase › Authentication.
+- **Contraseñas**: mínimo 8 caracteres en el formulario (alta y cambio; `app13.js`). El mínimo del servidor se fija en Supabase › Authentication. La protección contra contraseñas filtradas (HaveIBeenPwned) solo existe desde el plan Pro de Supabase; el proyecto está en el gratuito, así que sigue desactivada.
 - **Enlaces**: los de vídeo solo se aceptan y muestran si son `http(s)` (`safeUrl()` en `app13.js`, que envuelve `videoModal`, `repoInsert` y la edición en línea). Todo texto de usuario pasa por `esc()`.
 - **CSP** en `<meta http-equiv="Content-Security-Policy">` (`index.html`): solo scripts propios y de jsDelivr, conexiones a Supabase, marcos de YouTube (nocookie) y Vimeo, estilos y fuentes de Google Fonts. Si se añade un servicio externo, hay que añadirlo a la CSP o el navegador lo bloqueará. No se permiten scripts en línea (`<script>…</script>` ni `onclick=`).
 - **SRI**: para actualizar supabase-js, calcular el hash del archivo exacto (`curl -s URL | openssl dgst -sha256 -binary | openssl base64 -A`) y cambiar versión y `integrity` a la vez. Si el hash no coincide, la librería no carga y la app muestra un aviso.
@@ -316,6 +316,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2026-12-16 | Seguridad: `search_path` fijo en `privado.planes_compartidos` (aviso del asesor de Supabase). Solo SQL, sin cambio de versión de la app. | PR #19 (SQL `20261216_15` aplicado) |
 | 2026-12-16 | **v4.01**: repositorio de lesiones (24, con variantes y test recomendados) y test (67, con ficha completa); test manuales asociables a lesiones; Perfiles unificados (rol, entrenador, fisioterapeuta, archivar, eliminar todo); modalidad de **fisioterapia** con roles fisioterapeuta y readaptador, pacientes, anamnesis, valoración, diagnóstico, objetivos y tratamiento (calendario, terapia activa compartible por enlace, seguimiento), evolución y avisos; recuperación a 2′ y 3′; plegados recordados; bienestar en Evolución; ↑↓ dorados; series a la izquierda; lupa; Clases plegadas; ficha única con flechas; repeticiones en continuo variable; FC máx.; sin gráfica de %RM. | PR #18 (SQL `20261216_12`, `_13a`–`_13c` y `_14` aplicado) |
 | 2026-12-15 | **v3.03**: la app carga siempre la versión publicada (service worker con red primero, caché «ascendr-v2»); aviso «Actualizar» cuando sale una versión nueva con la app abierta. | PR #17 |
 | 2026-12-14 | **v3.02**: registro sin Planificado ni Series, intensidad/%PV/C.E. en dorado de solo lectura con estimaciones reales; variables que apunta el deportista (reps, seg., carga); descansos dorados; botón «Series» en horizontal; MX; tipos de serie editables y eliminables; Programación en el microciclo actual; eliminar bienestar; carga por mes o semana; Valoraciones con interruptores y calculadora de VAM. | PR #16 (SQL `20261214_11` aplicado) |
