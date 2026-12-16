@@ -237,7 +237,7 @@ Pestaña **Mi entrenamiento** (junto a «Mis deportistas»): tu propio perfil, p
 ## 4. Fisioterapia
 ### Quién la ve
 - **Fisioterapeuta**: solo la fisioterapia de sus pacientes (no ve el entrenamiento).
-- **Readaptador** y **administrador**: arriba a la izquierda, el conmutador **Entrenamiento | Fisioterapia**.
+- **Readaptador** y **administrador**: el conmutador **Entrenamiento | Fisioterapia**, siempre visible al principio de la barra de pestañas (también en el móvil), o **Menú › Ir a Fisioterapia** (y, desde allí, **Menú › Ir a Entrenamiento**).
 - **Paciente con cuenta**: «Mis ejercicios». Si además tiene perfil de entrenamiento, también tiene el conmutador.
 - **Paciente sin cuenta**: entra con el **enlace** que le comparte su fisioterapeuta, sin registrarse.
 
