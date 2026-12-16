@@ -55,3 +55,5 @@
 .fcd:focus-visible{outline:2px solid var(--gold-hi);outline-offset:1px}
 tr.nuevo td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .cap{text-transform:capitalize}
+/* v4.02: el conmutador Entrenamiento / Fisioterapia queda fijo a la izquierda aunque la barra de pestañas se desplace (móvil) */
+#tabs .modosw{position:sticky;left:0;z-index:2;flex:none;background:#0c0c0e;box-shadow:10px 0 8px -2px #0c0c0e}
