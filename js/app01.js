@@ -117,12 +117,12 @@ function planTot(e,date){const m=e.model;const R=v=>parseTD(v)?.t??parseMin(v);
   if(m==='velocidad'){const sp=spd(e.vam,e.vel,date);const L=legOf(e.td,sp);const r=N(e.reps)||1,s=isSerM(e)?1:(N(e.sets)||1);const rr=R(e.repRest)||0,sr=R(e.setRest)||0;
     return {dist:L.d!=null?L.d*r*s:null,time:L.t!=null?L.t*r*s+rr*Math.max(0,r-1)*s+sr*Math.max(0,s-1):null,work:L.t!=null?L.t*r*s:null,speed:sp}}
   if(m==='rodaje'){const sp=spd(e.vam,e.vel,date);let d=N(e.dist),t=parseMin(e.time);if(d!=null&&t==null&&sp)t=d/sp*60;if(d==null&&t!=null&&sp)d=sp*t/60;return {dist:d,time:t,speed:sp??(d&&t?d/(t/60):null)}}
-  if(m==='variable'){let d=0,t=0,hd=false,ht=false;(e.rows||[]).forEach(r=>{const L=legOf(r.td,spd(r.vam,r.vel,date));if(L.d!=null){d+=L.d;hd=true}if(L.t!=null){t+=L.t;ht=true}});return {dist:hd?d:null,time:ht?t:null,speed:hd&&ht&&t?d/(t/60):null}}
+  if(m==='variable'){let d=0,t=0,hd=false,ht=false;(e.rows||[]).forEach(r=>{const L=legOf(r.td,spd(r.vam,r.vel,date));if(L.d!=null){d+=L.d;hd=true}if(L.t!=null){t+=L.t;ht=true}});const k=Math.max(1,N(e.vreps)||1);return {dist:hd?d*k:null,time:ht?t*k:null,speed:hd&&ht&&t?d/(t/60):null}}
   return {dist:null,time:null,speed:null}}
 function taskTot(e,date){const h=N(e.rHr);if(e.tot)return {...e.tot,hr:e.tot.hr??h,src:'garmin'};
   if(e.real){const p=planTot({...e.real,model:e.model},date);return {...p,speed:p.speed??(p.dist&&p.time?p.dist/(p.time/60):null),hr:h,src:'real'}}
   const p=planTot(e,date);return {...p,hr:h,src:'plan'}}
-const PFIELDS=["model","mk","element","work","workU","tdU","intensity","sets","rest","vam","vel","reps","td","repRest","setRest","dist","time","zone"];
+const PFIELDS=["model","mk","element","work","workU","tdU","intensity","sets","rest","vam","vel","reps","td","repRest","setRest","dist","time","zone","vreps"];
 function realFrom(e){const r={};PFIELDS.forEach(k=>r[k]=e[k]??null);r.rows=(e.rows||[]).map(x=>({...x,id:uid()}));
   if(e.model==='rodaje'){if(N(e.rDist)!=null)r.dist=N(e.rDist);if(e.rTime)r.time=e.rTime;if(N(e.rSpeed)!=null)r.vel=N(e.rSpeed)}return r}
 function ensureReal(e){if(e.real)return false;e.real=realFrom(e);return true}
@@ -132,7 +132,7 @@ function presc(e,date){const m=e.model;const pace=sp=>sp?`${r1(sp)} km/h · ${mm
     const L=legOf(e.td,sp),rep=parseTD(e.td)?.d!=null&&L.t!=null?` · ${mmss(L.t)}/rep.`:'';
     return [`${S>1?S+' × (':''}${core}${S>1?')':''}`,N(e.vam)?`@ ${e.vam} % VAM`:'',sp?`(${pace(sp)}${rep})`:'',e.repRest?`· r: ${e.repRest}`:'',S>1&&e.setRest?`· R: ${e.setRest}`:''].filter(Boolean).join(' ')}
   if(m==='rodaje'){const T=planTot(e,date);return [T.dist!=null?r2(T.dist)+' km':'',T.time!=null?`(${mmss(T.time)})`:'',N(e.vam)?`@ ${e.vam} % VAM`:'',T.speed?`(${pace(T.speed)})`:'',e.zone?`· ${e.zone}`:''].filter(Boolean).join(' ')||'—'}
-  return (e.rows||[]).filter(r=>r.td||r.vam).map(r=>{const sp=spd(r.vam,r.vel,date);return `${fmtTD(r.td)||'?'}${N(r.vam)?` @ ${r.vam} % VAM`:''}${sp?` (${mmss(60/sp)}/km)`:''}`}).join(' + ')||'—'}
+  const vk=N(e.vreps)>1?N(e.vreps):0;const vt=(e.rows||[]).filter(r=>r.td||r.vam).map(r=>{const sp=spd(r.vam,r.vel,date);return `${fmtTD(r.td)||'?'}${N(r.vam)?` @ ${r.vam} % VAM`:''}${sp?` (${mmss(60/sp)}/km)`:''}`}).join(' + ');return vt?(vk?`${vk} × (${vt})`:vt):'—'}
 const prescFull=(e,date)=>{const sub=((e.mk||'').split('|')[1]||'').toLowerCase();const meth=e.model==='hiit'?'HIIT':e.model==='velocidad'?methLabel(e.mk):'Continuo '+sub;return `${meth}: ${presc(e,date)}${e.obj?' — '+objLabel(e.obj):''}`};
 
 const enduName=e=>{const m=e.model||(etype(e)==='hiit'?'hiit':'rodaje');return m==='hiit'?'HIIT'+(e.element?' · '+e.element:''):(MODELS[m]+(e.mk?' · '+methLabel(e.mk).replace(/^Continuo variable · /,''):''))};
