@@ -46,7 +46,7 @@ function periodNav(kind,ref,mode){const lab=mode==='mes'?ref.toLocaleDateString(
   return `<div class="pnav" role="group" aria-label="Periodo"><button class="btn sm" data-a="pNav" data-k="${kind}" data-v="-1" aria-label="Anterior">‹</button><b class="plab${mode==='mes'?' cap':''}">${esc(lab)}</b><button class="btn sm" data-a="pNav" data-k="${kind}" data-v="1" aria-label="Siguiente">›</button>
    <span class="calpick"><button type="button" class="btn sm" data-a="calPick" data-k="${kind}" aria-label="Elegir fecha en el calendario">📅</button><input type="date" class="inp" id="cp_${kind}" data-u="${kind}Date" value="${fd(ref)}" aria-label="Fecha"></span>
    <button class="btn sm ghost" data-a="pNav" data-k="${kind}" data-v="0">Hoy</button></div>`}
-A.pNav=d=>{const k=d.k;const mode=k==='res'?(P.ui.resMode||'semana'):'semana';const ref=pd(P.ui[k+'Date']||fd(today()))||today();
+A.pNav=d=>{const k=d.k;const mode=k==='res'?(P.ui.resMode||'semana'):k==='evb'?(P.ui.evbMode||'semana'):'semana';const ref=pd(P.ui[k+'Date']||fd(today()))||today();
   let n;if(+d.v===0)n=today();else if(mode==='mes'){n=new Date(ref.getFullYear(),ref.getMonth()+(+d.v),1)}else n=addD(ref,7*(+d.v));P.ui[k+'Date']=fd(n);touch('__meta');render()};
 A.calPick=d=>{const i=$('#cp_'+d.k);if(!i)return;try{i.showPicker()}catch(e){i.focus();i.click()}};
 A.resMode=d=>{P.ui.resMode=d.v;touch('__meta');render()};
