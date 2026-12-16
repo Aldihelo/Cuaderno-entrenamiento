@@ -110,7 +110,7 @@ function repoAsk(names){return new Promise(res=>{
      (async()=>{const errs=[];for(const n of sel){const e=await repoInsert({nombre:n});if(e)errs.push(`${n}: ${e}`)}render();
        if(errs.length)setTimeout(()=>modal('Algunos no se añadieron',`<p class="small">${errs.map(esc).join('<br>')}</p>`,[{l:'Vale',pri:true}]),30);else if(sel.length)setSt(`Añadido${sel.length>1?'s':''} al repertorio`);res()})()}}])})}
 nameExtras=function(html,admin){return html.replace(/(<input class="ti (?:xw|w)" list="exList" data-b="([^"]+)\.name" value="([^"]*)">)/,(all,inp,path,val)=>{const nm=unesc(val).trim();const pick=`<button class="btn sm ghost" style="min-height:24px;padding:0 6px" data-a="repoPick" data-p="${path}" title="Buscar en el repositorio">🔍 buscar</button>`;
-  if(!nm)return all+(admin?' '+pick:'');const r=repoFind(nm);if(r)return all+vidBtn(r);
+  if(!nm)return all+(admin?' '+pick:'');const r=repoFind(nm);if(r)return all+(admin?' '+pick:'')+vidBtn(r);
   return all+(admin?`<div class="hint">No está en el repertorio · se te propondrá añadirlo al guardar · ${pick}</div>`:'')})};
 
 /* ---------- acciones que se sustituyen cuando ya están todas cargadas ---------- */
