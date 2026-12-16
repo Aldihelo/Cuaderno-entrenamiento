@@ -258,7 +258,7 @@ const bioHas=b=>['birth','height','weight','sport','exp','notes','injurySel','fc
   return `<div class="sec card biocard"><div class="row sp"><h3>Datos del deportista</h3><button class="btn sm" data-a="bioEdit">✎ Editar</button></div>
    <div class="biogrid">
     ${it('Edad',a!=null?`${a} años <span class="small muted">(${esc(b.birth)})</span>`:'')}${it('Estatura',ht?ht+' cm':'')}${it('Peso',wt?`${r1(wt)} kg${b.wDate?` <span class="small muted">(${esc(fmtD(b.wDate))})</span>`:''}`:'')}${it('IMC',imc?r1(imc):'')}
-    ${it('Deporte',esc(b.sport||''))}${it('Experiencia',esc(b.exp||''))}${it('FC máx.',fm?fm+' ppm':'')}${it('Mesociclos completados',`${n}${tot?` <span class="small muted">de ${tot}</span>`:''}`)}
+    ${it('Deporte',esc(b.sport||''))}${it('Experiencia',esc(b.exp||''))}${it('FC máx.',fm?(typeof fm==='object'?`${fm.v} ppm <span class="small muted">(${fm.src==='manual'?'indicada por el entrenador':'máxima registrada en resistencia'})</span>`:fm+' ppm'):'')}${it('Mesociclos completados',`${n}${tot?` <span class="small muted">de ${tot}</span>`:''}`)}
     ${it('Lesión',esc(les)+(filled(b.injuryOtros)?` <span class="small muted">· ${esc(b.injuryOtros)}</span>`:''))}${sel&&sel!=='no'?it('Dolor (EVA)',eva!=null?`<span style="color:${evaCol(eva)}">${eva}</span> / 10`:''):''}
    </div>${filled(b.notes)?`<p class="small" style="margin:10px 0 0;white-space:pre-wrap"><span class="muted">Otra información:</span> ${esc(b.notes)}</p>`:''}</div>`}}
 /* EVA y escalas 0–10: al elegir un número se queda solo ese (pulsarlo vuelve a mostrar la escala) */
