@@ -145,9 +145,18 @@ V.deportistas=()=>{
    <td class="small">${x.al.map(a=>`<div style="color:var(--${a[0]==='bad'?'bad':'warn'});font-weight:600">● ${esc(a[1])}</div>`).join('')||'<span style="color:var(--ok);font-weight:600">Todo en orden</span>'}</td>
    <td><button class="btn sm" data-a="openAth" data-id="${x.p.id}">Abrir</button></td></tr>`).join('')||'<tr><td colspan="10" class="muted" style="padding:16px">Aún no hay deportistas.</td></tr>'}
   </tbody></table></div>
-  <div class="sec"><h2>Ficha de cada deportista</h2><p class="small muted" style="margin:2px 0 10px">Últimos datos de evaluación (VAM, RM de VBT y registros manuales, con el cambio desde el primero) y las 5 últimas sesiones registradas.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">${L.map(x=>athDetail(x.p)).join('')}</div></div>
+  <div class="sec"><h2>Ficha del deportista</h2><p class="small muted" style="margin:2px 0 10px">Últimos datos de evaluación (VAM, RM de VBT y registros manuales, con el cambio desde el primero) y las 5 últimas sesiones registradas. Cambia de deportista con las flechas.</p>${fichaNav(L)}</div>
   <p class="small muted">Bienestar: último registro con su color según lo habitual de cada deportista. Carga sRPE = RPE × minutos, sumada de lunes a domingo. Los avisos de carrera usan la regla del 10 %.</p>`;
 };
+/* v4.01: una sola ficha con flechas para cambiar de deportista */
+let FICHA_ID=null;
+function fichaNav(L){if(!L.length)return '<div class="empty small">Aún no hay deportistas.</div>';let i=L.findIndex(x=>x.p.id===FICHA_ID);if(i<0)i=0;const x=L[i];
+  const nav=`<div class="row fichanav" style="align-items:center;margin-bottom:8px"><button class="btn sm mv" data-a="fichaNav" data-v="${L[(i-1+L.length)%L.length].p.id}" aria-label="Deportista anterior" ${L.length<2?'disabled':''}>◀</button>
+   <select class="inp" style="width:auto;max-width:100%" data-a2="fichaSel" aria-label="Elegir deportista">${L.map(y=>`<option value="${esc(y.p.id)}" ${y===x?'selected':''}>${esc(y.p.name)}</option>`).join('')}</select>
+   <span class="small muted">${i+1} de ${L.length}</span><button class="btn sm mv" data-a="fichaNav" data-v="${L[(i+1)%L.length].p.id}" aria-label="Deportista siguiente" ${L.length<2?'disabled':''}>▶</button></div>`;
+  return nav+athDetail(x.p)}
+XA.fichaNav=d=>{FICHA_ID=d.v;render()};
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-a2="fichaSel"]');if(s){FICHA_ID=s.value;render()}});
 XA.openAth=d=>{if(!S.profiles[d.id])return;S.active=d.id;P=S.profiles[d.id];undoStack=[];touch('__meta');go('inicio')};
 
 function realized(){const out=[];
