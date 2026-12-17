@@ -8,7 +8,7 @@
       entrar «Empezar con la de <administrador>» (copia) o «Empezar en blanco» (rpc iniciar_biblioteca); en el Repositorio,
       «Traer novedades» copia lo que le falte de la del administrador. Usa REALROL, MODO, PACS, FEJE y canSwitch() de app37.js. */
 let HOME=false,BIBLIO=null,BASE=null;
-const canModo=()=>!!ME&&!GUEST&&(canSwitch()||(REALROL==='deportista'&&Object.keys(S.profiles||{}).length>0&&(PACS||[]).some(p=>p.user_id===ME.id)));
+const canModo=()=>!!ME&&!GUEST&&(canSwitch()||(REALROL==='deportista'&&Object.keys(S.profiles||{}).length>0&&(PACS||[]).some(p=>p.user_id===ME.id&&!(p.deportista_id&&S.profiles[p.deportista_id])))); /* v5.03: si su ficha está enlazada a su perfil, la terapia va dentro del entrenamiento (app40) */
 ICO.home='<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>';
 ICO.dumb='<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>';
 ICO.cross='<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>';
