@@ -242,6 +242,8 @@ Pestaña **Mi entrenamiento** (junto a «Mis deportistas»): tu propio perfil, p
 - **Continuo variable**: debajo de los bloques, **«Repeticiones de la secuencia»** repite toda la secuencia (por ejemplo, 4 × (3′ rápido + 2′ suave)); los totales y la pauta lo tienen en cuenta.
 
 ## 4. Fisioterapia
+Todo el apartado de Fisioterapia se ve en **azul verdoso**, el color de su tarjeta en la pantalla de inicio (Entrenamiento sigue en dorado), para que se distinga de un vistazo en qué apartado estás.
+
 ### Quién la ve
 - **Fisioterapeuta**: solo la fisioterapia de sus pacientes (no ve el entrenamiento). Su **Repositorio** está en el **Menú**, con Ejercicios, Tests y Lesiones de su biblioteca, que puede crear y editar (sin Configuración, que es del administrador). Sin pacientes, ve «Mis pacientes» vacío con «+ Nuevo paciente»; el administrador también puede asignarle pacientes desde Perfiles.
 - **Readaptador** y **administrador**: la **pantalla de inicio** con las tarjetas **Entrenamiento** y **Fisioterapia**; se abre el último apartado elegido y el botón de la casa, junto a la campana, vuelve a ella (ver 3, «Pantalla de inicio»).
