@@ -4,7 +4,7 @@ let COACH=false;
 const isSuper=()=>ROLE==='admin'&&!COACH&&!ASATH;
 /* el entrenador usa la app exactamente como el administrador; la base de datos (RLS) le da los mismos permisos salvo cambiar roles */
 {const _al3=afterLogin;afterLogin=async function(user){COACH=false;await _al3(user);
-  if(ROLE==='entrenador'){ROLE='admin';COACH=true;route();await loadRepo();let ch=false;if(runAutoMicro())ch=true;if(purgeCsv())ch=true;if(ch)flush();render()}}}
+  if(ROLE==='entrenador'){ROLE='admin';COACH=true;route();await bootDo(async()=>{await loadRepo();let ch=false;if(runAutoMicro())ch=true;if(purgeCsv())ch=true;if(ch)flush()})}}}
 {const _lo=A.logout;A.logout=async()=>{COACH=false;await _lo()}}
 
 /* ---------- deportistas y usuarios (administrador y entrenadores; los roles solo el administrador) ---------- */
