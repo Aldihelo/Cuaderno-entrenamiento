@@ -78,3 +78,6 @@ body.modo-fis .nitem.new{background:#15302c!important}
 body.modo-fis .btn.exsb:hover,body.modo-fis .btn.mv:hover,body.modo-fis .btn.sxb.on,body.modo-fis .fcd.sel{background:#15302c}
 body.modo-fis tr.hoy td{background:#1d2f2c}
 .fiscard{border-left:3px solid #5cc8b4}.fiscard>.row h3,.fiscard>h3{color:#8fe3d4}
+/* v5.02: los textos largos de las cifras (p. ej. el nombre de la lesión) no se salen de su recuadro */
+.tile{min-width:0}.tile b{overflow:hidden;text-overflow:ellipsis}
+.tile b.largo{white-space:normal;overflow-wrap:anywhere;font-size:clamp(18px,2vw,22px);line-height:1.2}

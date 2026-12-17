@@ -90,4 +90,5 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.datase
 
 /* ---------- color: todo el apartado de Fisioterapia en azul verdoso (css/v4.css, body.modo-fis) ---------- */
 const enFis=()=>!!(typeof GUEST!=='undefined'&&GUEST)||(!!ME&&MODO==='fis'&&!(typeof HOME!=='undefined'&&HOME)&&(isFisRole()||REALROL==='deportista'));
-{const _r=render;render=function(){_r();try{document.body.classList.toggle('modo-fis',enFis())}catch(e){}}}
+{const _r=render;render=function(){_r();try{document.body.classList.toggle('modo-fis',enFis())}catch(e){}
+  document.querySelectorAll('#main .tile b').forEach(b=>{b.classList.toggle('largo',b.textContent.trim().length>12)})}}
