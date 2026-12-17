@@ -11,7 +11,7 @@ try{CMODE=localStorage.getItem('forja.clasesModo')==='editar'?'editar':'ver'}cat
 const clDirty=()=>Object.keys(CDRAFT).length>0;
 async function loadClases(){if(!sb||!ME||!(typeof isSuper==='function'&&isSuper())){CLASES=null;return}
   try{const {data,error}=await sb.from('clases').select('*').order('creado');if(error)throw error;CLASES=data||[]}catch(e){console.error(e);CLASES=false}}
-{const _al=afterLogin;afterLogin=async function(user){await _al(user);await loadClases();if(TAB==='clases')render()}}
+{const _al=afterLogin;afterLogin=async function(user){await _al(user);await bootDo(loadClases)}}
 {const _rf=A.refresh;A.refresh=async(...a)=>{await _rf(...a);CDRAFT={};CEDIT.clear();await loadClases();render()}}
 TABS.push(['clases','Clases']);
 

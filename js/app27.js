@@ -17,7 +17,7 @@ let TB=[];const TBV={};
 function tbApply(){Object.keys(TB_BUILTIN).forEach(k=>{CATS[k]=TB_NAMES[k];CATCOL[k]=k==='fuerza'?'var(--red)':k==='resistencia'?'var(--blue)':TB_BUILTIN[k]});
   TB.forEach(t=>{CATS[t.id]=t.nombre;CATCOL[t.id]=t.color;if(!TB_BUILTIN[t.id])TBV[t.id]=Array.isArray(t.variables)?t.variables:[]})}
 async function tbLoad(){try{const {data,error}=await sb.from('tipos_bloque').select('*').order('orden');if(error)throw error;TB=data||[]}catch(e){console.warn('tipos de bloque',e&&e.message);TB=[]}tbApply()}
-{const _al=afterLogin;afterLogin=async function(user){await _al(user);await tbLoad();render()}}
+{const _al=afterLogin;afterLogin=async function(user){await _al(user);await bootDo(tbLoad)}}
 const tbCustom=()=>TB.filter(t=>!TB_BUILTIN[t.id]);
 function blkVars(cat){if(TBV[cat])return TBV[cat];if(cat==='activacion')return ['ser','reps'];return ['int','ctl','ser','reps','load']}
 const colorHex=k=>(TB.find(t=>t.id===k)||{}).color||TB_BUILTIN[k]||'#9aa0a6';
