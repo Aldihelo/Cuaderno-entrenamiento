@@ -12,7 +12,7 @@ const COMP=[['diag','Diagnóstico'],['les','Lesión y lado'],['eva','Dolor (EVA)
 /* ---------- carga ---------- */
 async function loadFisRes(){if(!sb||!ME||!isPro()){FISRES={};return}try{const {data,error}=await sb.from('fisio_resumen_entrenador').select('*');if(error)throw error;FISRES={};(data||[]).forEach(r=>{FISRES[r.deportista_id]=r})}catch(e){console.warn('resumen fisio',e&&e.message);FISRES={}}}
 async function profsLoad(){if(PROFS)return PROFS;try{const {data,error}=await sb.rpc('profesionales_lista');if(error)throw error;PROFS=data||[]}catch(e){PROFS=[]}return PROFS}
-{const _al=afterLogin;afterLogin=async function(user){FISRES=null;ENTRES={};PROFS=null;await _al(user);if(ME){await loadFisRes();render()}}}
+{const _al=afterLogin;afterLogin=async function(user){FISRES=null;ENTRES={};PROFS=null;await _al(user);if(ME)await bootDo(loadFisRes)}}
 {const _rf=A.refresh;A.refresh=async(...a)=>{if(_rf)await _rf(...a);if(ME){ENTRES={};await loadFisRes();render()}}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME&&isPro())loadFisRes().then(()=>{if(P&&TAB==='inicio')render()})});
 
