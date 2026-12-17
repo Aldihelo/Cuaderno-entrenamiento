@@ -68,7 +68,7 @@ A.dAddFis=()=>{if(!P)return;const p=P;const yo=['readaptador','admin'].includes(
 /* ---------- Resumen del deportista (entrenador): lo que comparte el fisio ---------- */
 function fisCard(){if(!P||!isGestor()||FISRES===null)return '';const R=FISRES[P.id];const pac=(PACS||[]).find(x=>x.deportista_id===P.id&&x.user_id!==ME.id);
   const open=pac?`<button class="btn sm" data-a="dOpenFis" data-id="${pac.id}">Abrir en Fisioterapia</button>`:'';
-  if(!R&&!pac)return `<div class="sec card"><h3>Fisioterapia</h3><p class="small" style="margin:4px 0 10px">${esc(P.name)} no está en Fisioterapia. Añádelo y tendrá su ficha de paciente con sus mismos datos.</p><button class="btn" data-a="dAddFis">Añadir a Fisioterapia</button></div>`;
+  if(!R&&!pac)return `<div class="sec card fiscard"><h3>Fisioterapia</h3><p class="small" style="margin:4px 0 10px">${esc(P.name)} no está en Fisioterapia. Añádelo y tendrá su ficha de paciente con sus mismos datos.</p><button class="btn" data-a="dAddFis">Añadir a Fisioterapia</button></div>`;
   const D=(R&&R.datos)||{};const parts=[];
   if(D.diag)parts.push(`<div><b>Diagnóstico</b>${D.diag.fecha?` <span class="small muted">(${esc(fmtD(D.diag.fecha))})</span>`:''}<p style="white-space:pre-wrap;margin:4px 0 0">${esc(D.diag.txt)}</p></div>`);
   if(D.les)parts.push(`<div><b>Lesión</b>: ${esc(D.les.nombre)}${D.les.lado?' · '+esc((LADO.find(x=>x[0]===D.les.lado)||[])[1]||''):''}</div>`);
@@ -77,7 +77,7 @@ function fisCard(){if(!P||!isGestor()||FISRES===null)return '';const R=FISRES[P.
     if(D.eva.length>1)AFTER.push(()=>{const el=$('#fisEvaEnt');if(el)lineChart(el,[{name:'Dolor (EVA)',unit:'/10',color:'var(--red)',pts:D.eva.map(([k,v])=>[+pd(k),v])}])})}
   if(D.obj&&D.obj.length)parts.push(`<div><b>Objetivos de fisioterapia</b><ul class="small" style="margin:4px 0 0;padding-left:18px">${D.obj.slice(-8).map(o=>`<li>${o.ok?'✓ ':''}${esc(o.txt)} <span class="muted">(${esc(fmtD(o.fecha))})</span></li>`).join('')}</ul></div>`);
   if(D.tests&&D.tests.length)parts.push(`<div class="scroll"><table class="t"><thead><tr><th>Fecha</th><th>Test</th><th>Lado</th><th>Resultado</th></tr></thead><tbody>${D.tests.slice(0,12).map(t=>`<tr><td>${esc(fmtD(t.fecha))}</td><td>${esc(t.nombre)}</td><td>${esc((LADO.find(x=>x[0]===t.lado)||[])[1]||'')}</td><td>${esc(t.res)}</td></tr>`).join('')}</tbody></table></div>`);
-  return `<div class="sec card"><div class="row sp"><h3>Fisioterapia</h3>${open}</div><p class="small muted" style="margin:4px 0 8px">Lo que comparte su fisioterapeuta${D.fisio?` (${esc(D.fisio)})`:''}${R&&R.actualizado?` · actualizado el ${esc(fmtD(fd(new Date(R.actualizado))))}`:''}.</p>
+  return `<div class="sec card fiscard"><div class="row sp"><h3>Fisioterapia</h3>${open}</div><p class="small muted" style="margin:4px 0 8px">Lo que comparte su fisioterapeuta${D.fisio?` (${esc(D.fisio)})`:''}${R&&R.actualizado?` · actualizado el ${esc(fmtD(fd(new Date(R.actualizado))))}`:''}.</p>
    ${parts.length?`<div style="display:grid;gap:10px">${parts.join('')}</div>`:'<p class="small muted" style="margin:0">Su fisioterapeuta aún no ha compartido nada.</p>'}</div>`}
 {const _vi=V.inicio;V.inicio=()=>{const h=_vi();try{return h+fisCard()}catch(e){console.error(e);return h}}}
 
@@ -87,3 +87,7 @@ function fisCard(){if(!P||!isGestor()||FISRES===null)return '';const R=FISRES[P.
   return out.sort((a,b)=>b.ts-a.ts)}}
 {const _ng=A.notifGo;A.notifGo=d=>{const k=String(d.k||'');if(!k.startsWith('pend:'))return _ng(d);if(typeof markRead==='function')markRead([k]);const pn=$('#notifPanel');if(pn)pn.hidden=true;A.modo({v:'ent'});go('usuarios')}}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.coach)return;const p=S.profiles&&S.profiles[t.dataset.coach];if(p&&p.pendienteEntrenador){p.pendienteEntrenador=false;touch(p.id);flush()}});
+
+/* ---------- color: todo el apartado de Fisioterapia en azul verdoso (css/v4.css, body.modo-fis) ---------- */
+const enFis=()=>!!(typeof GUEST!=='undefined'&&GUEST)||(!!ME&&MODO==='fis'&&!(typeof HOME!=='undefined'&&HOME)&&(isFisRole()||REALROL==='deportista'));
+{const _r=render;render=function(){_r();try{document.body.classList.toggle('modo-fis',enFis())}catch(e){}}}
