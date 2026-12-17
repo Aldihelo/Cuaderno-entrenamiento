@@ -11,7 +11,7 @@
 
 let TESTS=[],LESIONES=[],LDRAFT=null;
 const LADOS={'':'Sin lado','izq':'Izquierdo','der':'Derecho'};
-async function loadCat(){if(!sb||!ME)return;try{const [t,l]=await Promise.all([sb.from('tests').select('*').order('nombre'),sb.from('lesiones').select('*').order('nombre')]);
+async function loadCat(){if(!sb||!ME)return;try{const own=q=>isPro()?q.eq('propietario',ME.id):q;const [t,l]=await Promise.all([own(sb.from('tests').select('*')).order('nombre'),own(sb.from('lesiones').select('*')).order('nombre')]);
   if(t.error)throw t.error;if(l.error)throw l.error;TESTS=(t.data||[]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));LESIONES=(l.data||[]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}catch(e){console.error(e);TESTS=TESTS||[];LESIONES=LESIONES||[]}}
 {const _al=afterLogin;afterLogin=async function(user){await _al(user);await loadCat();render()}}
 {const _rf=A.refresh;A.refresh=async(...a)=>{await _rf(...a);await loadCat();render()}}
@@ -31,7 +31,7 @@ const fN=v=>N(v)==null?'—':esc(r1(N(v)));
 const meter=pct=>`<span class="meter" title="${Math.round(pct)} %"><i style="width:${Math.round(pct)}%"></i></span><b class="small">${Math.round(pct)} %</b>`;
 
 /* ---------- Repositorio: pestañas Ejercicios · Tests · Lesiones ---------- */
-{const _rv=V.repositorio;V.repositorio=()=>{const tab=P.ui.repoTab||'ej';const adm=isAdmin();
+{const _rv=V.repositorio;V.repositorio=()=>{const tab=RUI().repoTab||'ej';const adm=isPro();
   const chips=`<div class="sec chips"><button class="chip ${tab==='ej'?'on':''}" data-a="repoTab" data-v="ej">Ejercicios<small>${REPO.length}</small></button><button class="chip ${tab==='tests'?'on':''}" data-a="repoTab" data-v="tests">Tests<small>${TESTS.length}</small></button><button class="chip ${tab==='les'?'on':''}" data-a="repoTab" data-v="les">Lesiones<small>${LESIONES.length}</small></button></div>`;
   if(tab==='ej'){const h=_rv();const k=h.indexOf('</p>');return h.replace('<h1>Repositorio de ejercicios</h1>','<h1>Repositorio</h1>').replace(/^([\s\S]*?<\/p>)/,`$1${chips}`)}
   if(tab==='tests'){const rows=TESTS.map(t=>`<tr><td><b>${esc(t.nombre)}</b>${t.descripcion?`<div class="small muted" style="white-space:pre-wrap;max-width:36em">${esc(t.descripcion.slice(0,220))}</div>`:''}</td><td>${esc(t.unidad||'—')}</td><td>${t.bilateral?'Sí (izq./der. + LSI)':'No'}</td><td>${t.mejor==='menor'?'Menor':'Mayor'}</td><td style="white-space:nowrap">${adm?`<button class="btn sm" data-a="testEdit" data-id="${t.id}">Editar</button><button class="btn sm ghost" data-a="testDel" data-id="${t.id}" aria-label="Eliminar ${esc(t.nombre)}">✕</button>`:''}</td></tr>`).join('');
@@ -43,7 +43,7 @@ const meter=pct=>`<span class="meter" title="${Math.round(pct)} %"><i style="wid
   return `<h1>Repositorio</h1><p class="lead">Lesiones con su protocolo de readaptación: fases, objetivos de cada fase (cumplido/no cumplido o graduales con meta) y tests. Al asignar una lesión a un deportista (Programación › Objetivos) se copia su protocolo.</p>${chips}
    ${adm?'<div class="sec row"><button class="btn pri" data-a="lesEdit">+ Nueva lesión</button></div>':''}
    <div class="sec scroll"><table class="t"><thead><tr><th>Lesión</th><th>Fases</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="3" class="muted" style="padding:16px">Aún no hay lesiones.</td></tr>'}</tbody></table></div>`}}
-A.repoTab=d=>{P.ui.repoTab=d.v;if(d.v!=='les')LDRAFT=null;uiSave();render()};
+A.repoTab=d=>{RUI().repoTab=d.v;if(d.v!=='les')LDRAFT=null;uiSave();render()};
 
 /* tests: alta y edición */
 A.testEdit=d=>{const t=d.id?testById(d.id):{nombre:'',unidad:'',bilateral:false,mejor:'mayor',descripcion:''};if(!t)return;

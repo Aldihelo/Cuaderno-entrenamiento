@@ -55,3 +55,17 @@
 .fcd:focus-visible{outline:2px solid var(--gold-hi);outline-offset:1px}
 tr.nuevo td{background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .cap{text-transform:capitalize}
+/* v5.01: pantalla de inicio (Entrenamiento / Fisioterapia), botón de inicio y biblioteca propia */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.hcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;background:#2e2f35;border:1px solid #3b3c43;border-radius:18px;padding:22px;min-height:44px}
+.hcard:hover{border-color:var(--hc)}.hcard:focus-visible{outline:2px solid var(--hc);outline-offset:2px}
+.hcard[disabled]{opacity:.55;cursor:wait}
+.hcard .hico{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:#1d1e22;color:var(--hc)}
+.hcard .hico .ic{width:26px;height:26px}
+.hcard .ht{font-size:22px;font-weight:800;color:var(--ink,#f3f1ea)}
+.hcard .hl{font-size:14px;line-height:1.5;color:#c9cad0}
+.hcard .hgo{font-weight:700;font-size:14px;color:var(--hc)}
+.modal .hcard .ht{font-size:17px}
+#homeBtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+#homeBtn .ic{width:20px;height:20px}
+.bibbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#2a2b31;border:1px solid #3b3c43;border-radius:12px;padding:10px 14px}

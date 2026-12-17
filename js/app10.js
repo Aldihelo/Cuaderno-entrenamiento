@@ -6,11 +6,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('#menuBtn'),m=$('
   if(b){const open=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
   if(!e.target.closest('#topMenu')||e.target.closest('button')){if(!m.hidden){m.hidden=true;$('#menuBtn')?.setAttribute('aria-expanded','false')}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('#topMenu');if(m&&!m.hidden){m.hidden=true;$('#menuBtn')?.focus()}}});
-function menuUI(){const mb=$('#menuBtn');if(mb)mb.style.display=ME?'':'none';const rp=$('#repoBtn');if(rp)rp.style.display=ME&&isAdmin()?'':'none'}
+/* v5.01: cada profesional tiene su biblioteca (ejercicios, test y lesiones con propietario); el estado de la vista del repositorio
+   vive en RUI() para que funcione también sin perfil de entrenamiento (fisioterapeutas) */
+const isPro=()=>!!ME&&['admin','entrenador','readaptador','fisioterapeuta'].includes(typeof REALROL==='undefined'?'':REALROL);
+let FUI={};const RUI=()=>P&&P.ui?P.ui:FUI;
+function menuUI(){const mb=$('#menuBtn');if(mb)mb.style.display=ME?'':'none';const rp=$('#repoBtn');if(rp)rp.style.display=ME&&(isAdmin()||isPro())&&!(typeof ASATH!=='undefined'&&ASATH)?'':'none'}
 
 /* ---------- repositorio de ejercicios (tabla «ejercicios»; solo el administrador edita) ---------- */
 let REPO=[];
-async function loadRepo(){if(!sb||!ME)return;try{const {data,error}=await sb.from('ejercicios').select('*').order('nombre');if(error)throw error;REPO=(data||[]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}catch(e){console.error(e);REPO=[]}}
+async function loadRepo(){if(!sb||!ME)return;try{let q=sb.from('ejercicios').select('*');if(isPro())q=q.eq('propietario',ME.id);const {data,error}=await q.order('nombre');if(error)throw error;REPO=(data||[]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}catch(e){console.error(e);REPO=[]}}
 const repoFind=name=>{const k=nk(name||'');return k?REPO.find(r=>nk(r.nombre)===k):null};
 function ytId(u){u=String(u||'').trim();let m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:null}
 function videoModal(r){const id=ytId(r.video);const vm=String(r.video||'').match(/vimeo\.com\/(\d+)/);
@@ -23,12 +27,12 @@ A.go=d=>{if(d.v)go(d.v)};
 A.repoVideo=d=>{const r=REPO.find(x=>x.id===d.id);if(r)videoModal(r)};
 
 TABS.push(['repositorio','Repositorio de ejercicios']);
-V.repositorio=()=>{const q=P.ui.repoQ||'';
+V.repositorio=()=>{const q=RUI().repoQ||'';
   const rows=REPO.map(r=>`<tr data-rname="${esc(nk(r.nombre+' '+r.descripcion))}"><td><input class="ti w" style="font-weight:700" data-repo="${r.id}" data-f="nombre" value="${esc(r.nombre)}"></td>
    <td><textarea class="ti" style="min-width:16em;min-height:40px" data-repo="${r.id}" data-f="descripcion" placeholder="Técnica, claves, variantes…">${esc(r.descripcion)}</textarea></td>
    <td><input class="ti" style="min-width:14em" type="url" data-repo="${r.id}" data-f="video" value="${esc(r.video)}" placeholder="https://youtu.be/…"></td>
    <td style="white-space:nowrap">${vidBtn(r)}<button class="btn sm ghost" data-a="repoDel" data-id="${r.id}" aria-label="Eliminar ${esc(r.nombre)}">✕</button></td></tr>`).join('');
-  return `<h1>Repositorio de ejercicios</h1><p class="lead">Tu biblioteca de ejercicios: nombre, descripción y vídeo (YouTube, Vimeo u otro enlace). Es común a todos los deportistas: en el microciclo puedes buscarlos y los deportistas verán el vídeo al registrar la sesión.</p>
+  return `<h1>Repositorio de ejercicios</h1><p class="lead">Tu biblioteca de ejercicios: nombre, descripción y vídeo (YouTube, Vimeo u otro enlace). Es tuya: en el microciclo puedes buscarlos y tus deportistas y pacientes verán el vídeo.</p>
   <div class="sec card"><h3>Nuevo ejercicio</h3><div class="row" style="margin-top:10px;align-items:end">
    <label class="f" style="flex:1 1 200px">Nombre<input class="inp" id="rpN" placeholder="Press banca"></label>
    <label class="f" style="flex:2 1 260px">Descripción<input class="inp" id="rpD" placeholder="Opcional"></label>
@@ -37,7 +41,7 @@ V.repositorio=()=>{const q=P.ui.repoQ||'';
   <div class="sec row sp"><label class="f" style="flex:1 1 260px">Buscar<input class="inp" id="repoQ" type="search" value="${esc(q)}" placeholder="Nombre o descripción…"></label><span class="small muted">${REPO.length} ejercicio${REPO.length===1?'':'s'}</span></div>
   <div class="sec scroll"><table class="t"><thead><tr><th>Nombre</th><th>Descripción</th><th>Vídeo</th><th></th></tr></thead><tbody id="repoBody">${rows||'<tr><td colspan="4" class="muted" style="padding:16px">Aún no hay ejercicios. Añade el primero arriba o desde el microciclo.</td></tr>'}</tbody></table></div>`};
 function repoFilter(q){const k=nk(q||'');document.querySelectorAll('#repoBody tr[data-rname]').forEach(tr=>{tr.style.display=!k||tr.dataset.rname.includes(k)?'':'none'})}
-document.addEventListener('input',e=>{if(e.target.id==='repoQ'){P.ui.repoQ=e.target.value;repoFilter(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.id==='repoQ'){RUI().repoQ=e.target.value;repoFilter(e.target.value)}});
 async function repoInsert(o){const row={id:newPid(),nombre:o.nombre.trim(),descripcion:(o.descripcion||'').trim(),video:(o.video||'').trim()};
   if(!row.nombre)return 'Escribe el nombre.';if(repoFind(row.nombre))return 'Ya existe un ejercicio con ese nombre.';
   const {error}=await sb.from('ejercicios').insert(row);if(error)return /duplicate|unique/i.test(error.message)?'Ya existe un ejercicio con ese nombre.':'No se pudo guardar: '+error.message;
