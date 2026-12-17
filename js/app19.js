@@ -13,7 +13,7 @@ let TESTS=[],LESIONES=[],LDRAFT=null;
 const LADOS={'':'Sin lado','izq':'Izquierdo','der':'Derecho'};
 async function loadCat(){if(!sb||!ME)return;try{const own=q=>isPro()?q.eq('propietario',ME.id):q;const [t,l]=await Promise.all([own(sb.from('tests').select('*')).order('nombre'),own(sb.from('lesiones').select('*')).order('nombre')]);
   if(t.error)throw t.error;if(l.error)throw l.error;TESTS=(t.data||[]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));LESIONES=(l.data||[]).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))}catch(e){console.error(e);TESTS=TESTS||[];LESIONES=LESIONES||[]}}
-{const _al=afterLogin;afterLogin=async function(user){await _al(user);await loadCat();render()}}
+{const _al=afterLogin;afterLogin=async function(user){await _al(user);await bootDo(loadCat)}}
 {const _rf=A.refresh;A.refresh=async(...a)=>{await _rf(...a);await loadCat();render()}}
 const testById=id=>TESTS.find(t=>t.id===id)||null;
 const lsiOf=(r,lado)=>{const i=N(r?.izq),d=N(r?.der);if(i==null||d==null||!i||!d)return null;if(lado==='izq')return i/d*100;if(lado==='der')return d/i*100;return Math.min(i,d)/Math.max(i,d)*100};
