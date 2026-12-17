@@ -263,6 +263,13 @@ Lista con la lesión y el diagnóstico, el último tratamiento, el último dolor
 - **Evolución**: compara la primera y la última medición de cada prueba (mismo movimiento, posición y lado) con su cambio y gráfica, los resultados de los test ortopédicos y el **estado del paciente** y el dolor con cada tratamiento.
 - Todo se **guarda solo** al cambiarlo (verás «Guardando…» y «Guardado»).
 
+### Paciente que también entrena (desde la v5.02)
+Una persona puede estar en Fisioterapia y en Entrenamiento **sin duplicar sus datos**: su ficha de paciente y su perfil de entrenamiento quedan enlazados y comparten nombre, correo y cuenta (si se cambia el nombre o el correo en una, cambia en la otra).
+- **Desde la ficha del paciente** (Resumen): **«Añadir a Entrenamiento»** pregunta quién será su entrenador: **«Yo»** (si eres readaptador o administrador), **«Que el administrador le asigne uno»** (le llega un aviso en la campana; mientras tanto el perfil queda a su nombre) o **«Elegir de la lista»** (entrenadores, readaptadores y administrador). Si ya tenía perfil de entrenamiento con su correo o su cuenta, se enlaza ese, sin cambiarle el entrenador.
+- **Desde el Resumen del deportista** (entrenador): la tarjeta **Fisioterapia** tiene **«Añadir a Fisioterapia»**, que pregunta su fisioterapeuta (**«Yo»** si eres readaptador o administrador, o uno de la lista). El fisioterapeuta verá un aviso para **registrar el consentimiento informado** del paciente.
+- **Qué ve el entrenador**: solo lo que el fisioterapeuta marque en **«Compartir con el entrenador»** (en el Resumen del paciente): diagnóstico, lesión y lado, dolor (EVA) de cada día, resultados de los test de la valoración, objetivos del calendario e **indicaciones para el entrenador** (texto libre). La anamnesis y el resto de la historia clínica nunca se comparten. Aparece en la tarjeta **Fisioterapia** del Resumen del deportista.
+- **Qué ve el fisioterapeuta**: la tarjeta **Entrenamiento** del Resumen del paciente, con su entrenador, las sesiones y la carga (RPE × minutos) de las cuatro últimas semanas y el último registro de bienestar. Si también lleva su entrenamiento, **«Abrir en Entrenamiento»** (y, desde allí, «Abrir en Fisioterapia») cambia de apartado.
+
 ### Para el paciente: Mis ejercicios
 Ves las sesiones que te ha compartido tu fisioterapeuta. Marca cada ejercicio hecho (y, si quieres, las series y repeticiones), anota el dolor al terminar y un comentario, y pulsa **«Completar sesión»**: a tu fisioterapeuta le llega un aviso. Con el enlace no hace falta registrarse; si te creas una cuenta con el correo que tiene tu fisioterapeuta, verás tus ejercicios al entrar.
 
