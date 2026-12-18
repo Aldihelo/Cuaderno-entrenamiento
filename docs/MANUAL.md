@@ -81,7 +81,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 ### En el móvil (desde la v5.05)
 En pantallas estrechas el registro se adapta para que no se corte nada:
-- Cada ejercicio ocupa una fila: el nombre y, debajo, **la pauta en dorado** (intensidad, %PV y C.E.) y **lo real estimado en gris**. A la derecha, solo las casillas que apuntas (reps, segundos o kg).
+- Cada ejercicio ocupa una fila: el nombre y, debajo, **la pauta en dorado** (intensidad, %PV y la batería del C.E.) y **lo real estimado en gris**. Desde la v5.06 la batería también sale aquí; la pérdida de velocidad estimada se ve pulsando la batería dentro del panel. A la derecha, solo las casillas que apuntas (reps, segundos o kg).
 - **Pulsa el nombre del ejercicio** y se abre un panel abajo con casillas grandes y botones **− / +** (1 repetición, 5 segundos o 2,5 kg), las series (**Todas, S1, S2…**), «Hecho», el vídeo, «✎ Cambiar ejercicio» y «Quitar». Con **«Siguiente ›»** pasas al siguiente ejercicio de la sesión; en el último, «Cerrar». Para cerrarlo también puedes pulsar fuera.
 - El bienestar ya guardado se ve en una línea con su color y la recomendación; púlsalo para verlo entero o cambiarlo.
 - La cabecera va en una línea (el menú es ☰), los textos de introducción de cada pantalla no se muestran y en las ventanas los botones están siempre a la vista.
