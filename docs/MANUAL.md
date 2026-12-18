@@ -79,6 +79,13 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 **Plan en PDF**: en Entrenamiento, «📄 Plan de la semana en PDF» abre la impresión de la semana del día elegido; elige «Guardar como PDF».
 
+### En el móvil (desde la v5.05)
+En pantallas estrechas el registro se adapta para que no se corte nada:
+- Cada ejercicio ocupa una fila: el nombre y, debajo, **la pauta en dorado** (intensidad, %PV y C.E.) y **lo real estimado en gris**. A la derecha, solo las casillas que apuntas (reps, segundos o kg).
+- **Pulsa el nombre del ejercicio** y se abre un panel abajo con casillas grandes y botones **− / +** (1 repetición, 5 segundos o 2,5 kg), las series (**Todas, S1, S2…**), «Hecho», el vídeo, «✎ Cambiar ejercicio» y «Quitar». Con **«Siguiente ›»** pasas al siguiente ejercicio de la sesión; en el último, «Cerrar». Para cerrarlo también puedes pulsar fuera.
+- El bienestar ya guardado se ve en una línea con su color y la recomendación; púlsalo para verlo entero o cambiarlo.
+- La cabecera va en una línea (el menú es ☰), los textos de introducción de cada pantalla no se muestran y en las ventanas los botones están siempre a la vista.
+
 ### Evolución
 Cada apartado aparece plegado: pulsa su título para desplegarlo. Puedes ver tu evolución (fuerza, resistencia, bienestar, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos. Tu entrenador elige qué apartados te aparecen.
 
@@ -131,6 +138,8 @@ Si elige «Decidir más tarde», se lo vuelve a preguntar al entrar (o desde el 
 **Inicio**: resumen de la semana de todos: sesiones registradas, similitud con el plan, bienestar (con su semáforo frente a lo habitual), carga, km y avisos. Debajo, la **ficha** de cada uno: edad, estatura, peso, deporte, experiencia, lesión, mesociclos completados, readiness del día, últimos datos de evaluación y últimas 5 sesiones. Pulsa en un deportista para entrar en su ficha. La **ficha del deportista** se ve de uno en uno: cambia con las flechas ◀ ▶ o eligiéndolo en el desplegable.
 
 **Mis deportistas**: la lista de los deportistas que tienes asignados (cuenta, mesociclo y último entreno) con «Abrir ›» y «Archivar», y un **buscador** por nombre o correo. El administrador puede cambiar entre **«Asignados a mí»** y **«Todos los deportistas»** (también en Inicio), y tiene **«+ Añadir deportista»**: elige una cuenta registrada o crea el perfil de alguien que aún no tiene cuenta (se enlaza cuando se registre con ese correo). Lo que crea queda asignado a él.
+
+**En el móvil** (desde la v5.05): Inicio y Mis deportistas muestran cada deportista como una tarjeta con sus datos; en Mis deportistas, la cuenta es un icono (verde = enlazada; mantén el dedo o pasa el ratón para ver el correo). En el microciclo cada ejercicio se reparte en filas de casillas con su título, y en las tablas anchas (Evolución, Valoraciones, Perfiles…) la primera columna queda fija al desplazar. En el ordenador todo sigue igual.
 
 ### 3.3 Datos del deportista (Resumen de su ficha)
 Una vez rellenos, los datos se ven ordenados y sin casillas (edad, estatura, peso, IMC, deporte, experiencia, FC máx., mesociclos, lesión y dolor); pulsa **«✎ Editar»** para cambiarlos y **«✓ Hecho»** al terminar. Datos: nacimiento (mes y año), estatura, peso y fecha del peso (calcula edad e IMC), deporte practicado, experiencia, **FC máx.** (si la dejas vacía, se propone la máxima registrada) y otra información.

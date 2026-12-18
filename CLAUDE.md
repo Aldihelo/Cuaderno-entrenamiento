@@ -31,7 +31,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 41 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 42 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador) y `sw.js` (*service worker*: guarda la app, no los datos, para que abra sin conexión).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -59,6 +59,9 @@ css/v4.css            estilos de la v4.01 y v5.01 (subir/bajar dorados, plegados
                       fisioterapia: calendario, seguimiento; v5.01: pantalla de inicio, botón de inicio, barra de la biblioteca;
                       v5.02: body.modo-fis = Fisioterapia en azul verdoso, .fiscard, .tile b.largo;
                       v5.03: .aslot/.agrid/.aopt de Perfiles, .pill.ter/.dot.ter, .pgrid de Datos del paciente)
+css/v5.css            v5.05 · móvil (≤ 640 px): registro compacto (.regm, .mpau, .mreal), panel inferior (#exSheet, .xsheet),
+                      bienestar plegado (.wmin), cabecera en una línea, ventanas con botones fijos, tarjetas (.tcards), microciclo
+                      en filas (.tgrid) y primera columna fija en tablas anchas
 icon.svg              logo e icono de la app (también en manifest.webmanifest)
 js/app01.js           utilidades (fechas, N(), esc(), getP/setP), modelos (blankProfile, blankMeso…),
                       constantes (CATS, METH, OBJS, MODELS), mesociclos (curMeso, mStatus…), ciScore
@@ -160,6 +163,9 @@ js/app40.js           v5.03: Perfiles con huecos Entrenamiento/Fisioterapia y ve
 js/app41.js           v5.04: arranque rápido: envoltorio exterior de afterLogin (BOOTING, «Cargando tus datos…», render diferido,
                       espera a BOOTJOBS), precarga en paralelo de 9 consultas fijas (BOOTMEMO + proxy de sb.from solo durante el
                       arranque) y versionCheck (red de seguridad si sw.js no cambió de VERSION)
+js/app42.js           v5.05 · móvil (MOB(): matchMedia ≤ 640 px; al cruzar el límite se repinta): regTable → regTableM (B),
+                      panel inferior por ejercicio (EXP, sheetUI, A.exPan/exK/exNav/exStep/exDel/exClose; H), bienestar plegado
+                      (WOPEN), pestaña activa a la vista, body.hl (oculta p.lead), mobTables (.tcards, .tgrid)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
@@ -301,6 +307,10 @@ docs/                 MANUAL.md, PRIVACIDAD.md, auditorías
   - `app07.js` define `BOOTING`, `BOOTJOBS`, `bootJob(f)` (lanza la carga sin esperar y la apunta) y `bootDo(f)` (durante el arranque no espera; fuera de él, espera y pinta). Los envoltorios de `afterLogin` de `app10` (repositorio y microciclo automático), `app12` (entrenador), `app19`, `app20`, `app27`, `app32` y `app39` usan `bootDo`, así que esas cargas van a la vez. `loadAll` pide registros y bienestar a la vez.
   - `app41.js` es el envoltorio más exterior: pone `BOOTING`, muestra `bootSplash()`, precarga a la vez las consultas que el arranque hace siempre (usuarios ×2, preferencias, consentimientos, deportistas ×2, pacientes, fisio_ejecuciones, bibliotecas) y, mientras dura el arranque, `sb.from` devuelve un registro de la cadena (`qRec`) que, si la tabla y los filtros coinciden con una precarga, entrega esa respuesta (una sola vez); si no, ejecuta la consulta real. Las escrituras no se tocan. `render()` no pinta durante el arranque; al acabar se pinta una vez. Medido con el simulador (80 ms por consulta, CPU ×4): entrenador 1,9 → 0,5 s; administrador 1,5 → 0,4 s; fisio 1,2 → 0,3 s; cliente 1,5 → 0,4 s.
   - `sw.js`: ver la estructura de archivos. `versionCheck()` (8 s después de entrar, una vez) lee `js/app31.js?vchk=…` de la red (el service worker deja pasar `vchk`); si su `APP_VER` no es la abierta, borra las copias de otras versiones y muestra `updBan()`.
+- **v5.05 · Móvil** (`app42.js`, `css/v5.css`; nada cambia por encima de 640 px):
+  - **B · registro compacto**: `regTable` se envuelve y en el móvil devuelve `regTableM`: columnas ✓, Ejercicio y solo las de `rvOf` (reps, seg., kg); bajo el nombre, la pauta (`pautaOf`: %RM o VMP, %PV y C.E. como texto) en dorado y la estimación real (`realEst`) en gris. Mismas rutas `data-b` que la tabla de escritorio (`rvField`), series en vertical (`serBar`) y horizontal (`HSOPEN`).
+  - **H · panel inferior**: pulsar la celda del ejercicio (`td.mex`, `data-a="exPan"`) abre `#exSheet`, que se inserta como **primer hijo de `body`** para que `commit()` (que devuelve el foco al primer `[data-b]` igual del documento) lo devuelva a la casilla del panel y no a la de la tabla. Se repinta tras cada `render()` (`sheetUI`, conserva foco y desplazamiento). `EXP` = {date, si, bi, ii, k}; `exList` recorre los ejercicios de los bloques de fuerza de la sesión (no resistencia ni autoevaluación). `A.exStep` suma o resta 1 rep, 5 s o 2,5 kg partiendo del valor o del marcador. «Quitar» pide confirmación y usa `A.itDel`. Escape o el fondo lo cierran.
+  - **Resto**: bienestar ya guardado (y sin cambios retenidos) en una línea (`WOPEN`); cabecera en una línea (`#menuBtn` muestra ☰ con CSS; `.brand-sub` oculto; sin texto de marca por debajo de 380 px); pestaña activa centrada; `body.hl` oculta `main>p.lead` con perfil abierto; `.modal` con el último `.row` fijo abajo; Inicio y Mis deportistas como tarjetas (`.tcards`, `data-l` desde el `th`; la cuenta como icono `.acct`); tablas del microciclo con cabecera Tipo/Ejercicio en rejilla (`.tgrid`); tablas anchas en `.scroll` con la primera columna `sticky`; `main{overflow-x:clip}`.
 
 ### Fórmulas clave
 
@@ -348,6 +358,7 @@ Antes de proponer un cambio:
 
 | Fecha | Cambio | PR |
 |---|---|---|
+| 2026-12-18 | **v5.05**: móvil: registro de Entrenamiento compacto (pauta bajo el nombre y solo las casillas que se apuntan) y panel inferior por ejercicio con − / +, series y «Siguiente ›»; cabecera en una línea, ventanas con botones fijos, bienestar plegado, Inicio y Mis deportistas en tarjetas, microciclo en filas y primera columna fija en tablas anchas. En el ordenador, sin cambios. | PR #24 |
 | 2026-12-18 | **v5.04**: arranque más rápido (consultas a la vez, una sola pintada con «Cargando…») y la app abre al instante con la versión guardada (service worker con una copia completa por versión y aviso «Actualizar»). | PR #23 |
 | 2026-12-17 | **v5.03**: Perfiles con huecos de entrenamiento y fisioterapia y ventana «Asignar» (un readaptador para todo o entrenador y fisio); terapia activa dentro del entrenamiento cuando son distintos (y sin terapia activa si es el mismo profesional); el fisio ve lo programado; Vista paciente; dosis completa por paciente; ficha con apellidos, nacimiento, sexo, DNI/NIE, teléfono, profesión, deporte y nº de historia; política de privacidad 2026-12-17. | PR #22 (SQL `20261217_18` aplicado) |
 | 2026-12-17 | **v5.02**: paciente que también entrena sin duplicar datos: «Añadir a Entrenamiento» (yo, el administrador o uno de la lista) y «Añadir a Fisioterapia»; el fisio elige qué comparte con el entrenador y ve un resumen de su entrenamiento; aviso al administrador para asignar entrenador; el apartado de Fisioterapia, en azul verdoso; los textos largos de las cifras ya no se salen de su recuadro. | PR #21 (SQL `20261217_17` aplicado) |
