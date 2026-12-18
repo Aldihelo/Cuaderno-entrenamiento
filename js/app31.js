@@ -7,8 +7,9 @@
    - «Crear mi entrenamiento» también para los entrenadores (su propio perfil, asignado a sí mismos). */
 
 /* ---------- versión y novedades ---------- */
-const APP_VER='5.06';
+const APP_VER='5.07';
 const NOVEDADES=[
+  {v:'5.07',ts:'2026-12-18T05:30:00+01:00',items:['En Fisioterapia, el logo de la cabecera y el icono de la pestaña del navegador también pasan al azul verdoso del apartado']},
   {v:'5.06',ts:'2026-12-18T04:50:00+01:00',items:['En el móvil vuelve la batería del C.E. bajo el nombre de cada ejercicio del registro; pulsando el ejercicio se abre el panel, donde la batería da la pérdida de velocidad estimada']},
   {v:'5.05',ts:'2026-12-18T02:25:00+01:00',items:['En el móvil, el registro de Entrenamiento se ve entero: cada ejercicio con su pauta en dorado debajo del nombre y solo las casillas que se apuntan (reps, segundos, kg)','Al pulsar un ejercicio se abre un panel abajo con casillas grandes, botones − y +, las series, el vídeo y «‹ Anterior / Siguiente ›»','Cabecera en una sola línea, ventanas con los botones siempre a la vista, bienestar guardado en una línea, Inicio y Mis deportistas en tarjetas, microciclo en filas de casillas y la primera columna fija en las tablas anchas. En el ordenador no cambia nada']},
   {v:'5.04',ts:'2026-12-18T01:20:00+01:00',items:['La app arranca más rápido: pide a la vez los datos que antes pedía uno detrás de otro y pinta la pantalla una sola vez, con un «Cargando…» mientras tanto','Abre al instante con la versión guardada en el dispositivo; cuando hay una nueva, se descarga entera en segundo plano y sale el aviso «Actualizar»']},
