@@ -90,5 +90,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.datase
 
 /* ---------- color: todo el apartado de Fisioterapia en azul verdoso (css/v4.css, body.modo-fis) ---------- */
 const enFis=()=>!!(typeof GUEST!=='undefined'&&GUEST)||(!!ME&&MODO==='fis'&&!(typeof HOME!=='undefined'&&HOME)&&(isFisRole()||REALROL==='deportista'));
-{const _r=render;render=function(){_r();try{document.body.classList.toggle('modo-fis',enFis())}catch(e){}
+/* v5.06: el logo y el icono de la pestaña también, con icon-fis.svg (mismo dibujo en azul verdoso) */
+function logoFis(on){const src=on?'icon-fis.svg':'icon.svg';document.querySelectorAll('.brand-logo').forEach(i=>{if(i.getAttribute('src')!==src)i.setAttribute('src',src)});
+  const f=document.querySelector('link[rel="icon"]');if(f&&f.getAttribute('href')!==src)f.setAttribute('href',src)}
+{const _r=render;render=function(){_r();try{const on=enFis();document.body.classList.toggle('modo-fis',on);logoFis(on)}catch(e){}
   document.querySelectorAll('#main .tile b').forEach(b=>{b.classList.toggle('largo',b.textContent.trim().length>12)})}}
