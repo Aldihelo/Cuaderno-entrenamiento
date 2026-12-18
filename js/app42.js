@@ -23,7 +23,9 @@ function pautaOf(it,bl,kk,date){const act=bl.cat==='activacion'||it.role==='act'
   if(filled(iv))g.push({k:vmp?'VMP':'%RM',v:fmtN(iv)+(vmp?' m/s':' %')});if(filled(pv))g.push({k:'%PV',v:fmtN(pv)+' %'});if(c&&c.P!=null)g.push({k:'C.E.',v:ceBat(c.done,c.P,limbOf(it)),html:true,t:`${c.done!=null?fmtN(r1(Math.max(0,Math.min(c.P,c.done)))):'?'} de ${c.P}`});
   if(est){r.push(`≈ ${fmtN(r1(est.pct))} %RM`);if(est.P!=null&&est.d!=null)r.push(`hecho ${fmtN(r1(Math.min(est.d,est.P)))} de ${est.P}`);if(est.pv)r.push(`PV ${est.pv}`)}
   return {g,r}}
-const pautaLine=p=>p.g.length?`<div class="mpau">${p.g.map(x=>`<span>${x.k==='%RM'||x.k==='VMP'?'':`<small>${esc(x.k==='%PV'?'PV':x.k)}</small> `}${esc(x.t||x.v)}</span>`).join('<i>·</i>')}</div>`:'';
+/* en la tabla la batería no es botón: pulsar en cualquier parte del ejercicio abre el panel (allí sí se puede pulsar) */
+const batSpan=h=>String(h).replace(/^<button type="button" class="bat/,'<span class="bat').replace(/ data-a="batInfo"/,'').replace(/<\/button>$/,'</span>');
+const pautaLine=p=>p.g.length?`<div class="mpau">${p.g.map(x=>`<span>${x.k==='%RM'||x.k==='VMP'?'':`<small>${esc(x.k==='%PV'?'PV':x.k)}</small> `}${x.html?batSpan(x.v):esc(x.v)}</span>`).join('<i>·</i>')}</div>`:'';
 const realLine=p=>p.r.length?`<div class="mreal">${p.r.map(esc).join(' · ')}</div>`:'';
 
 /* ---------- B · tabla compacta ---------- */
