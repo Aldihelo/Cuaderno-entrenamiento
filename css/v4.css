@@ -89,3 +89,7 @@ body.modo-fis tr.hoy td{background:#1d2f2c}
 .agrp{display:flex;flex-direction:column;gap:2px;margin-top:6px}.aopt{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:6px;cursor:pointer}.aopt:hover{background:var(--card2,rgba(255,255,255,.04))}
 .pill.ter{background:#173a35;color:#8fe3d4}.pill.ter.hecha{background:#1f4d45}.dot.ter{background:#5cc8b4}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px 14px;align-items:end}.pgrid .ti{width:100%}
+/* v5.04: pantalla de «Cargando…» al entrar */
+.bootsplash{display:flex;align-items:center;justify-content:center;gap:12px;min-height:40vh;color:var(--mut,#a19d94);font-size:15px}
+.bootspin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(227,176,75,.25);border-top-color:var(--gold,#e3b04b);animation:bootgira .8s linear infinite}
+@keyframes bootgira{to{transform:rotate(360deg)}}

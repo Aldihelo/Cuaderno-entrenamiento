@@ -31,7 +31,7 @@ function tiposApply(){Object.keys(ROLES).forEach(k=>{if(!ROLES_FIX.includes(k))d
   ROLES_FIX.forEach(k=>{ROLES[k]=(baseOv('rol',k)||{}).nombre||ROLES_DEF[k]});EJT_FIX.forEach(t=>{t[1]=(baseOv('ej',t[0])||{}).nombre||EJT_DEF[t[0]]});
   TIPOS.filter(t=>t.clase==='rol'&&!isBase(t)).forEach(t=>{ROLES[t.id]=t.nombre})}
 async function tiposLoad(){if(!sb||!ME)return;try{const {data,error}=await sb.from('tipos').select('*').order('orden');if(error)throw error;TIPOS=data||[]}catch(e){console.warn('tipos',e&&e.message);TIPOS=[]}tiposApply()}
-{const _al=afterLogin;afterLogin=async function(user){await _al(user);await tiposLoad();render()}}
+{const _al=afterLogin;afterLogin=async function(user){await _al(user);await bootDo(tiposLoad)}}
 {const _rf=A.refresh;if(_rf)A.refresh=async()=>{await _rf();await tiposLoad();render()}}
 const askName=(title,label,ph)=>new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};
   modal(title,`<label class="f">${esc(label)}<input class="inp" id="anN" maxlength="60" placeholder="${esc(ph||'')}" autocomplete="off"></label><p class="small" id="anE" style="margin:0;color:var(--bad)"></p>`,

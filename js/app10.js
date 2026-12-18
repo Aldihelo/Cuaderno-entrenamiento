@@ -138,7 +138,7 @@ function wellGate(date,go){const R0=readiness(date);if(R0){go();return}
   const k=h.indexOf('<div class="small" style="font-weight:700;margin-bottom:4px">Evaluación</div>');return k<0?h:h.slice(0,k)+tag+h.slice(k)}}
 
 /* ---------- enganches con la carga de datos y el render ---------- */
-{const _al=afterLogin;afterLogin=async function(user){await _al(user);await loadRepo();if(runAutoMicro())flush();render()}}
+{const _al=afterLogin;afterLogin=async function(user){await _al(user);await bootDo(async()=>{await loadRepo();if(runAutoMicro())flush()})}}
 {const _rf=A.refresh;A.refresh=async()=>{await _rf();await loadRepo();if(runAutoMicro())flush();render()}}
 {const _r=render;render=function(){_r();menuUI()}}
 setTimeout(()=>{if(window.__app)window.__app.repo=()=>REPO},0);

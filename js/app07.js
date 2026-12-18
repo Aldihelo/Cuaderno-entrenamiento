@@ -16,9 +16,14 @@ async function saveProfile(id){const p=S.profiles[id],sv=SAVED[id];
   if(cd.length){const {error}=await sb.from('bienestar').delete().in('id',cd);if(error)throw error}
   SAVED[id]=snap}
 async function selAll(table,ids){let out=[],from=0;for(;;){const {data,error}=await sb.from(table).select('*').in('deportista_id',ids).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+/* v5.04 · arranque: durante el inicio de sesión (BOOTING) las cargas de los módulos se lanzan a la vez con bootJob y app41.js
+   espera a todas antes de pintar una sola vez */
+let BOOTING=false;const BOOTJOBS=[];
+function bootJob(f){const p=Promise.resolve().then(f).catch(e=>console.error('carga',e));if(BOOTING)BOOTJOBS.push(p);return p}
+function bootDo(f){const p=bootJob(f);return BOOTING?undefined:p.then(()=>render())}
 async function loadAll(){
   const {data:deps,error}=await sb.from('deportistas').select('*').order('creado');if(error)throw error;
-  const ids=deps.map(d=>d.id);const regs=ids.length?await selAll('registros',ids):[];const bien=ids.length?await selAll('bienestar',ids):[];
+  const ids=deps.map(d=>d.id);const [regs,bien]=ids.length?await Promise.all([selAll('registros',ids),selAll('bienestar',ids)]):[[],[]];
   const prof={};deps.forEach(d=>{prof[d.id]={...blankProfile(d.nombre),...(d.datos||{}),id:d.id,name:d.nombre,email:d.email||'',linked:!!d.user_id,log:{},ci:[],ui:{}}});
   regs.forEach(r=>{if(prof[r.deportista_id])prof[r.deportista_id].log[r.fecha]=r.datos});
   bien.forEach(b=>{const p=prof[b.deportista_id];if(p)p.ci.push({...b.datos,id:b.id})});
