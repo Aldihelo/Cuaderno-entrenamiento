@@ -5,7 +5,7 @@
    si cambia la lista de archivos de index.html, PRECACHE: el navegador ve el sw.js nuevo, descarga la versión completa y la
    app muestra «Hay una versión nueva · Actualizar». Lo que no está en la lista (p. ej. docs/MANUAL.md) va primero a la red.
    La librería de Supabase (versión fija): copia guardada y actualización en segundo plano. Los datos nunca pasan por aquí. */
-const VERSION='5.07';
+const VERSION='5.06.1'; // 5.06 con el logo de Fisioterapia: cambia la copia sin cambiar APP_VER
 const CACHE='ascendr-'+VERSION;
 const PRECACHE=['./','index.html','manifest.webmanifest','icon.svg','icon-fis.svg','css/ascendr.css','css/v3.css','css/v4.css','css/v5.css','js/app01.js','js/app02.js','js/app03.js','js/app04.js','js/app05.js','js/app06.js','js/app07.js','js/app08.js','js/app10.js','js/app11.js','js/app12.js','js/app13.js','js/app14.js','js/app15.js','js/app16.js','js/app17.js','js/app18.js','js/app19.js','js/app20.js','js/app21.js','js/app22.js','js/app23.js','js/app24.js','js/app25.js','js/app26.js','js/app27.js','js/app28.js','js/app29.js','js/app30.js','js/app31.js','js/app32.js','js/app33.js','js/app34.js','js/app35.js','js/app36.js','js/app37.js','js/app38.js','js/app39.js','js/app40.js','js/app41.js','js/app42.js','js/app09.js'];
 const WAIT=4000;
