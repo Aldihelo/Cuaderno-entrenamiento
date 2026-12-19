@@ -23,10 +23,10 @@ function rvOf(it,blk){if(it&&Array.isArray(it.rv)&&it.rv.length)return it.rv;con
 /* ---------- estimaciones con lo realizado (solo con RM estimado) ---------- */
 function pvRaw(limb,P0,pv){const T=PVT[limb]||PVT.inf;const K=[4,6,8,10,12];const f=k=>pvAt(T[k],pv)/k;let fr;
   if(P0<=4)fr=f(4);else if(P0>=12)fr=f(12);else{const lo=K.filter(k=>k<=P0).at(-1),hi=K.find(k=>k>=P0);fr=lo===hi?f(lo):f(lo)+(f(hi)-f(lo))*(P0-lo)/(hi-lo)}return fr*P0}
-function pvEstShort(limb,P0,d){if(P0==null||d==null)return '';if(d>=P0)return 'al fallo';const minPv=limb==='sup'?25:20;if(d<pvReps(limb,P0,0))return `< ${minPv} %`;
-  for(let pv=0;pv<=70;pv+=0.5){if(pvRaw(limb,P0,pv)>=d-1e-9)return `≈ ${String(Math.max(pv,minPv)).replace('.',',')} %`}return '> 60 %'}
+function pvEstShort(limb,P0,d){if(P0==null||d==null)return '';if(d>=P0)return 'al fallo';const minPv=0;if(d<pvReps(limb,P0,0))return `< 1 rep`;
+  for(let pv=0;pv<=70;pv+=0.5){if(pvRaw(limb,P0,pv)>=d-1e-9)return `≈ ${String(Math.max(pv,minPv)).replace('.',',')} %${pv<PVLOW?' (sin datos)':''}`}return '> 60 %'}
 function realEst(it,date,load,reps){const RM=it&&it.name?rmAt(it.name,date):null;const l=numLoad(load);if(!RM||l==null||l<=0)return null;
-  const pct=l/RM*100;const P0=aeReps(pct);const d=numLoad(reps);const limb=limbOf(it);
+  const pct=l/RM*100;const P0=repsPos(pct,it);const d=numLoad(reps);const limb=limbOf(it);
   return {pct,P:P0,d,pv:P0!=null&&d!=null?pvEstShort(limb,P0,Math.min(d,P0)):''}}
 
 /* ---------- tabla del registro ---------- */

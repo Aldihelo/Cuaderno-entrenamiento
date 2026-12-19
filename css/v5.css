@@ -163,3 +163,5 @@ body.modo-fis .xspau>div{background:rgba(92,200,180,.07);border-color:rgba(92,20
 @media (max-width:640px){
   .tcards td{padding:0!important;background:none!important}
 }
+/* v5.07: %PV por debajo de lo estudiado */
+input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
