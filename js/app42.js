@@ -138,7 +138,7 @@ function mobTables(){const M=$('#main');if(!M||!MOB())return;
     t.querySelectorAll('tbody tr').forEach(tr=>{const tds=[...tr.children];if(tds.length<2)return;tds.forEach((td,i)=>{if(i>0&&hs[i])td.dataset.l=hs[i].replace(/^(\S+)\s+\1\b/i,'$1');if(i===tds.length-1&&!hs[i])td.classList.add('tcact')});
       const c=ci>0&&tds[ci];if(c){const txt=c.textContent.replace(/\s+/g,' ').trim();const ok=/enlazada/.test(txt)&&!/sin enlazar/.test(txt);
         c.innerHTML=`<span class="acct${ok?' ok':''}" title="${esc(txt)}">${LINKSVG}<span>${ok?'Enlazada':'Sin cuenta'}</span></span>`;c.classList.add('tcacct');delete c.dataset.l}})});
-  if(TAB==='programacion'||TAB==='mio')M.querySelectorAll('.blk table.t').forEach(t=>{const hs=[...t.querySelectorAll('thead tr:last-child th')].map(thTxt);if(hs[0]!=='Tipo'||hs[1]!=='Ejercicio')return;
+  if(TAB==='programacion'||TAB==='mio')M.querySelectorAll('.blk table.t').forEach(t=>{const hs=[...t.querySelectorAll('thead tr:last-child th')].map(thTxt);if(!/^Tipo(logía)?$/.test(hs[0])||hs[1]!=='Ejercicio')return;
     t.classList.add('tgrid');t.querySelectorAll('tbody tr').forEach(tr=>{const tds=[...tr.children];if(tds.length<hs.length-1)return;
       tds.forEach((td,i)=>{if(hs[i])td.dataset.l=hs[i];td.classList.add(i===0?'g1':i===1?'g2':!hs[i]&&i===tds.length-1?'gact':['Intensidad','Notas','Carga'].includes(hs[i])?'g4':'g2c')})})})}
 {const _r=render;render=function(){_r();try{mobTables()}catch(e){console.error(e)}}}
