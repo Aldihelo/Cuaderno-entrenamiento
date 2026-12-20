@@ -90,7 +90,7 @@ En pantallas estrechas el registro se adapta para que no se corte nada:
 - **✎ junto al ejercicio** abre «Cambiar ejercicio» con un buscador del repositorio. El deportista solo puede elegir ejercicios del repositorio; el entrenador puede además escribir uno nuevo para esa sesión.
 - Si el entrenador añade un **test al plan después de registrar la sesión**, la sesión muestra «Test programado después de registrar la sesión» con **«+ Añadir a la sesión»**; desde ahí aparece el recuadro del test para poner el resultado.
 - Al elegir un test (**«+ Test»** en el microciclo o los test de una fase de lesión) hay un **buscador**.
-- **Nota de cada test (desde la v5.08):** debajo del resultado de cada test de la sesión hay una casilla «Nota» para apuntar lo que observes (dolor, compensaciones, sensaciones…). La escribe el entrenador; el deportista la ve debajo del resultado (salvo si el test está oculto) y sale también en Evolución › Tests, en la columna «Nota».
+- **Nota de cada test (desde la v5.07):** debajo del resultado de cada test de la sesión hay una casilla «Nota» para apuntar lo que observes (dolor, compensaciones, sensaciones…). La escribe el entrenador; el deportista la ve debajo del resultado (salvo si el test está oculto) y sale también en Evolución › Tests, en la columna «Nota».
 
 ### Evolución
 Cada apartado aparece plegado: pulsa su título para desplegarlo. Puedes ver tu evolución (fuerza, resistencia, bienestar, registros manuales y tests) con los mismos gráficos que tu entrenador, pero **solo para consultar**: no puedes añadir ni cambiar datos. Tu entrenador elige qué apartados te aparecen.
