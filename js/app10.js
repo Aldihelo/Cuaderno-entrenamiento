@@ -55,7 +55,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.
 /* buscador del repositorio desde el microciclo y alta de ejercicios nuevos */
 A.repoPick=d=>{const list=q=>{const k=nk(q||'');const L=REPO.filter(r=>!k||nk(r.nombre+' '+r.descripcion).includes(k)).slice(0,60);
     return L.map(r=>`<button class="btn" style="justify-content:flex-start;text-align:left;width:100%" data-pick="${r.id}"><span><b>${esc(r.nombre)}</b>${r.video?' <span class="small muted">▶</span>':''}${r.descripcion?`<br><span class="small muted">${esc(r.descripcion.slice(0,90))}</span>`:''}</span></button>`).join('')||'<p class="small muted" style="margin:0">Sin resultados. Escribe el nombre en la casilla del ejercicio para añadir uno nuevo.</p>'};
-  modal('Buscar en el repositorio',`<input class="inp" id="pkQ" type="search" placeholder="Escribe para buscar…" autocomplete="off"><div id="pkL" style="display:grid;gap:6px;max-height:50vh;overflow:auto">${list('')}</div>`,[{l:'Cerrar'}]);
+  modal('Buscar en el repositorio',`<input class="inp" id="pkQ" type="search" placeholder="Escribe para buscar…" autocomplete="off"><div class="plist" id="pkL" style="display:grid;gap:6px;max-height:50vh;overflow:auto">${list('')}</div>`,[{l:'Cerrar'}]);
   const box=$('#modalRoot');const q=box.querySelector('#pkQ');q.focus();q.addEventListener('input',()=>{box.querySelector('#pkL').innerHTML=list(q.value)});
   box.querySelector('#pkL').addEventListener('click',ev=>{const b=ev.target.closest('[data-pick]');if(!b)return;const r=REPO.find(x=>x.id===b.dataset.pick);box.innerHTML='';if(r)mut(()=>{getP(P,d.p).name=r.nombre})})};
 A.repoAddName=d=>{const it=getP(P,d.p);if(!it||!it.name)return;
