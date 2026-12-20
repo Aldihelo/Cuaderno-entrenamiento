@@ -19,14 +19,32 @@ function mainView(d){if(!d||!(d.blocks||[]).some(b=>b.compRef))return d;const c=
 /* índice de una pasada: id del día del plan → bloques complementarios que su sesión registrada ya lleva dentro (registros anteriores a v5.07) */
 let OCI=null;
 function oldCompIdx(){const now=performance.now();if(OCI&&OCI.P===P&&now-OCI.t<40)return OCI.o;const o={};OCI={P,t:now,o};Object.values(P.log||{}).forEach(L=>(L.sessions||[]).forEach(s=>{const id=s.planRef&&s.planRef.dayId;if(!id)return;(s.blocks||[]).forEach(b=>{if(b.compRef)(o[id]=o[id]||new Set()).add(b.compRef)})}));return o}
-function compDays(pl,idx){const d=pl.d,c=pl.m.micro[pl.w]||{};const out=[];
-  (d.compRefs||[]).forEach(cid=>{if(idx&&idx[d.id]&&idx[d.id].has(cid))return;const cp=(c.comp||[]).find(x=>x.cid===cid);
-    /* la copia del día (la deja syncComp al guardar la programación); si aún no está, se genera del bloque de la semana */
-    const b=(d.blocks||[]).find(x=>x.compRef===cid)||(cp?compCopy(cp):null);if(!b)return;const id=d.id+COMPSEP+cid;let v=VIRT.get(id);if(!v){v={};VIRT.set(id,v)}
-    Object.assign(v,{id,name:`${(cp&&cp.name)||b.name||'Complementaria'} · complementaria`,compDe:d.id,compDeName:d.name||'',compRef:cid,type:d.type,wd:d.wd,blocks:[b],tests:[]});
-    out.push({...pl,d:v,comp:true})});return out}
-{const _apd=allPlanDays;allPlanDays=function(){const r=_apd();if(PLANRAW||!P)return r;const idx=NOCOMP?null:oldCompIdx();const out=[];
-  r.forEach(pl=>{out.push({...pl,d:mainView(pl.d)});if(!NOCOMP)out.push(...compDays(pl,idx))});return out}}
+/* v5.08: el bloque complementario se coloca en días de la semana (cp.wds, 0 = lunes … 6 = domingo), haya o no sesión.
+   Antes de la v5.08 se incluía en sesiones (d.compRefs): si cp.wds no existe, sus días son los de esas sesiones. */
+function compWds(m,w,cp){if(Array.isArray(cp.wds))return cp.wds;const c=m.micro[w]||{};const o=new Set();
+  (c.days||[]).forEach((d,di)=>{if((d.compRefs||[]).includes(cp.cid))o.add(dwd(m,+w,di,d))});return [...o].sort((x,y)=>x-y)}
+/* ids de día del plan que ya tienen una sesión registrada (una pasada, 40 ms de caché) */
+let LGI=null;
+function loggedIds(){const now=performance.now();if(LGI&&LGI.P===P&&now-LGI.t<40)return LGI.o;const o=new Set();LGI={P,t:now,o};
+  Object.values(P.log||{}).forEach(L=>(L.sessions||[]).forEach(s=>{if(s.planRef&&s.planRef.dayId)o.add(s.planRef.dayId)}));return o}
+/* id de la sesión complementaria de un día: «<día principal>~<cid>» si viene de antes de la v5.08 (incluida en esa sesión
+   o ya registrada con ese id); si no, «cw~<meso>~<semana>~<cid>~<día de la semana>» */
+function compDayId(m,w,cp,wd,mains,lg){const leg=mains.find(x=>(x.d.compRefs||[]).includes(cp.cid));if(leg)return leg.d.id+COMPSEP+cp.cid;
+  const done=mains.find(x=>lg.has(x.d.id+COMPSEP+cp.cid));return done?done.d.id+COMPSEP+cp.cid:['cw',m.id,w,cp.cid,wd].join(COMPSEP)}
+function weekComps(m,w,idx,lg){const c=m.micro[w]||{};const days=c.days||[];const out=[];
+  (c.comp||[]).forEach(cp=>compWds(m,w,cp).forEach(wd=>{wd=+wd;if(!(wd>=0&&wd<=6))return;
+    const mains=days.map((d,di)=>({d,di})).filter(x=>dwd(m,+w,x.di,x.d)===wd);
+    if(idx&&mains.some(x=>idx[x.d.id]&&idx[x.d.id].has(cp.cid)))return; /* registro anterior a la v5.07 que lo lleva dentro */
+    const id=compDayId(m,w,cp,wd,mains,lg);const leg=mains.find(x=>id===x.d.id+COMPSEP+cp.cid);
+    /* la copia que dejó syncComp en la sesión (datos anteriores a la v5.08) o el bloque de la semana */
+    const b=(leg&&(leg.d.blocks||[]).find(x=>x.compRef===cp.cid))||compCopy(cp);const main=(leg||mains[0]||{}).d;
+    let v=VIRT.get(id);if(!v){v={};VIRT.set(id,v)}
+    Object.assign(v,{id,name:`${cp.name||b.name||'Complementaria'} · complementaria`,compDe:main?main.id:null,compDeName:main?(main.name||''):'',compRef:cp.cid,
+      type:cp.cat==='resistencia'?'resistencia':'fuerza',wd,blocks:[b],tests:[]});
+    out.push({m,w:+w,di:-1,d:v,date:fd(addD(wkDate(m,+w),wd)),comp:true})}));return out}
+{const _apd=allPlanDays;allPlanDays=function(){const r=_apd();if(!P)return r;if(NOCOMP)return r.map(pl=>({...pl,d:mainView(pl.d)}));
+  const idx=PLANRAW?null:oldCompIdx(),lg=loggedIds();const by=new Map();r.forEach(pl=>{const k=pl.m.id+'|'+pl.w;if(!by.has(k))by.set(k,[]);by.get(k).push(PLANRAW?pl:{...pl,d:mainView(pl.d)})});
+  const out=[];mSorted().forEach(m=>Object.keys(m.micro||{}).forEach(w=>{if(+w>=m.weeks.length)return;out.push(...(by.get(m.id+'|'+(+w))||[]),...weekComps(m,+w,idx,lg))}));return out}}
 {const _fp=findPlan;findPlan=function(ref){const r=_fp(ref);if(!r||PLANRAW)return r;return isCompId(r.d.id)?r:{...r,d:mainView(r.d)}}}
 /* la similitud semanal (y el informe) solo miran las sesiones principales; las avisos del plan, el plan tal cual */
 {const _ws=weekStats;weekStats=function(mon){const k=NOCOMP;NOCOMP=true;try{return _ws(mon)}finally{NOCOMP=k}}}
@@ -41,8 +59,8 @@ A.compLog=d=>{const L=P.log?.[d.date];const s=L&&(L.sessions||[]).find(x=>x.id==
 {const _sc=sessCard;sessCard=function(date,si,s){let h=_sc(date,si,s);
   h=h.replace(/(<button class="btn sm" data-a="compLog"[^>]*>)\+ Bloque complementario(<\/button>)/,'$1+ Sesión complementaria$2');
   /* de qué sesión es complementaria */
-  let de='';if(s.planRef&&isCompId(s.planRef.dayId)){const pl=findPlan(s.planRef);de=pl&&pl.d.compDeName}else if(s.compDe){const f=findSess(s.compDe);de=f&&f.s.name}
-  if(de){const k=h.indexOf('<div class="daybody">');if(k>=0)h=h.slice(0,k)+`<div class="small muted compde" style="margin:8px 14px 0">Complementa a «${esc(de)}» · su similitud no cuenta en la de la semana</div>`+h.slice(k)}
+  let de='',isc=false;if(s.planRef&&isCompId(s.planRef.dayId)){isc=true;const pl=findPlan(s.planRef);de=pl&&pl.d.compDeName}else if(s.compDe){isc=true;const f=findSess(s.compDe);de=f&&f.s.name}
+  if(isc){const k=h.indexOf('<div class="daybody">');if(k>=0)h=h.slice(0,k)+`<div class="small muted compde" style="margin:8px 14px 0">${de?`Complementa a «${esc(de)}»`:'Sesión complementaria'} · su similitud no cuenta en la de la semana</div>`+h.slice(k)}
   /* 1 · test programado después de registrar */
   const late=lateTests(s);if(late.length&&isAdmin()&&!ASATH){const k=h.indexOf('<div class="daybody">');
     const al=`<div class="alert" style="margin:10px 14px 0"><b>Test programado después de registrar la sesión:</b> ${late.map(t=>esc(t.nombre)).join(', ')}. <button type="button" class="btn sm" data-a="testLate" data-date="${date}" data-sid="${s.id}">+ Añadir a la sesión</button></div>`;
