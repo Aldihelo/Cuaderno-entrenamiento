@@ -51,7 +51,18 @@ const intOf=it=>it.int||'rm';
 const ctlOf=it=>it.ctl!=null?it.ctl:(it.mode==='ce'?'ce':it.mode==='vbt'?'pv':'');
 function effInt(m,w,it){const me=mainOf(m,it.name);
   return {rm:N(it.rm)!=null?N(it.rm):(me?N(me.ir&&me.ir[w]):null),vmp:N(it.vmp)!=null?N(it.vmp):(me?N(me.vel&&me.vel[w]):null),pv:N(it.pv)!=null?N(it.pv):(me?N(me.pv&&me.pv[w]):null),me}}
-const repsPos=rm=>rm==null?null:aeReps(rm);
+/* v5.07 · repeticiones posibles del C.E. según el %RM: Nuzzo et al. 2024 (Sports Med 54:303-321), tablas por ejercicio
+   del material suplementario (osf.io/s94gf, «exercise table»). Miembro superior → press banca; prensa → prensa;
+   el resto (inferior y mixto) → modelo general, como recomiendan los autores. Interpolación lineal cada 5 %;
+   por debajo del 40 %RM no se estima (sin C.E.). La autoevaluación sigue con aePct/aeReps (app11). */
+const NZ={gen:[[40,35.80],[45,30.42],[50,26.03],[55,22.46],[60,19.56],[65,17.13],[70,14.82],[75,12.38],[80,9.76],[85,7.16],[90,4.94],[95,3.28],[100,1]],
+  bp:[[40,40.80],[45,33.30],[50,27.48],[55,22.97],[60,19.47],[65,16.67],[70,14.12],[75,11.52],[80,8.83],[85,6.24],[90,4.12],[95,2.61],[100,1]],
+  lp:[[40,50.00],[45,43.09],[50,36.99],[55,31.59],[60,26.85],[65,22.69],[70,19.04],[75,15.85],[80,13.08],[85,10.70],[90,8.68],[95,7.01],[100,1]]};
+const isPrensa=nm=>/prensa|leg press/i.test(nm||'');
+function nzTab(it){const nm=(it&&(it.name||it.nombre))||'';if(isPrensa(nm))return NZ.lp;const r=typeof repoFind==='function'?repoFind(nm):null;const l=(r&&r.miembro)||(it&&it.limb)||limbGuess(nm);return l==='sup'?NZ.bp:NZ.gen}
+function posReps(pct,it){const p=N(pct);if(p==null||p<40)return null;if(p>=97.5)return 1;const T=nzTab(it);
+  for(let i=1;i<T.length;i++)if(p<=T[i][0]){const [a,x]=T[i-1],[b,y]=T[i];return Math.max(1,Math.round(x+(y-x)*(p-a)/(b-a)))}return 1}
+const repsPos=(rm,it)=>rm==null?null:posReps(rm,it);
 /* %PV → repeticiones hechas según las posibles (tabla de carácter del esfuerzo).
    «Sentadilla» = cualquier ejercicio de miembro inferior; «Press banca» = de miembro superior. */
 const LIMB_INF=/sentadilla|squat|peso muerto|deadlift|zancada|lunge|b[uú]lgara|hip thrust|gl[uú]te|prensa|leg press|salto|jump|cmj|gemelo|s[oó]leo|cu[aá]driceps|isquio|femoral|n[oó]rdic|step|pierna|rodilla|tobillo|cadera|aductor|abductor|good morning|swing|cargada|clean|arrancada|snatch|trap bar/i;
@@ -59,8 +70,13 @@ const LIMB_SUP=/press|banca|bench|remo|row|dominada|pull|jal[oó]n|curl|b[ií]ce
 const limbGuess=n=>LIMB_INF.test(n||'')?'inf':LIMB_SUP.test(n||'')?'sup':'inf';
 /* mixto (MX): miembro inferior y superior a la vez; el carácter del esfuerzo usa la tabla de miembro superior */
 const limbOf=it=>{const r=typeof repoFind==='function'?repoFind(it.name):null;const l=(r&&r.miembro)||it.limb||limbGuess(it.name);return l==='mix'?'sup':l};
-const PVT={inf:{12:[[20,6],[30,8],[40,10],[45,12]],10:[[20,6],[30,8],[45,10]],8:[[20,4],[30,6],[40,8]],6:[[20,3],[30,4],[40,6]],4:[[20,2],[30,4]]},
-  sup:{12:[[25,6],[40,8],[47.5,10],[60,12]],10:[[30,6],[47.5,8],[60,10]],8:[[25,4],[40,6],[55,8]],6:[[25,3],[30,4],[55,6]],4:[[25,2],[47.5,4]]}};
+/* v5.07: por debajo del primer dato de la tabla se añaden el 10 y el 15 % de PV (y en superior el 20 %, y el 25 % con 10 posibles)
+   con la media del % de repeticiones completadas de Rodríguez-Rosell et al. 2020 (J Strength Cond Res 34:2537-2547):
+   sentadilla 30,4 % y 39,0 %; press banca 24,4 %, 32,1 %, 39,9 % y 46,9 %. Por debajo del 10 % no hay datos: se va
+   en línea recta hacia 1 repetición con 0 % (PVLOW avisa de que es una estimación fuera de lo estudiado). */
+const PVLOW=10;
+const PVT={inf:{12:[[0,1],[10,3.6],[15,4.7],[20,6],[30,8],[40,10],[45,12]],10:[[0,1],[10,3.0],[15,3.9],[20,6],[30,8],[45,10]],8:[[0,1],[10,2.4],[15,3.1],[20,4],[30,6],[40,8]],6:[[0,1],[10,1.8],[15,2.3],[20,3],[30,4],[40,6]],4:[[0,1],[10,1.2],[15,1.6],[20,2],[30,4]]},
+  sup:{12:[[0,1],[10,2.9],[15,3.9],[20,4.8],[25,6],[40,8],[47.5,10],[60,12]],10:[[0,1],[10,2.4],[15,3.2],[20,4.0],[25,4.7],[30,6],[47.5,8],[60,10]],8:[[0,1],[10,2.0],[15,2.6],[20,3.2],[25,4],[40,6],[55,8]],6:[[0,1],[10,1.5],[15,1.9],[20,2.4],[25,3],[30,4],[55,6]],4:[[0,1],[10,1.0],[15,1.3],[20,1.6],[25,2],[47.5,4]]}};
 function pvAt(rows,pv){if(pv<=rows[0][0])return rows[0][1];for(let i=1;i<rows.length;i++)if(pv<=rows[i][0]){const [a,x]=rows[i-1],[b,y]=rows[i];return x+(y-x)*(pv-a)/(b-a)}return rows.at(-1)[1]}
 function pvReps(limb,P0,pv){P0=N(P0);pv=N(pv);if(P0==null||pv==null||P0<1)return null;const T=PVT[limb]||PVT.inf;const K=[4,6,8,10,12];const f=k=>pvAt(T[k],pv)/k;let fr;
   if(P0<=4)fr=f(4);else if(P0>=12)fr=f(12);else{const lo=K.filter(k=>k<=P0).at(-1),hi=K.find(k=>k>=P0);fr=lo===hi?f(lo):f(lo)+(f(hi)-f(lo))*(P0-lo)/(hi-lo)}
@@ -76,7 +92,7 @@ const serIdx=(it,n)=>[...Array(serN(it,n)).keys()].filter(k=>!sxOff(it,k));
 const lastOn=(it,n)=>{const a=serIdx(it,n);return a.length?a.at(-1)+1:0};
 const offTxt=(it,n)=>{const o=[...Array(serN(it,n)).keys()].filter(k=>sxOff(it,k));return o.length?'sin '+o.map(k=>'S'+(k+1)).join(', '):''};
 /* carácter del esfuerzo: hechas (posibles). Posibles = por el %RM; hechas = por el %PV (tabla) o las repeticiones escritas */
-function ceOf(it,k,E){const Pp=repsPos(N(sv(it,k,'rm',E)))??(k==null||!filled(((it.sx||[])[k]||{}).rm)?N(it.ceT):null);const pv=N(sv(it,k,'pv',E));const auto=pv!=null&&Pp!=null?pvReps(limbOf(it),Pp,pv):null;const reps=numLoad(sv(it,k,'reps',E));return {P:Pp,auto,done:reps!=null?reps:auto,pv}}
+function ceOf(it,k,E){const Pp=repsPos(N(sv(it,k,'rm',E)),it)??(k==null||!filled(((it.sx||[])[k]||{}).rm)?N(it.ceT):null);const pv=N(sv(it,k,'pv',E));const auto=pv!=null&&Pp!=null?pvReps(limbOf(it),Pp,pv):null;const reps=numLoad(sv(it,k,'reps',E));return {P:Pp,auto,done:reps!=null?reps:auto,pv}}
 /* el %PV fija las repeticiones (salvo que se hayan escrito a mano) y el modo se deduce: con %PV, VBT; sin él, C.E. */
 function syncItem(it,m,w){if(!it||it.role==='act')return;const E=effInt(m,w,it);const c=ceOf(it,null,E);
   if(c.auto!=null&&(!filled(it.reps)||String(it.reps)===String(it.repsAuto))){it.reps=String(c.auto);it.repsAuto=c.auto}
@@ -115,10 +131,10 @@ function theadFor(vars,act){return `<thead><tr>${rowCols(vars,act).map(c=>`<th${
 const ceTxt=c=>c.P!=null?`${c.done!=null?r1(c.done):'?'} de ${c.P}`:'';
 /* C.E. como batería: se llena con las repeticiones hechas sobre las posibles; al pulsarla, la pérdida de velocidad estimada */
 function pvEstTxt(limb,P0,d){P0=N(P0);d=N(d);const ml=limb==='sup'?'miembro superior':'miembro inferior';if(P0==null||d==null)return '';
-  if(d>=P0)return `Al fallo: pérdida de velocidad máxima (${ml})`;const minPv=limb==='sup'?25:20;const first=pvReps(limb,P0,0);
+  if(d>=P0)return `Al fallo: pérdida de velocidad máxima (${ml})`;const minPv=0;const first=pvReps(limb,P0,0);
   if(d<first)return `Pérdida de velocidad estimada: menos del ${minPv} % (${ml})`;
   const raw=pv=>{const T=PVT[limb]||PVT.inf;const K=[4,6,8,10,12];const f=k=>pvAt(T[k],pv)/k;let fr;if(P0<=4)fr=f(4);else if(P0>=12)fr=f(12);else{const lo=K.filter(k=>k<=P0).at(-1),hi=K.find(k=>k>=P0);fr=lo===hi?f(lo):f(lo)+(f(hi)-f(lo))*(P0-lo)/(hi-lo)}return fr*P0};
-  for(let pv=0;pv<=70;pv+=0.5){if(raw(pv)>=d-1e-9)return `Pérdida de velocidad estimada: ≈ ${String(Math.max(pv,minPv)).replace('.',',')} % (${ml})`}
+  for(let pv=0;pv<=70;pv+=0.5){if(raw(pv)>=d-1e-9)return `Pérdida de velocidad estimada: ≈ ${String(Math.max(pv,minPv)).replace('.',',')} % (${ml})${pv<PVLOW?' · por debajo del 10 % no hay datos: estimación fuera de lo estudiado':''}`}
   return `Pérdida de velocidad estimada: más del 60 % (${ml})`}
 function ceBat(done,P0,limb){P0=N(P0);if(P0==null)return '';const d=N(done)!=null?Math.max(0,Math.min(P0,N(done))):null;const f=d!=null?d/P0:0;const e=pvEstTxt(limb,P0,d);
   return `<button type="button" class="bat${f>=0.85?' hi':''}" data-a="batInfo" data-t="${esc(e)}" title="${esc(e)}" aria-label="${d!=null?r1(d):'?'} de ${P0} repeticiones posibles. ${esc(e)}"><span class="batb"><span style="width:${Math.round(f*100)}%"></span></span><span class="batn"><b>${d!=null?r1(d):'?'}</b> de ${P0}</span></button>`}
@@ -158,7 +174,7 @@ itemRow=function(m,w,ib,it,date,actBlk){
 const sxv=(it,k,key,E)=>{const s=(it.sx||[])[k]||{};if(s[key]!=null&&s[key]!=='')return s[key];return key==='rm'?E.rm:key==='vmp'?E.vmp:key==='pv'?E.pv:it[key]};
 function serTxt(it,k,E){const int=intOf(it),ctl=ctlOf(it);const p=[];const r=sxv(it,k,'reps',E);if(r)p.push(r+' reps');const l=sxv(it,k,'load',E);if(l)p.push(/kg/i.test(l)?l:l+' kg');
   const iv=int==='vmp'?sxv(it,k,'vmp',E):sxv(it,k,'rm',E);if(iv!=null&&iv!=='')p.push(int==='vmp'?String(iv).replace('.',',')+' m/s':iv+' %RM');
-  if(ctl==='pv'){const pv=sxv(it,k,'pv',E);if(pv!=null&&pv!=='')p.push('PV '+pv+' %')}if(ctl==='ce'&&E.rm!=null){const rp=repsPos(N(sxv(it,k,'rm',E)));if(rp)p.push(`C.E. ${r||'?'} de ${rp}`)}
+  if(ctl==='pv'){const pv=sxv(it,k,'pv',E);if(pv!=null&&pv!=='')p.push('PV '+pv+' %')}if(ctl==='ce'&&E.rm!=null){const rp=repsPos(N(sxv(it,k,'rm',E)),it);if(rp)p.push(`C.E. ${r||'?'} de ${rp}`)}
   const sx=((it.sx||[])[k]||{});return {t:p.join(' · ')||'—',ch:Object.values(sx).some(v=>v!=null&&v!=='')}}
 function seqHtml(b,m,w){const its=(b.items||[]).filter(i=>i.name);if(!its.length)return '';const rin=b.rIn||'',rout=b.rOut||'';const num=i=>'①②③④⑤⑥⑦⑧⑨⑩⑪⑫'[i]||(i+1)+'.';
   const R=(t,big)=>t?`<span class="rst ${big?'big':''}">⏱ ${esc(t)}${big?' <span class="small muted">'+(b.org==='horizontal'?'antes del siguiente ejercicio':'entre series')+'</span>':''}</span>`:'';
@@ -196,7 +212,7 @@ A.blkDown=d=>{const {m,w}=curMicroWeek();mut(()=>{const a=m.micro[w].days[+d.d].
 {const _lb=logBlocks;logBlocks=function(pl){const bl=_lb(pl);const m=pl.m,w=pl.w;
   bl.forEach(b=>(b.items||[]).forEach(it=>{if(it.role!=='act')syncItem(it,m,w);const E=effInt(m,w,it);const int=intOf(it);
     if(int==='rm'&&N(it.rm)==null&&E.rm!=null)it.rm=E.rm;if(int==='vmp'&&N(it.vmp)==null&&E.vmp!=null)it.vmp=E.vmp;if(N(it.pv)==null&&E.pv!=null)it.pv=E.pv;
-    it.dReps=it.reps;const pp=repsPos(N(it.rm));if(pp!=null)it.ceT=pp;it.ceE=numLoad(it.reps);
+    it.dReps=it.reps;const pp=repsPos(N(it.rm),it);if(pp!=null)it.ceT=pp;it.ceE=numLoad(it.reps);
     it.dRm=int==='rm'?N(it.rm):null;it.dVmp=int==='vmp'?N(it.vmp):null;it.dPv=N(it.pv);it.dCeE=N(it.ceE);it.dCeT=N(it.ceT)}));return bl}}
 const sxTxt=s=>[filled(s.reps)?s.reps+' reps':'',filled(s.load)?s.load+' kg':'',filled(s.rm)?s.rm+' %RM':'',filled(s.vmp)?s.vmp+' m/s':'',filled(s.pv)?'PV '+s.pv+' %':''].filter(Boolean).join(' ');
 const E0=it=>({rm:N(it.rm),vmp:N(it.vmp),pv:N(it.pv)});
@@ -237,7 +253,7 @@ const coachEd=()=>typeof canEdit==='function'?canEdit():isAdmin();
     tb.querySelectorAll('tbody tr').forEach(tr=>{const ser=tr.querySelector('input[data-b$=".dSer"]');if(!ser)return;const ib=ser.dataset.b.replace(/\.dSer$/,'');const it=getP(P,ib);if(!it)return;
       const tds=[...tr.children];if(tds.length<8)return;const [tH,tE,tP,tS,tR,tL,tI,tA]=tds;const noInt=it.role==='act';const int=bv.includes('int')?intOf(it):'';
       const n=nOf(it);const E=E0(it);const off=k!=null&&!onSer(it,k,n);if(off){outL.push(it.name||'(sin nombre)');tr.remove();return}const ds=k!=null?((it.dsx||[])[k]||{}):{};
-      const realReps=k==null?it.dReps:(filled(ds.reps)?ds.reps:it.dReps);const P0=repsPos(N(it.dRm)??N(sv(it,k,'rm',E)))??N(it.dCeT);
+      const realReps=k==null?it.dReps:(filled(ds.reps)?ds.reps:it.dReps);const P0=repsPos(N(it.dRm)??N(sv(it,k,'rm',E)),it)??N(it.dCeT);
       tP.textContent=k==null?planText(it):serPlan(it,k);
       const ti=document.createElement('td'),tp=document.createElement('td'),tc=document.createElement('td');
       if(noInt||off||(!int&&!ctlCol)){[ti,tp,tc].forEach(x=>{x.className='muted small c';x.textContent='—'})}
@@ -256,7 +272,7 @@ const coachEd=()=>typeof canEdit==='function'?canEdit():isAdmin();
       if(canSx)tA.insertAdjacentHTML('afterbegin',`<button class="btn sm ghost sxb ${hasSx(it.dsx)?'on':''}" data-a="dsxTog" data-id="${esc(it.id)}" aria-expanded="${open}" title="Ver y apuntar cada serie">${open?'▾':'▸'} series</button>`);
       tI.remove();tr.innerHTML='';[tH,tE,tP,ti].concat(ctlCol?[tp,tc]:[tp]).concat([tS,tR,tL,tA]).forEach(x=>tr.appendChild(x));
       if(canSx&&open){const rows=[...Array(Math.min(20,n)).keys()].map(kk=>{if(sxOff(it,kk))return `<tr class="sxoff"><td class="small"><b>S${kk+1}</b></td><td colspan="${ctlCol?5:3}" class="small muted">No se hace en esta serie</td></tr>`;const d=(it.dsx||[])[kk]||{};const rr=filled(d.reps)?d.reps:it.dReps;
-          return `<tr><td class="small"><b>S${kk+1}</b></td><td class="small muted">${esc(serPlan(it,kk))}</td>${ctlCol?`<td><span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.dsx.${kk}.pv" data-t="n" value="${esc(d.pv??'')}" placeholder="${esc(sv(it,kk,'pv',E)??'')}" aria-label="%PV serie ${kk+1}">%</span></td><td class="n calc">${repsPos(N(sv(it,kk,'rm',E)))!=null?ceBat(filled(rr)?numLoad(rr):null,repsPos(N(sv(it,kk,'rm',E))),limbOf(it)):'—'}</td>`:''}
+          return `<tr><td class="small"><b>S${kk+1}</b></td><td class="small muted">${esc(serPlan(it,kk))}</td>${ctlCol?`<td><span class="ce"><input class="ti" inputmode="decimal" data-b="${ib}.dsx.${kk}.pv" data-t="n" value="${esc(d.pv??'')}" placeholder="${esc(sv(it,kk,'pv',E)??'')}" aria-label="%PV serie ${kk+1}">%</span></td><td class="n calc">${repsPos(N(sv(it,kk,'rm',E)),it)!=null?ceBat(filled(rr)?numLoad(rr):null,repsPos(N(sv(it,kk,'rm',E)),it),limbOf(it)):'—'}</td>`:''}
             <td><input class="ti${filled(d.reps)?' sxset':''}" style="min-width:3.5em" data-b="${ib}.dsx.${kk}.reps" value="${esc(d.reps??'')}" placeholder="${esc(sv(it,kk,'reps',E)??it.dReps??'')}" aria-label="Repeticiones serie ${kk+1}"></td>
             <td><input class="ti nr${filled(d.load)?' sxset':''}" inputmode="decimal" data-b="${ib}.dsx.${kk}.load" data-t="n" value="${esc(d.load??'')}" placeholder="${esc(numLoad(sv(it,kk,'load',E))??it.dLoad??'')}" aria-label="Carga serie ${kk+1}"></td></tr>`}).join('');
         tr.insertAdjacentHTML('afterend',`<tr class="sxrow"><td colspan="${ncol}"><div class="sxbox"><b class="small">Series de «${esc(it.name||'ejercicio')}» · lo que dejes en blanco es lo general</b><table class="t sxt"><thead><tr><th>Serie</th><th>Planificado</th>${ctlCol?'<th>%PV</th><th class="n">C.E.</th>':''}<th>Reps</th><th>Carga kg</th></tr></thead><tbody>${rows}</tbody></table></div></td></tr>`)}});

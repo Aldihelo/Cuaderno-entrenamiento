@@ -24,7 +24,7 @@ function unProf(pa){if(!pa||!pa.deportista_id||!pa.fisio_id)return false;return 
 
 /* ---------- textos de la pauta ---------- */
 const intTxt=e=>e.int==='vmp'?(N(e.vmp)!=null?`${e.vmp} m/s`:''):(N(e.rm)!=null?`${e.rm} %RM`:'');
-function ceDe(e){if(e.int==='vmp')return null;const P0=aeReps(e.rm);if(P0==null)return null;let h=N(e.reps);if(N(e.pv)!=null&&typeof pvReps==='function'){try{const x=pvReps(limbOf({name:e.nombre||''}),P0,e.pv);if(x!=null)h=x}catch(_){}}return {h,P0}}
+function ceDe(e){if(e.int==='vmp')return null;const P0=repsPos(N(e.rm),{name:e.nombre||''});if(P0==null)return null;let h=N(e.reps);if(N(e.pv)!=null&&typeof pvReps==='function'){try{const x=pvReps(limbOf({name:e.nombre||''}),P0,e.pv);if(x!=null)h=x}catch(_){}}return {h,P0}}
 const fCeTxt=e=>{const c=ceDe(e);return c?`C.E. ${c.h!=null?c.h:'?'}(${c.P0})`:''};
 const fXvTxt=e=>{const x=e.xv||{};return [x.variante,x.lado?((LADO.find(l=>l[0]===x.lado)||[])[1]||''):'',x.contr?((FCONTR.find(c=>c[0]===x.contr)||[])[1]||''):''].filter(Boolean).join(' · ')};
 const extraTxt=e=>[intTxt(e),N(e.pv)!=null?`PV ${e.pv} %`:'',fCeTxt(e),fXvTxt(e)].filter(Boolean).join(' · ');
