@@ -86,7 +86,7 @@ function testFilter(sel){const box=$('#modalRoot');const items=[...box.querySele
 {const _r=render;render=function(){_r();try{if(TAB!=='programacion'&&TAB!=='mio')return;document.querySelectorAll('#main input[data-b$=".pv"]').forEach(i=>{const v=N(String(i.value).replace(',','.'));const low=v!=null&&v>0&&v<PVLOW;
   i.classList.toggle('pvlow',low);i.title=low?'Por debajo del 10 % de PV no hay datos: las repeticiones hechas son una estimación fuera de lo estudiado':''})}catch(e){console.error(e)}}}
 
-/* ---------- v5.08 · nota de cada test realizado (t.nota en la sesión) ----------
+/* ---------- v5.07 (sw 5.07.1) · nota de cada test realizado (t.nota en la sesión) ----------
    La escribe quien introduce los resultados; el deportista la ve debajo del resultado, salvo si el test está oculto.
    En Evolución › Tests sale la columna «Nota» (app19.js). */
 {const _sc=sessCard;sessCard=function(date,si,s){const h=_sc(date,si,s);const T=s.tests||[];if(!T.length||s.status==='skipped')return h;
