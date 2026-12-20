@@ -65,7 +65,7 @@ Tu mesociclo y semana actual, un calendario con tus sesiones (realizada, cambiad
 
 **Mi readaptación**: si tienes una lesión asignada, en tu Inicio verás la fecha de la lesión y sus hitos (operación, alta médica…), la evolución de tu dolor (escala EVA), sus fases, en cuál estás y el progreso de cada objetivo.
 
-**Bloques complementarios**: si tu entrenador ha preparado bloques complementarios para la semana, puedes añadir uno a tu sesión con «+ Bloque complementario».
+**Sesiones complementarias**: los bloques complementarios que tu entrenador coloque en un día salen ese día como una sesión aparte («… · complementaria»), que registras por separado. También puedes añadir una desde una sesión registrada con «+ Sesión complementaria».
 
 **Sesión libre o de otro día**: «+ Registrar sesión (libre o del microciclo)» permite registrar una sesión libre o cualquier otra sesión de esa semana, aunque fuera para otro día.
 
@@ -178,6 +178,7 @@ Arriba eliges **Mesociclos** u **Objetivos**.
   - **Ejercicios**: escribe el nombre en su casilla («Escribe o busca un ejercicio»; te sugiere los del repositorio) o pulsa **Buscar**. En el buscador, si el ejercicio no existe, elige **«Crear y añadir al repositorio»** o **«Usar solo aquí»** (solo para esa sesión). Si escribes uno que no está en el repositorio, aparece **«Añadir ahora»**; si no lo añades, al guardar la programación se te propondrá.
   - **Carga sugerida**: si pones un %RM y el deportista tiene un registro VBT de ese ejercicio con ese mismo %RM (por ejemplo, 60 % = 85 kg a 0,8 m/s), se propone esa carga tal cual. Si no, se calcula con su RM o RM estimado (VBT o autoevaluación), redondeada a 2,5 kg. Botón «Usar» para escribirla; si no la escribes, en Entrenamiento se propone igualmente.
   - **Bloques complementarios** (debajo de las sesiones): crea un bloque con sus ejercicios, márcalo en los días que quieras y edítalo en un solo sitio: cambia en todos esos días, salvo en las sesiones ya realizadas, que conservan la versión con la que se hicieron. En cada día el bloque aparece bloqueado (se edita en su sección).
+    - **Desde la v5.08** no se incluyen en una sesión: se colocan en **días de la semana** (L, M, X, J, V, S, D), haya o no sesión ese día, y puedes marcar varios. Cada día marcado sale en Entrenamiento como una sesión complementaria propia. Un día ya registrado no se puede quitar (sale como «realizada»).
     - **Desde la v5.07**, en Entrenamiento cada bloque complementario incluido en un día sale como **una sesión aparte** ese día («Core · complementaria»), que se registra por separado, con su RPE, duración y similitud. No cuenta en la similitud de la semana, pero su carga sí suma. En una sesión ya registrada, **«+ Sesión complementaria»** añade otra sesión aparte, no un bloque.
   - **Autoevaluación**: indica el ejercicio y el % de RM objetivo; las repeticiones se calculan solas.
   - Copiar a la semana siguiente, copiar a otra semana o traer otra semana.
@@ -242,6 +243,10 @@ Todos los apartados aparecen **plegados**; pulsa el título para desplegarlo (se
 4. **Programar tests**: en el microciclo, dentro de una sesión, «+ Test» (aparecen primero los de la fase actual y los asignados). Para un deportista sin lesión, asígnale tests desde Evolución › «Qué ve…» › «+ Asignar test».
 5. **Registrar el resultado**: en Entrenamiento, en la sesión, escribe el resultado (izquierdo y derecho si es por lado; en los test de positivo/negativo, elígelo) y pulsa «Guardar entrenamiento».
 6. **Evolución › Tests**: histórico de resultados, gráfica y LSI, y qué tests ve el deportista (ver 3.6).
+7. **Diagnóstico diferencial** (Repositorio › Diagnóstico diferencial, desde la v5.08; solo profesionales): para cada **cuadro clínico** (el síntoma con el que llega el paciente, por ejemplo «Dolor lateral de cadera»), agrupado por región, las **lesiones que se pueden confundir**, las **claves** de la historia y la exploración para distinguirlas y los **test** que ayudan, marcados como **Confirma**, **Descarta** u **Orienta** y con su valor (sensibilidad, especificidad o cociente de probabilidad). Debajo, **Fuentes y calidad de la evidencia** (revista y cuartil, diseño, herramienta de evaluación y calidad). Busca por cuadro, lesión, test o clave.
+   - **«+ Cuadro clínico»** o **Editar**: región, nombre del cuadro, nota (si pueden coexistir, cuándo derivar…), al menos dos lesiones del repositorio con sus claves y sus test, y las fuentes. Pulsa «Guardar cuadro».
+   - En la ficha de cada **lesión** sale **«Se confunde con»** y en la de cada **test**, **«Útil para diferenciar»**, con un botón para ver el cuadro.
+   - La biblioteca del administrador viene con 13 cuadros (hombro, codo, mano, columna lumbar, cadera, glúteo y muslo, rodilla, tobillo y pie) y 9 lesiones más **solo para diagnóstico** (sin fases), con sus test nuevos.
 
 ### 3.9 Clases (solo el administrador)
 Pestaña **Mis clases** (junto a «Mis deportistas»). Son sesiones para grupos que no se asignan a ningún deportista y se quedan guardadas aquí.
@@ -276,7 +281,7 @@ Lista con la lesión y el diagnóstico, el último tratamiento, el último dolor
 - **Resumen**: nombre y correo, **avisos** (cuando complete cada sesión, cuando complete todas o sin avisos), diagnóstico, próximos días del calendario, últimas valoraciones y evolución del dolor.
 - **Anamnesis**: apartados habituales (motivo de consulta, historia actual, dolor, factores que agravan y alivian, 24 h, antecedentes, medicación, pruebas, banderas rojas y amarillas, actividad, objetivos). **«+ Apartado»** añade uno, ✕ lo quita, ↑↓ lo ordena y «Recuperar apartados habituales» repone los que faltan. Arriba, la **lesión del repositorio** y el lado, con sus test recomendados.
 - **Valoración**: habilita los bloques que uses con ese paciente (**ROM**, **test ortopédicos**, **test funcionales**, **escala de Daniels**, **dinamometría** y **ejercicio**). Cada bloque admite **varias mediciones con su fecha** («+ Medición»; «Repetir» copia una medición a hoy para volver a medirla). Los test salen del repositorio (con su criterio de positivo).
-- **Diagnóstico**: fecha y texto libre.
+- **Diagnóstico**: fecha y texto libre. **Desde la v5.08**, debajo, **Diagnóstico diferencial**: elige la lesión que sospechas (sale la de la Anamnesis) y verás con cuáles se puede confundir, sus claves y los test que las diferencian; marca los test y pulsa **«Añadir los test marcados a la Valoración»** (los ortopédicos van a Test ortopédicos y los funcionales a Test funcionales, con fecha de hoy).
 - **Objetivos y tratamiento**:
   - **Calendario**: pulsa un día y anota sus **objetivos** (márcalos al cumplirlos), el **tratamiento pasivo**, las sesiones de **terapia activa** de ese día, el **dolor (EVA)** y el **estado del paciente**. «Copiar el día a otra fecha» lo repite.
   - **Terapia activa**: sesiones de ejercicios como en el microciclo (ejercicio del repositorio, series, repeticiones, carga, tiempo, descanso e indicaciones; ↑↓ para ordenar). Marca **«Compartida»** las que debe ver el paciente. **«Compartir»** crea su **enlace** (cópialo y envíaselo); vale hasta que pulses **«Revocar enlace»**.
