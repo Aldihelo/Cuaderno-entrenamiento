@@ -31,7 +31,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 43 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 44 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador) y `sw.js` (*service worker*: guarda la app, no los datos, para que abra sin conexión).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -172,6 +172,11 @@ js/app43.js           v5.07: sesiones complementarias aparte (días virtuales «
                       NOCOMP en weekStats y reportHtml, PLANRAW en planHashes, A.compLog → sesión 'extra' con compDe), test añadido
                       tarde (lateTests, A.testLate), «Cambiar ejercicio» con buscador (A.regPick; A.nameEd en log.*), buscador de test;
                       v5.07 (sw 5.07.1): nota de cada test realizado (t.nota, envoltorio de sessCard)
+                      v5.08: bloques complementarios por día de la semana (cp.wds; compWds, weekComps, compDayId, loggedIds;
+                      ids «cw~meso~semana~cid~día», o «<día>~<cid>» en datos anteriores)
+js/app44.js           v5.08: diagnóstico diferencial (tabla diferenciales → DIFS, loadDifs dentro de loadCat): pestaña del
+                      Repositorio por región y cuadro (ddView, ddCard, editor DDRAFT con data-dd), «Se confunde con» en lesDetail,
+                      «Útil para diferenciar» en testDetail, tarjeta en Fisioterapia › Diagnóstico (diagView; A.ddFisAdd → Valoración)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías
@@ -199,6 +204,7 @@ docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de 
 | `ejercicios` | biblioteca de cada profesional (v5.01: `propietario`, por defecto `auth.uid()`): nombre (único por propietario), descripción, vídeo (solo http/https), tipo (`fuerza`, `movilidad`, `activacion`, `estiramiento` o id de `tipos`), miembro (`inf`/`sup`/`mix`: mixto, usa la tabla de MS), planos (text[]: sagital, frontal, transversal) | Ver: su dueño, sus deportistas y sus pacientes (`privado.ve_biblioteca`). Crear, editar y borrar: solo el dueño, si es profesional |
 | `tests` | test de cada biblioteca (v5.01: `propietario`): nombre (único por propietario), protocolo (`descripcion`), unidad, por lado (bilateral), mejor mayor/menor; v4.01: `tipo` (ortopedico/funcional), `evalua`, `positivo`, `signos`, `validez`, `fiabilidad`, `referencia`, `resultado` (num/posneg), `complementarios` y `lesiones` (jsonb de ids de la misma biblioteca) | Como `ejercicios` |
 | `lesiones` | lesiones de cada biblioteca (v5.01: `propietario`): nombre (único por propietario), descripción, `fases` jsonb [{id, nombre, objetivos[{id, texto, tipo dico/grad, meta, unidad, testId, campo valor/lsi}], tests[testId]}]; v4.01: `variantes` jsonb [{id, nombre, fases}] (las fases son las de la primera) y `fuente` | Como `ejercicios` |
+| `diferenciales` | v5.08: diagnóstico diferencial de cada biblioteca, una fila por cuadro clínico: `propietario`, `region`, `cuadro` (único por propietario, sin mayúsculas), `lesiones` jsonb [lesionId], `datos` jsonb {nota, items[{lesionId, claves, tests[{testId, valor, uso confirma/descarta/orienta}]}], fuentes[{cita, cuartil, tipo, herramienta, calidad}]} | Ver, crear, editar y borrar: solo el propio profesional (no los deportistas ni los pacientes). Se copia con `iniciar_biblioteca` |
 | `bibliotecas` | v5.01: cómo empezó cada profesional su biblioteca: `origen` propia (administrador) / copia / blanco, `novedades` (última vez que trajo novedades) | Ver: la propia. Solo la escribe `iniciar_biblioteca` |
 | `pacientes` | v4.01: ficha de fisioterapia: nombre (completo: nombre y apellidos), email (enlaza la cuenta al confirmarla), user_id, fisio_id, deportista_id, `datos` jsonb (anam, val, diag, cal, planes; ver `app37.js`; v5.02: compartir; v5.03: `ident` {nombre, apellidos, nacimiento, sexo, doc (DNI/NIE), telefono, profesion, deporte, nivel}, `dosis` sencilla/completa y `dosisVars`; en cada ejercicio de `planes` con dosis completa: int rm/vmp, rm, vmp, pv, xv {variante, lado, contr}), notif (no/sesion/todas), consentimiento, archivado; v5.03: `num_historia` (nº de historia clínica: secuencia `pacientes_historia_seq`, único, el disparador `al_cambiar_num_historia` impide cambiarlo) | Ver: admin, su fisio (`fisio_id`, con rol de fisio) o el propio paciente. Crear: admin o fisio (asignado a sí mismo). Editar: admin o su fisio. Borrar: admin |
 | `fisio_resumen_entrenador` | v5.02: lo que el fisio comparte con el entrenador de un paciente enlazado: paciente_id (pk), deportista_id, `datos` jsonb (< 60 kB: fisio, diag, les, eva, tests, obj, nota; solo lo marcado en `pacientes.datos.compartir`), actualizado | Ver: su fisio, el entrenador del perfil enlazado (`es_mi_entrenado`) o el admin. Escribir: su fisio (y el `deportista_id` debe ser el enlazado). Borrar: su fisio |

@@ -54,8 +54,8 @@ async function bibliotecaElegir(){const b=await baseLoad();const quien=b.nombre?
    [{l:'Decidir más tarde'}])}
 async function bibliotecaIniciar(modo){const {data,error}=await sb.rpc('iniciar_biblioteca',{p_modo:modo});if(error){return error.message||'No se pudo preparar la biblioteca'}
   BIBLIO=modo==='novedades'?(BIBLIO||'copia'):modo;await Promise.all([loadRepo(),loadCat()]);const d=data||{};
-  const n=(d.ejercicios||0)+(d.tests||0)+(d.lesiones||0);
-  toast(modo==='blanco'?'Biblioteca en blanco: ya puedes crear lo tuyo':n?`Añadido a tu biblioteca: ${d.ejercicios||0} ejercicios, ${d.tests||0} test y ${d.lesiones||0} lesiones`:'Ya tenías todo: no hay novedades');render();return null}
+  const n=(d.ejercicios||0)+(d.tests||0)+(d.lesiones||0)+(d.diferenciales||0);
+  toast(modo==='blanco'?'Biblioteca en blanco: ya puedes crear lo tuyo':n?`Añadido a tu biblioteca: ${d.ejercicios||0} ejercicios, ${d.tests||0} test y ${d.lesiones||0} lesiones${d.diferenciales?` (y ${d.diferenciales} cuadros de diagnóstico diferencial)`:''}`:'Ya tenías todo: no hay novedades');render();return null}
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-bib]');if(!c)return;e.preventDefault();const box=c.closest('.modal');box.querySelectorAll('[data-bib]').forEach(x=>x.disabled=true);
   const err=await bibliotecaIniciar(c.dataset.bib);if(err){const x=box.querySelector('#bibX');if(x)x.textContent=err;box.querySelectorAll('[data-bib]').forEach(x=>x.disabled=false);return}
   const root=$('#modalRoot');if(root)root.innerHTML=''});

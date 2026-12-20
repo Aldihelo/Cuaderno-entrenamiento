@@ -165,3 +165,15 @@ body.modo-fis .xspau>div{background:rgba(92,200,180,.07);border-color:rgba(92,20
 }
 /* v5.07: %PV por debajo de lo estudiado */
 input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
+/* v5.08 · diagnóstico diferencial */
+.ddc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--card)}
+.ddreg{margin:18px 0 8px}
+.ddgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}
+.ddl{border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+.ddt{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.ddt li{font-size:.9em}
+.dduso{display:inline-block;font-size:.75em;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:4px;border:1px solid currentColor}
+.dduso.u-confirma{color:var(--ok)}.dduso.u-descarta{color:var(--warn)}.dduso.u-orienta{color:var(--mut)}
+.ddf{margin-top:10px}.ddf summary{cursor:pointer;font-weight:700}
+.ddedl{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.ddles .btn{margin-left:4px}
