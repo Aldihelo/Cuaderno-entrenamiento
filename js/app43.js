@@ -85,3 +85,14 @@ function testFilter(sel){const box=$('#modalRoot');const items=[...box.querySele
 /* %PV por debajo del 10 % en el microciclo: aviso de que la estimación del C.E. está fuera de lo estudiado */
 {const _r=render;render=function(){_r();try{if(TAB!=='programacion'&&TAB!=='mio')return;document.querySelectorAll('#main input[data-b$=".pv"]').forEach(i=>{const v=N(String(i.value).replace(',','.'));const low=v!=null&&v>0&&v<PVLOW;
   i.classList.toggle('pvlow',low);i.title=low?'Por debajo del 10 % de PV no hay datos: las repeticiones hechas son una estimación fuera de lo estudiado':''})}catch(e){console.error(e)}}}
+
+/* ---------- v5.07 (sw 5.07.1) · nota de cada test realizado (t.nota en la sesión) ----------
+   La escribe quien introduce los resultados; el deportista la ve debajo del resultado, salvo si el test está oculto.
+   En Evolución › Tests sale la columna «Nota» (app19.js). */
+{const _sc=sessCard;sessCard=function(date,si,s){const h=_sc(date,si,s);const T=s.tests||[];if(!T.length||s.status==='skipped')return h;
+  const tpl=document.createElement('template');tpl.innerHTML=h;const blk=[...tpl.content.querySelectorAll('.blk')].find(b=>b.querySelector('.blktitle')?.textContent==='Tests');if(!blk)return h;
+  const cards=[...blk.children].filter(c=>c.classList.contains('card'));const ed=isAdmin()&&!ASATH;
+  T.forEach((t,ti)=>{const c=cards[ti];if(!c)return;
+    if(ed)c.insertAdjacentHTML('beforeend',`<label class="f tnota" style="margin-top:8px">Nota<textarea class="inp" rows="2" data-b="log.${date}.sessions.${si}.tests.${ti}.nota" placeholder="Observaciones: dolor, compensaciones, sensaciones…" aria-label="Nota del test ${esc(t.nombre)}">${esc(t.nota||'')}</textarea></label>`);
+    else if(filled(t.nota)&&!(typeof testOculto==='function'&&testOculto(testKey(t))))c.insertAdjacentHTML('beforeend',`<p class="small tnota" style="margin:8px 0 0;white-space:pre-wrap"><b>Nota:</b> ${esc(t.nota)}</p>`)});
+  return tpl.innerHTML}}
