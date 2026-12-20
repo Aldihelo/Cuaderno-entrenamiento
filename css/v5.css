@@ -177,3 +177,6 @@ input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
 .ddf{margin-top:10px}.ddf summary{cursor:pointer;font-weight:700}
 .ddedl{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
 .ddles .btn{margin-left:4px}
+/* v5.09 · listas con scroll en ventanas: cada fila mide lo que su contenido (con muchos elementos, la rejilla comprimía las filas y los textos se montaban) */
+.plist{grid-auto-rows:max-content}.plist>.btn{height:auto}
+.modal .box{grid-auto-rows:max-content}

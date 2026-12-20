@@ -61,7 +61,7 @@ css/v4.css            estilos de la v4.01 y v5.01 (subir/bajar dorados, plegados
                       v5.03: .aslot/.agrid/.aopt de Perfiles, .pill.ter/.dot.ter, .pgrid de Datos del paciente)
 css/v5.css            v5.05 · móvil (≤ 640 px): registro compacto (.regm, .mpau, .mreal), panel inferior (#exSheet, .xsheet),
                       bienestar plegado (.wmin), cabecera en una línea, ventanas con botones fijos, tarjetas (.tcards), microciclo
-                      en filas (.tgrid) y primera columna fija en tablas anchas
+                      en filas (.tgrid) y primera columna fija en tablas anchas; v5.09: .plist (listas con scroll de las ventanas, filas a la altura del contenido)
 icon.svg              logo e icono de la app (también en manifest.webmanifest)
 icon-fis.svg          v5.06: el mismo logo en azul verdoso; logoFis() (app39.js) lo pone en .brand-logo y en el icono de la pestaña
                       cuando body.modo-fis
