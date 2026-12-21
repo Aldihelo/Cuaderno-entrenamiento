@@ -165,15 +165,15 @@ A.tbOpen=()=>{if(!isSuper())return;const all=[...Object.keys(TB_BUILTIN).map(k=>
     ...tbCustom().map(t=>({...t,builtin:false,vars:true}))];
   const vbox=t=>t.vars?`<div class="tbvars">${TB_VARS.map(([k,l])=>`<label class="row" style="gap:4px"><input type="checkbox" class="ck" value="${k}" ${(t.variables||[]).includes(k)?'checked':''}> <span class="small">${l}</span></label>`).join('')}</div>`:'';
   const row=t=>`<div class="tbrow${t.oculto?' tbhid':''}" data-id="${esc(t.id)}" data-oc="${t.oculto?1:0}"><input type="color" class="tbcol" value="${esc(t.color)}" aria-label="Color de ${esc(t.nombre)}"><input class="inp tbname" value="${esc(t.nombre)}" aria-label="Nombre del tipo">
-    <span class="small muted tbst">${t.builtin?'de serie':''}${t.oculto?' · eliminado':''}</span><button type="button" class="btn sm ghost" data-tbdel="${esc(t.id)}" aria-label="${t.oculto?'Recuperar':'Eliminar'} tipo">${t.oculto?'Recuperar':'✕'}</button>${vbox(t)}</div>`;
-  modal('Tipos de bloque',`<p class="small muted" style="margin:0">Todos se pueden renombrar, cambiar de color y eliminar, también los de serie. En los que se pautan por ejercicios eliges qué variables se ven. Un bloque de un tipo eliminado conserva su nombre, pero el tipo deja de ofrecerse.</p>
+    <span class="small muted tbst">${t.oculto?'eliminado':''}</span><button type="button" class="btn sm ghost" data-tbdel="${esc(t.id)}" aria-label="${t.oculto?'Recuperar':'Eliminar'} tipo">${t.oculto?'Recuperar':'✕'}</button>${vbox(t)}</div>`;
+  modal('Tipos de bloque',`<p class="small muted" style="margin:0">Todos se pueden renombrar, cambiar de color y eliminar. En los que se pautan por ejercicios eliges qué variables se ven. Un bloque de un tipo eliminado conserva su nombre, pero el tipo deja de ofrecerse.</p>
    <div id="tbList" style="display:grid;gap:8px">${all.map(row).join('')}</div>
    <div class="tbrow tbnew"><input type="color" class="tbcol" value="#5fd4d6" aria-label="Color del nuevo tipo"><input class="inp tbname" placeholder="Nuevo tipo (p. ej. Pliometría)" aria-label="Nombre del nuevo tipo">
     <div class="tbvars">${TB_VARS.map(([k,l])=>`<label class="row" style="gap:4px"><input type="checkbox" class="ck" value="${k}" ${['ser','reps'].includes(k)?'checked':''}> <span class="small">${l}</span></label>`).join('')}</div></div>
    <p class="small" id="tbErr" style="margin:0;color:var(--bad)"></p>`,
    [{l:'Cancelar'},{l:'Guardar',pri:true,f:box=>{tbSave2(box);return false}}]);
   const box=$('#modalRoot .box');box.addEventListener('click',e=>{const b=e.target.closest('[data-tbdel]');if(!b)return;const r=b.closest('.tbrow');const id=b.dataset.tbdel;
-    if(TB_BUILTIN[id]){const oc=r.dataset.oc==='1';r.dataset.oc=oc?'0':'1';r.classList.toggle('tbhid',!oc);b.textContent=oc?'✕':'Recuperar';r.querySelector('.tbst').textContent='de serie'+(oc?'':' · eliminado');return}
+    if(TB_BUILTIN[id]){const oc=r.dataset.oc==='1';r.dataset.oc=oc?'0':'1';r.classList.toggle('tbhid',!oc);b.textContent=oc?'✕':'Recuperar';r.querySelector('.tbst').textContent=oc?'':'eliminado';return}
     const used=usesCat(id);if(used&&!confirm(`Hay ${used} bloque${used>1?'s':''} de este tipo. Se mostrarán como «Bloque» sin tipo. ¿Eliminarlo?`))return;r.classList.add('tbgone');r.hidden=true})};
 async function tbSave2(box){const err=box.querySelector('#tbErr');const up=[],del=[];
   box.querySelectorAll('#tbList .tbrow').forEach((r,i)=>{const id=r.dataset.id;if(r.classList.contains('tbgone')){del.push(id);return}const nombre=(r.querySelector('.tbname').value.trim()||CATS[id]||id).slice(0,60);const color=r.querySelector('.tbcol').value;

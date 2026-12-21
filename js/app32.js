@@ -2,7 +2,7 @@
 /* ============ ASCENDR · módulo 32 (v3.01) ============
    - Repositorio: clasificación (movilidad, activación, estiramiento, fuerza y propias), miembro (MI/MS) y planos de
      movimiento; aviso si se añade un ejercicio muy parecido a otro; pestaña «Configuración» (solo el administrador).
-   - Tipos propios con «Otro…»: de ejercicio en la pauta (tabla tipos, clase 'rol') y de bloque (tipos_bloque).
+   - Tipos propios con «Otro…»: tipología de ejercicio en la pauta (tabla tipos, clase 'rol') y de bloque (tipos_bloque).
    - Pauta: variables opcionales por ejercicio con [+] (it.xv: variante, por lado, contracción, segundos, AMRAP, EMOM,
      vídeo); modalidad del bloque (AMRAP / EMOM).
    - Registro: nombre del ejercicio con lápiz, «Visualizar» el vídeo dentro de la sesión, bienestar también al cambiar
@@ -50,7 +50,7 @@ async function tipoNew(clase,nombre){const own=TIPOS.find(t=>t.clase===clase&&!i
 /* ---------- «Otro…» en el tipo de ejercicio y en el tipo de bloque (microciclo) ---------- */
 document.addEventListener('change',async e=>{const t=e.target;if(!t||t.tagName!=='SELECT'||t.value!=='__otro'||!t.dataset||!t.dataset.b)return;
   e.stopImmediatePropagation();const path=t.dataset.b;const isCat=/\.cat$/.test(path);const prev=getP(P,path);t.value=prev||'';
-  const nm=await askName(isCat?'Nuevo tipo de bloque':'Nuevo tipo de ejercicio','Nombre',isCat?'Pliometría':'Complementario');if(!nm)return;
+  const nm=await askName(isCat?'Nuevo tipo de bloque':'Nueva tipología de ejercicio','Nombre',isCat?'Pliometría':'Complementario');if(!nm)return;
   if(isCat){const ex=Object.entries(CATS).find(([k,l])=>nk(l)===nk(nm));let id=ex&&ex[0];
     if(!id){id='tb-'+slug(nm);while(CATS[id])id+='-'+Math.random().toString(36).slice(2,4);const row={id,nombre:nm.slice(0,60),color:'#5fd4d6',variables:['int','ctl','ser','reps','load'],orden:100+tbCustom().length};
       const {error}=await sb.from('tipos_bloque').insert(row);if(error){modal('No se pudo crear',`<p>${esc(error.message)}</p>`,[{l:'Vale',pri:true}]);return}await tbLoad()}
@@ -105,15 +105,22 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='rpT'||t
 /* ---------- Repositorio › Configuración (solo el administrador) ---------- */
 function cfgView(){const sec=(clase,tit,txt)=>{const cl=clase==='rol'?'rol':'ej';const L=TIPOS.filter(t=>t.clase===clase&&!isBase(t));
     const B=(clase==='rol'?ROLES_FIX.map(k=>[k,ROLES[k]]):EJT_FIX.map(t=>[t[0],t[1]])).map(([k,l])=>{const hid=baseHid(cl,k);
-      return `<div class="row${hid?' tgone':''}"><input class="inp" style="flex:1 1 220px" data-baseed="${cl}:${esc(k)}" value="${esc(l)}" aria-label="Nombre" ${hid?'disabled':''}><span class="small muted">de serie${hid?' · eliminado':''}</span><button class="btn sm ghost" data-a="baseDel" data-k="${cl}:${esc(k)}" aria-label="${hid?'Recuperar':'Eliminar'} ${esc(l)}">${hid?'Recuperar':'Eliminar'}</button></div>`}).join('');
-    return `<div class="sec card"><h3>${tit}</h3><p class="small muted" style="margin:4px 0 8px">${txt}</p><div style="display:grid;gap:6px">${B}${L.map(t=>`<div class="row"><input class="inp" style="flex:1 1 220px" data-tipoed="${esc(t.id)}" value="${esc(t.nombre)}" aria-label="Nombre"><button class="btn sm ghost" data-a="tipoDel" data-id="${esc(t.id)}" aria-label="Eliminar ${esc(t.nombre)}">Eliminar</button></div>`).join('')}</div></div>`};
+      return `<div class="row${hid?' tgone':''}"><input class="inp" style="flex:1 1 220px" data-baseed="${cl}:${esc(k)}" value="${esc(l)}" aria-label="Nombre" ${hid?'disabled':''}>${hid?'<span class="small muted">eliminado</span>':''}<button class="btn sm ghost" data-a="baseDel" data-k="${cl}:${esc(k)}" aria-label="${hid?'Recuperar':'Eliminar'} ${esc(l)}">${hid?'Recuperar':'Eliminar'}</button></div>`}).join('');
+    return `<div class="sec card"><h3>${tit}</h3><p class="small muted" style="margin:4px 0 8px">${txt}</p><div class="row" style="margin-bottom:8px"><input class="inp" style="flex:1 1 220px" id="cfgNew_${cl}" placeholder="${clase==='rol'?'Nueva tipología (p. ej., Complementario)':'Nueva clasificación (p. ej., Pliometría)'}" aria-label="${clase==='rol'?'Nueva tipología de ejercicio':'Nueva clasificación de ejercicios'}" maxlength="60"><button class="btn sm" data-a="cfgTipoAdd" data-cl="${cl}">Añadir</button></div><div style="display:grid;gap:6px">${B}${L.map(t=>`<div class="row"><input class="inp" style="flex:1 1 220px" data-tipoed="${esc(t.id)}" value="${esc(t.nombre)}" aria-label="Nombre"><button class="btn sm ghost" data-a="tipoDel" data-id="${esc(t.id)}" aria-label="Eliminar ${esc(t.nombre)}">Eliminar</button></div>`).join('')}</div></div>`};
   const tb=TB.filter(t=>!t.oculto).map(t=>t.nombre);
-  return `<h1>Repositorio</h1><p class="lead">Configuración: los tipos que se han creado con «Otro…». Los entrenadores pueden crearlos; solo tú puedes cambiarles el nombre o eliminarlos.</p>
+  return `<h1>Repositorio</h1><p class="lead">Configuración: clasificaciones, tipologías y tipos de bloque. Los entrenadores pueden crearlos con «Otro…»; aquí puedes añadirlos, cambiarles el nombre o eliminarlos.</p>
    <div class="sec chips"><button class="chip" data-a="repoTab" data-v="ej">Ejercicios<small>${REPO.length}</small></button><button class="chip" data-a="repoTab" data-v="tests">Tests<small>${TESTS.length}</small></button><button class="chip" data-a="repoTab" data-v="les">Lesiones<small>${LESIONES.length}</small></button><button class="chip on" data-a="repoTab" data-v="cfg">Configuración</button></div>
-   ${sec('ejercicio','Clasificaciones de ejercicios','Todas se pueden renombrar o eliminar, también las de serie. Un ejercicio con una clasificación eliminada la conserva, pero ya no se ofrece.')}
-   ${sec('rol','Tipos de ejercicio en la pauta','Todos se pueden renombrar o eliminar, también los de serie. Para la similitud, el principal vale el doble y los añadidos cuentan como un secundario.')}
-   <div class="sec card"><div class="row sp"><h3>Tipos de bloque</h3><button class="btn" data-a="tbOpen">Editar tipos de bloque…</button></div><p class="small muted" style="margin:4px 0 0">Nombre, color y variables de todos los tipos, también los de serie, y eliminarlos.${tb.length?' Cambiados: '+tb.map(esc).join(' · '):''}</p></div>`}
-/* tipos de serie: renombrar o eliminar (fila base-… en «tipos») */
+   ${sec('ejercicio','Clasificaciones de ejercicios','Etiqueta fija de cada ejercicio del repositorio (sirve para ordenar y filtrar). Todas se pueden renombrar o eliminar. Un ejercicio con una clasificación eliminada la conserva, pero ya no se ofrece.')}
+   ${sec('rol','Tipologías de ejercicio','Papel de cada ejercicio en la sesión (en la pauta). Todas se pueden renombrar o eliminar. Para la similitud, el principal vale el doble y las demás cuentan como un ejercicio; la activación no lleva intensidad ni carga.')}
+   <div class="sec card"><div class="row sp"><h3>Tipos de bloque</h3><button class="btn" data-a="tbOpen">Editar tipos de bloque…</button></div><p class="small muted" style="margin:4px 0 0">Nombre, color y variables de todos los tipos, y eliminarlos.${tb.length?' Cambiados: '+tb.map(esc).join(' · '):''}</p></div>`}
+/* v5.10 · añadir clasificaciones y tipologías desde Configuración */
+A.cfgTipoAdd=async d=>{if(!isSuper())return;const cl=d.cl==='rol'?'rol':'ej';const inp=$('#cfgNew_'+cl);const nm=(inp&&inp.value||'').trim();if(!nm){setSt('Escribe un nombre');return}
+  const fix=cl==='rol'?ROLES_FIX.map(k=>[k,ROLES_DEF[k],baseOv('rol',k)]):EJT_FIX.map(([k,l])=>[k,l,baseOv('ej',k)]);
+  const b=fix.find(([k,l,o])=>nk((o&&o.nombre)||l)===nk(nm));
+  if(b){if(baseHid(cl,b[0])){if(await baseSet(cl,b[0],{oculto:false})){setSt('Recuperado');render()}}else setSt('Ya existe');return}
+  if(TIPOS.some(t=>t.clase===(cl==='rol'?'rol':'ejercicio')&&!isBase(t)&&nk(t.nombre)===nk(nm))){setSt('Ya existe');return}
+  const r=await tipoNew(cl==='rol'?'rol':'ejercicio',nm);if(r){setSt('Añadido');render()}};
+/* tipos que vienen con la app: renombrar o eliminar (fila base-… en «tipos») */
 async function baseSet(cl,k,patch){const id=`base-${cl}-${k}`;const cur=baseOv(cl,k);const def=cl==='rol'?ROLES_DEF[k]:EJT_DEF[k];
   const row={id,clase:cl==='rol'?'rol':'ejercicio',nombre:(patch.nombre??(cur&&cur.nombre)??def),oculto:patch.oculto??!!(cur&&cur.oculto),orden:0};
   const {error}=await sb.from('tipos').upsert(row);if(error){setSt('No se pudo guardar');return false}

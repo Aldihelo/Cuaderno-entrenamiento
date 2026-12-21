@@ -23,7 +23,7 @@ function blkVars(cat){if(TBV[cat])return TBV[cat];if(cat==='activacion')return [
 const colorHex=k=>(TB.find(t=>t.id===k)||{}).color||TB_BUILTIN[k]||'#9aa0a6';
 A.tbOpen=()=>{if(!isAdmin())return;const rows=[...Object.keys(TB_BUILTIN).filter(k=>k!=='autoeval').map(k=>({id:k,nombre:CATS[k]||TB_NAMES[k],color:colorHex(k),builtin:true})),...tbCustom().map(t=>({...t,builtin:false}))];
   const row=(t,i)=>`<div class="tbrow" data-id="${esc(t.id)}"><input type="color" class="tbcol" value="${esc(t.color)}" aria-label="Color de ${esc(t.nombre)}"><input class="inp tbname" value="${esc(t.nombre)}" aria-label="Nombre del tipo">
-    ${t.builtin?'<span class="small muted">de serie</span>':`<button class="btn sm ghost" data-tbdel="${esc(t.id)}" aria-label="Eliminar tipo">✕</button>`}
+    ${t.builtin?'<span></span>':`<button class="btn sm ghost" data-tbdel="${esc(t.id)}" aria-label="Eliminar tipo">✕</button>`}
     ${t.builtin?'':`<div class="tbvars">${TB_VARS.map(([k,l])=>`<label class="row" style="gap:4px"><input type="checkbox" class="ck" value="${k}" ${(t.variables||[]).includes(k)?'checked':''}> <span class="small">${l}</span></label>`).join('')}</div>`}</div>`;
   modal('Tipos de bloque',`<p class="small muted" style="margin:0">Cada tipo tiene un color: si lo cambias, cambia en todos los bloques de ese tipo. En los tipos nuevos eliges qué variables se pautan.</p>
    <div id="tbList" style="display:grid;gap:8px">${rows.map(row).join('')}</div>
@@ -123,7 +123,7 @@ function serBar(b,n){const k=selSer(b);if(n<2)return '';
   return `<div class="sersel" role="group" aria-label="Serie que se ve"><span class="small muted">Series</span><div class="seg mini"><button class="pend ${k==null?'on':''}" data-a="serSel" data-id="${esc(b.id)}" data-v="" aria-pressed="${k==null}">Global</button>${[...Array(n).keys()].map(i=>`<button class="pend ${k===i?'on':''}" data-a="serSel" data-id="${esc(b.id)}" data-v="${i}" aria-pressed="${k===i}" aria-label="Serie ${i+1}">${i+1}</button>`).join('')}</div>
    <span class="small muted">${k==null?'Lo que cambies se aplica a todas las series':`Solo la serie ${k+1}: lo que dejes en blanco sigue lo global`}</span></div>`}
 const segB=(act,p,v,on,l,title)=>`<button class="pend ${on?'on':''}" data-a="${act}" data-p="${p}" data-v="${v}" aria-pressed="${on}"${title?` title="${title}"`:''}>${l}</button>`;
-function rowCols(vars,act){const c=['Tipo','Ejercicio'];if(!act){if(vars.includes('int'))c.push('Intensidad');if(vars.includes('ctl')){c.push('%PV');c.push('C.E.')}}
+function rowCols(vars,act){const c=['Tipología','Ejercicio'];if(!act){if(vars.includes('int'))c.push('Intensidad');if(vars.includes('ctl')){c.push('%PV');c.push('C.E.')}}
   if(vars.includes('ser'))c.push('Series');if(vars.includes('reps'))c.push('Reps');if(!act&&vars.includes('load'))c.push('Carga');
   if(vars.includes('tiempo'))c.push('Tiempo');if(vars.includes('dist'))c.push('Distancia');if(vars.includes('desc'))c.push('Descanso');if(vars.includes('nota'))c.push('Notas');c.push('');return c}
 const NUMC=new Set(['Series','C.E.']);
