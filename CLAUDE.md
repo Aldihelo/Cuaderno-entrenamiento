@@ -31,7 +31,7 @@ Guía técnica para quien trabaje en el código (personas o Claude). Léela ente
 
 ## Stack tecnológico
 
-- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 44 archivos `js/appNN.js`.
+- **Frontend**: HTML + CSS + JavaScript sin *framework* ni compilación (*vanilla*, scripts clásicos con `"use strict"`). Un solo `index.html` con los estilos y 45 archivos `js/appNN.js`.
 - **Alojamiento**: GitHub Pages (estático). PWA: `manifest.webmanifest` + `icon.svg` (se puede «instalar» en móvil/ordenador) y `sw.js` (*service worker*: guarda la app, no los datos, para que abra sin conexión).
 - **Backend**: Supabase (proyecto `lqmknuqfcrncwlhpevbf`, región `eu-west-3`, Postgres 17):
   - Auth (correo + contraseña, recuperación por correo).
@@ -177,6 +177,9 @@ js/app43.js           v5.07: sesiones complementarias aparte (días virtuales «
 js/app44.js           v5.08: diagnóstico diferencial (tabla diferenciales → DIFS, loadDifs dentro de loadCat): pestaña del
                       Repositorio por región y cuadro (ddView, ddCard, editor DDRAFT con data-dd), «Se confunde con» en lesDetail,
                       «Útil para diferenciar» en testDetail, tarjeta en Fisioterapia › Diagnóstico (diagView; A.ddFisAdd → Valoración)
+js/app45.js           v5.11: deportistas (REALROL «deportista» o Vista deportista): sin pantalla de inicio (HOME), botón de la casa
+                      ni repositorio; si es mixto (canModo) entra en el último apartado y lleva el selector .modosw «Mi entrenamiento |
+                      Mis ejercicios» (esCliente, clienteMixto; wrappers de afterLogin, irInicio, A.go y render)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías
