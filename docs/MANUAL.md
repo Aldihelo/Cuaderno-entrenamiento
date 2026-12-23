@@ -124,7 +124,7 @@ Tabla: 1 rep = 100 %, 2 = 95 %, 4 = 90 %, 6 = 85 %, 8 = 80 %, 10 = 75 %, 12 = 70
 - **En blanco**: empieza sin nada.
 Si elige «Decidir más tarde», se lo vuelve a preguntar al entrar (o desde el Repositorio, «Elegir cómo empezar»). En el Repositorio, **«Traer novedades»** copia lo del administrador que aún no tenga (por nombre); lo suyo no cambia. Sus deportistas y pacientes ven los vídeos y los test de **su** biblioteca. Tu biblioteca, la del administrador, es la de siempre.
 
-**Pantalla de inicio** (administrador, readaptador y clientes con perfil de entrenamiento y ficha de paciente): al entrar por primera vez eliges **Entrenamiento** o **Fisioterapia** en dos tarjetas. Desde entonces se abre directamente el último apartado que elegiste (se guarda en tu cuenta, vale en todos tus dispositivos). El botón de la **casa**, junto a la campana, te devuelve a la pantalla de inicio.
+**Pantalla de inicio** (administrador y readaptador): al entrar por primera vez eliges **Entrenamiento** o **Fisioterapia** en dos tarjetas. Desde entonces se abre directamente el último apartado que elegiste (se guarda en tu cuenta, vale en todos tus dispositivos). El botón de la **casa**, junto a la campana, te devuelve a la pantalla de inicio. Los **deportistas y pacientes** no tienen pantalla de inicio ni repositorio (v5.11): entran directos a lo que tienen pautado.
 
 **Cómo se organiza**: fuera de un deportista están las pestañas **Inicio** (el resumen de todos tus deportistas; es lo primero que ves), **Mis deportistas** (la lista para abrir cada uno y añadir usuarios), **Mi entrenamiento** (tu propio perfil, ver 3.10) y, solo para el administrador, **Mis clases** (ver 3.9). Para ver o cambiar la programación, el entrenamiento, la evolución o las valoraciones de alguien, **pulsa en ese deportista** (en su fila o en «Abrir»). Arriba aparecerán «← Mis deportistas», su nombre y sus pestañas: **Resumen, Programación, Entrenamiento, Evolución y Valoraciones**, todas con los datos solo de ese deportista. «← Mis deportistas» te devuelve a la lista para abrir otro.
 
@@ -271,7 +271,7 @@ Todo el apartado de Fisioterapia se ve en **azul verdoso**, el color de su tarje
 ### Quién la ve
 - **Fisioterapeuta**: solo la fisioterapia de sus pacientes (no ve el entrenamiento). Su **Repositorio** está en el **Menú**, con Ejercicios, Tests y Lesiones de su biblioteca, que puede crear y editar (sin Configuración, que es del administrador). Sin pacientes, ve «Mis pacientes» vacío con «+ Nuevo paciente»; el administrador también puede asignarle pacientes desde Perfiles.
 - **Readaptador** y **administrador**: la **pantalla de inicio** con las tarjetas **Entrenamiento** y **Fisioterapia**; se abre el último apartado elegido y el botón de la casa, junto a la campana, vuelve a ella (ver 3, «Pantalla de inicio»).
-- **Paciente con cuenta**: «Mis ejercicios». Si además tiene perfil de entrenamiento, también tiene la pantalla de inicio y el botón de la casa.
+- **Paciente con cuenta**: «Mis ejercicios». Si además tiene perfil de entrenamiento (con la ficha sin enlazar), entra en el último apartado que usó (la primera vez, en su entrenamiento) y cambia con el selector **«Mi entrenamiento | Mis ejercicios»** de arriba; no tiene pantalla de inicio, botón de la casa ni repositorio (v5.11).
 - **Paciente sin cuenta**: entra con el **enlace** que le comparte su fisioterapeuta, sin registrarse.
 
 ### Mis pacientes
