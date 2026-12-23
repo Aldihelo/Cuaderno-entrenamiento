@@ -7,8 +7,9 @@
    - «Crear mi entrenamiento» también para los entrenadores (su propio perfil, asignado a sí mismos). */
 
 /* ---------- versión y novedades ---------- */
-const APP_VER='5.10';
+const APP_VER='5.11';
 const NOVEDADES=[
+  {v:'5.11',ts:'2026-12-23T11:00:00+01:00',items:['Deportistas y pacientes entran directos a lo que tienen pautado (entrenamiento, ejercicios de fisioterapia o las dos cosas), sin la pantalla «¿Dónde quieres trabajar?» ni el botón de la casa','Si tienen las dos cosas, cambian con el selector «Mi entrenamiento | Mis ejercicios» de arriba','El repositorio no aparece en ningún sitio para deportistas y pacientes']},
   {v:'5.10',ts:'2026-12-20T23:55:00+01:00',items:['«Tipo de ejercicio en la pauta» pasa a llamarse «Tipología de ejercicio» (columna «Tipología» en la pauta)','Repositorio › Configuración: sin la etiqueta «de serie»; nuevo campo «Añadir» para crear clasificaciones y tipologías (si el nombre es de una eliminada, la recupera)']},
   {v:'5.09',ts:'2026-12-20T23:30:00+01:00',items:['Corregido: en las ventanas con listas largas (+ Test en Programación, buscadores de ejercicios) algunos elementos aparecían montados uno sobre otro','Repositorio: 6 cuadros nuevos de diagnóstico diferencial (pierna, pantorrilla, rodilla medial y poplítea, antepié y tobillo medial), con sus test y lesiones; cuartiles de las fuentes revisados con SJR 2025']},
   {v:'5.08',ts:'2026-12-20T22:00:00+01:00',items:['Bloques complementarios por día de la semana: ya no se incluyen en una sesión; márcalos en los días que quieras (L a D), haya o no sesión ese día','Diagnóstico diferencial (Repositorio): por cada cuadro clínico, las lesiones que se confunden, cómo distinguirlas y los test que confirman o descartan, con sus fuentes y la calidad de la evidencia','En cada lesión sale con qué se confunde y en cada test para qué sirve al diferenciar','Fisioterapia › Diagnóstico: elige la lesión que sospechas, marca los test y añádelos a la Valoración','9 lesiones nuevas solo para diagnóstico y 9 test nuevos']},
