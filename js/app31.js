@@ -7,8 +7,9 @@
    - «Crear mi entrenamiento» también para los entrenadores (su propio perfil, asignado a sí mismos). */
 
 /* ---------- versión y novedades ---------- */
-const APP_VER='5.11';
+const APP_VER='6.01';
 const NOVEDADES=[
+  {v:'6.01',ts:'2026-12-26T21:00:00+01:00',items:['Evolución › Carga (nueva): «Planificado frente a realizado» semanal y, si el entrenador la activa, «Forma, fatiga y estado» con la carga sRPE','Programación › Microciclo: RPE previsto y minutos previstos en cada sesión (carga prevista)','Evolución › Resistencia: zonas de FC por semana, desacoplamiento de los rodajes y mejores ritmos por duración','Bienestar › HRV: franja del rango habitual','Valoraciones › Plataforma (VALD): importa el CSV de VALD Hub (CMJ, IMTP…) con media ± DE, evolución, comparación entre mediciones con umbral de cambio real y asimetrías; también en Evolución › Fuerza']},
   {v:'5.11',ts:'2026-12-23T11:00:00+01:00',items:['Deportistas y pacientes entran directos a lo que tienen pautado (entrenamiento, ejercicios de fisioterapia o las dos cosas), sin la pantalla «¿Dónde quieres trabajar?» ni el botón de la casa','Si tienen las dos cosas, cambian con el selector «Mi entrenamiento | Mis ejercicios» de arriba','El repositorio no aparece en ningún sitio para deportistas y pacientes']},
   {v:'5.10',ts:'2026-12-20T23:55:00+01:00',items:['«Tipo de ejercicio en la pauta» pasa a llamarse «Tipología de ejercicio» (columna «Tipología» en la pauta)','Repositorio › Configuración: sin la etiqueta «de serie»; nuevo campo «Añadir» para crear clasificaciones y tipologías (si el nombre es de una eliminada, la recupera)']},
   {v:'5.09',ts:'2026-12-20T23:30:00+01:00',items:['Corregido: en las ventanas con listas largas (+ Test en Programación, buscadores de ejercicios) algunos elementos aparecían montados uno sobre otro','Repositorio: 6 cuadros nuevos de diagnóstico diferencial (pierna, pantorrilla, rodilla medial y poplítea, antepié y tobillo medial), con sus test y lesiones; cuartiles de las fuentes revisados con SJR 2025']},
