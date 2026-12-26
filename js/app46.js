@@ -1,5 +1,5 @@
 "use strict";
-/* ============ ASCENDR · módulo 46 (v5.12): gráficas de carga y resistencia y plataforma de fuerza (VALD) ============
+/* ============ ASCENDR · módulo 46 (v6.01): gráficas de carga y resistencia y plataforma de fuerza (VALD) ============
    - Evolución › Carga (pestaña nueva):
      · «Forma, fatiga y estado»: medias móviles exponenciales de la carga sRPE diaria (daySRPE), constantes de 42 y 7 días
        (k = 1 − e^(−1/N), como el PMC de TrainingPeaks); estado = forma − fatiga. Con carga prevista en el microciclo,
