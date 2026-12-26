@@ -56,7 +56,7 @@ function lineChart(el,series,o={}){
       if(fix)return [Math.min(fix[0],Math.floor(a)),Math.max(fix[1],Math.ceil(b))];const pad=(b-a)*.12||Math.max(1,Math.abs(b)*.05);return [a-pad,b+pad]};
     const lS=series.filter(s=>!s.r),rS=series.filter(s=>s.r);const ly=rng(lS,o.fix)||rng(rS),ry=rng(rS);
     const L=46,R=ry?46:14,T=14,B=28,X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Yf=r=>v=>T+(1-(v-r[0])/(r[1]-r[0]))*(H-T-B);const Y=Yf(ly),YR=ry?Yf(ry):null;
-    let g='';for(let i=0;i<=4;i++){const v=ly[0]+(ly[1]-ly[0])*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(r1(v))}</text>`;
+    let g='';for(let i=0;i<=4;i++){const v=ly[0]+(ly[1]-ly[0])*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc((o.yfmt||r1)(v))}</text>`;
       if(ry){const u=ry[0]+(ry[1]-ry[0])*i/4;g+=`<text class="ax" x="${W-R+6}" y="${YR(u)+4}" text-anchor="start" style="fill:var(--red)">${Math.round(u)}</text>`}}
     const nx=W<520?3:6;for(let i=0;i<nx;i++){const v=x0+(x1-x0)*i/(nx-1);g+=`<text class="ax" x="${X(v)}" y="${H-8}" text-anchor="${i===0?'start':i===nx-1?'end':'middle'}">${esc((o.xfmt||(z=>fmtD(new Date(z))))(v))}</text>`}
     series.forEach((s,si)=>{const c=s.color||COLORS[si%COLORS.length];const yy=s.r?YR:Y;const pts=[...s.pts].sort((a,b)=>a[0]-b[0]);

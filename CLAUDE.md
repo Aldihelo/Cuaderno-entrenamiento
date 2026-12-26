@@ -182,7 +182,7 @@ js/app45.js           v5.11: deportistas (REALROL «deportista» o Vista deporti
                       Mis ejercicios» (esCliente, clienteMixto; wrappers de afterLogin, irInicio, A.go y render)
 js/app46.js           v6.01: Evolución › Carga (pmcCard: forma/fatiga/estado si P.pmcOn; planDoneCard), gráficas de Resistencia
                       zon/dec/best (RES_NEW, barsSvg), plataforma de fuerza VALD (valdParse, valdPreview, valdView; Valoraciones ›
-                      «Plataforma (VALD)» y Evolución › Fuerza #valdEvo); claves f.vald, r.zon, r.dec, r.best, c.pmc, c.plan
+                      «Plataforma (VALD)» y Evolución › Fuerza #valdEvo); claves f.vald, r.zon, r.dec, r.best, c.pmc, c.plan; DSI (dsiView, P.dsiCut) y A.valdMan
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías
