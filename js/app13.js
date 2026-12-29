@@ -46,9 +46,9 @@ async function exportData(depId){
       const c=await sb.from('consentimientos').select('version,aceptado_en').eq('user_id',ME.id);if(!c.error)out.consentimientos=c.data}
     if(depId){
       const q=(t,c)=>sb.from(t).select(c||'*').eq(c?'id':'deportista_id',depId);
-      const [d,r,b,g]=await Promise.all([sb.from('deportistas').select('*').eq('id',depId).maybeSingle(),q('registros'),q('bienestar'),q('garmin')]);
-      for(const x of [d,r,b,g])if(x.error)throw x.error;
-      Object.assign(out,{perfil:d.data,registros:r.data||[],bienestar:b.data||[],garmin:g.data||[]})}
+      const [d,r,b,g,v]=await Promise.all([sb.from('deportistas').select('*').eq('id',depId).maybeSingle(),q('registros'),q('bienestar'),q('garmin'),q('vald_curvas')]);
+      for(const x of [d,r,b,g,v])if(x.error)throw x.error;
+      Object.assign(out,{perfil:d.data,registros:r.data||[],bienestar:b.data||[],garmin:g.data||[],vald_curvas:v.data||[]})}
     const name=((depId&&S.profiles[depId]&&S.profiles[depId].name)||(ME&&ME.email)||'datos').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
     const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download=`ascendr-${name}-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();
