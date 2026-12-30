@@ -1,0 +1,6 @@
+{"nombre":"Dolor inguinal relacionado con los aductores","descripcion":"Readaptación por criterios con regla de dolor ≈ 2/10 durante y después de la carga (Serner, OJSM 2020); ejercicio activo de Hölmich en el dolor de larga evolución.","fuente":"Serner et al. (OJSM 2020); Hölmich et al. (Lancet 1999); ver documento de protocolos",
+"fases":[
+ {"nombre":"Ejercicio básico","objetivos":["Avanza con dolor dentro del objetivo (≈ 2/10)"]},
+ {"nombre":"Carrera y función deportiva","objetivos":["Palpación, aducción isométrica y estiramiento pasivo sin dolor","Aducción con elástico a 10 RM sin dolor","10 repeticiones de Copenhague sin dolor","10 × 30 m de sprint y T-test al 100 % sin dolor"]},
+ {"nombre":"Entrenamiento deportivo controlado","objetivos":["Illinois y spider test sin dolor","Ejercicios del deporte completados"]},
+ {"nombre":"Entrenamiento completo con el equipo","objetivos":["Alta"]}]}

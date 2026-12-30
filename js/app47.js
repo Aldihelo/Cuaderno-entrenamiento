@@ -96,9 +96,14 @@ function ftNice(mx){const raw=mx/5,p=10**Math.floor(Math.log10(raw)),m=raw/p;ret
 /* gráfica con zoom: arrastra para seleccionar una zona (tiempo y, si el recuadro tiene altura, fuerza); doble clic o «Quitar zoom» vuelve */
 const FTZ={},FTP={};
 function ftDraw(el,cfg){let G=null;const fig=el.parentNode,rb=fig&&fig.querySelector('.ftzr');
+  /* lectura en un instante: línea vertical, punto y N de cada serie (fija al tocar o hacer clic; con ratón, también al pasar el cursor) */
+  const rd=tp_=>{if(!G||tp_==null||tp_<G.xs[0]||tp_>G.xs[1])return '';const {W,H,t,b,r,X,Y}=G;const px=X(tp_);const rows=[`${valdNum(tp_,3)} s`];let g=`<line x1="${px}" x2="${px}" y1="${t}" y2="${H-b}" stroke="var(--ink)" stroke-width="1"/>`;
+      cfg.series.forEach(s=>{const i=Math.max(0,Math.min(s.y.length-1,Math.round((tp_-s.x0)/s.dt)));const v=s.y[i];if(tp_<s.x0||tp_>s.x0+(s.y.length-1)*s.dt)return;g+=`<circle cx="${px}" cy="${Y(v)}" r="3.5" fill="${s.c}" stroke="var(--bg)" stroke-width="1"/>`;rows.push([s.c,`${s.n}: ${valdNum(v,0)} N`])});
+      const bw=Math.max(...rows.map(r=>(typeof r==='string'?r:r[1]).length))*6.6+18,bh=rows.length*15+8,bx=px+8+bw>W-r?px-8-bw:px+8,by=t+4;
+      return g+`<g class="ftread"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="var(--card,var(--bg))" stroke="var(--line)"/>${rows.map((r,k)=>typeof r==='string'?`<text x="${bx+8}" y="${by+15}" font-size="12" font-weight="600" fill="var(--ink)">${esc(r)}</text>`:`<circle cx="${bx+11}" cy="${by+11+k*15}" r="4" fill="${r[0]}"/><text x="${bx+19}" y="${by+15+k*15}" font-size="12" fill="var(--ink)">${esc(r[1])}</text>`).join('')}</g>`};
   const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const l=52,r=12,t=22,b=30;const z=FTZ[cfg.key];
     const xs=z?z.x:cfg.x;let y0=0,y1;if(z&&z.y){[y0,y1]=z.y}else{let mx=0;cfg.series.forEach(s=>{const i0=Math.max(0,Math.floor((xs[0]-s.x0)/s.dt)),i1=Math.min(s.y.length-1,Math.ceil((xs[1]-s.x0)/s.dt));for(let i=i0;i<=i1;i++)if(s.y[i]>mx)mx=s.y[i]});y1=(mx||cfg.ymax)*1.08}
-    const X=v=>l+(v-xs[0])/(xs[1]-xs[0])*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b);G={W,H,l,r,t,b,xs,y0,y1};
+    const X=v=>l+(v-xs[0])/(xs[1]-xs[0])*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b);G={W,H,l,r,t,b,xs,y0,y1,X,Y};
     let g=`<defs><clipPath id="${el.id}C"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}"/></clipPath></defs>`;const ys=ftNice(y1-y0);
     for(let v=Math.ceil(y0/ys)*ys;v<=y1;v+=ys)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${l-6}" y="${Y(v)+4}" text-anchor="end">${valdNum(v,0)}</text>`;
     const xr=xs[1]-xs[0],xstep=xr>4?1:xr>1.6?.5:xr>.8?.25:xr>.3?.1:xr>.12?.05:.01;for(let v=Math.ceil(xs[0]/xstep)*xstep;v<=xs[1]+1e-9;v+=xstep)g+=`<text class="ax" x="${X(v)}" y="${H-b+16}" text-anchor="middle">${valdNum(v,xstep<.05?2:xstep<1?2:0)}</text>`;
@@ -109,16 +114,15 @@ function ftDraw(el,cfg){let G=null;const fig=el.parentNode,rb=fig&&fig.querySele
     cfg.series.forEach(s=>{const i0=Math.max(0,Math.floor((xs[0]-s.x0)/s.dt)-1),i1=Math.min(s.y.length-1,Math.ceil((xs[1]-s.x0)/s.dt)+1);const pts=ftBucket(s.y.slice(i0,i1+1),s.x0+i0*s.dt,s.dt,W-l-r);
       g+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="${s.w||1.8}" stroke-linejoin="round"${s.dash?` stroke-dasharray="${s.dash}"`:''}><title>${esc(s.n)}</title></polyline>`});
     (cfg.dots||[]).forEach(d=>{if(d.x<xs[0]||d.x>xs[1]||d.y<y0||d.y>y1)return;g+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="4" fill="${d.c||'var(--ink)'}"><title>${esc(d.l)}</title></circle>${d.lab?`<text class="ax" x="${X(d.x)+(X(d.x)>W-90?-6:6)}" y="${Y(d.y)-6}" text-anchor="${X(d.x)>W-90?'end':'start'}">${esc(d.lab)}</text>`:''}`});
-    const tp_=FTP[cfg.key];if(tp_!=null&&tp_>=xs[0]&&tp_<=xs[1]){const px=X(tp_);const rows=[`${valdNum(tp_,3)} s`];g+=`<line x1="${px}" x2="${px}" y1="${t}" y2="${H-b}" stroke="var(--ink)" stroke-width="1"/>`;
-      cfg.series.forEach(s=>{const i=Math.max(0,Math.min(s.y.length-1,Math.round((tp_-s.x0)/s.dt)));const v=s.y[i];if(tp_<s.x0||tp_>s.x0+(s.y.length-1)*s.dt)return;g+=`<circle cx="${px}" cy="${Y(v)}" r="3.5" fill="${s.c}" stroke="var(--bg)" stroke-width="1"/>`;rows.push([s.c,`${s.n}: ${valdNum(v,0)} N`])});
-      const bw=Math.max(...rows.map(r=>(typeof r==='string'?r:r[1]).length))*6.6+18,bh=rows.length*15+8,bx=px+8+bw>W-r?px-8-bw:px+8,by=t+4;
-      g+=`<g class="ftread"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="var(--card,var(--bg))" stroke="var(--line)"/>${rows.map((r,k)=>typeof r==='string'?`<text x="${bx+8}" y="${by+15}" font-size="12" font-weight="600" fill="var(--ink)">${esc(r)}</text>`:`<circle cx="${bx+11}" cy="${by+11+k*15}" r="4" fill="${r[0]}"/><text x="${bx+19}" y="${by+15+k*15}" font-size="12" fill="var(--ink)">${esc(r[1])}</text>`).join('')}</g>`}
+    g+=`<g class="ftpin" pointer-events="none">${rd(FTP[cfg.key])}</g><g class="fthov" pointer-events="none"></g>`;
     el.innerHTML=g+`</g><rect class="ftsel" x="0" y="0" width="0" height="0" fill="var(--blue)" fill-opacity=".15" stroke="var(--blue)" stroke-dasharray="3 3" style="display:none"/>`;
     if(rb)rb.style.display=z?'':'none'};
   const pt=e=>{const q=el.getBoundingClientRect();return [e.clientX-q.left,e.clientY-q.top]};const inv=([px,py])=>[G.xs[0]+(px-G.l)/(G.W-G.l-G.r)*(G.xs[1]-G.xs[0]),G.y0+(G.H-G.b-py)/(G.H-G.t-G.b)*(G.y1-G.y0)];
-  let st=null;el.style.touchAction='pan-y';el.style.cursor='crosshair';
-  el.addEventListener('pointerdown',e=>{if(!G||e.button>0)return;const p=pt(e);if(p[0]<G.l||p[0]>G.W-G.r||p[1]<G.t||p[1]>G.H-G.b)return;st={p,e:p};try{el.setPointerCapture(e.pointerId)}catch(_){}});
-  el.addEventListener('pointermove',e=>{if(!st)return;st.e=pt(e);const sr=el.querySelector('.ftsel');if(!sr)return;const c=(v,a,b)=>Math.max(a,Math.min(b,v));
+  let st=null;el.style.touchAction='pan-y';el.style.cursor='crosshair';el.style.userSelect=el.style.webkitUserSelect='none';['selectstart','dragstart'].forEach(t=>el.addEventListener(t,e=>e.preventDefault()));
+  el.addEventListener('pointerdown',e=>{if(!G||e.button>0)return;const p=pt(e);if(p[0]<G.l||p[0]>G.W-G.r||p[1]<G.t||p[1]>G.H-G.b)return;hov(null);st={p,e:p};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  let hq=null,hraf=0;const hov=tt=>{hq=tt;if(hraf)return;hraf=requestAnimationFrame(()=>{hraf=0;const h=el.querySelector('.fthov'),pn=el.querySelector('.ftpin');if(!h)return;const s_=hq!=null?rd(hq):'';h.innerHTML=s_;if(pn)pn.style.display=s_?'none':''})};
+  el.addEventListener('pointerleave',()=>hov(null));
+  el.addEventListener('pointermove',e=>{if(!st){if(e.pointerType!=='mouse'||!G)return;const p=pt(e);hov(p[0]>=G.l&&p[0]<=G.W-G.r&&p[1]>=G.t&&p[1]<=G.H-G.b?inv(p)[0]:null);return}st.e=pt(e);const sr=el.querySelector('.ftsel');if(!sr)return;const c=(v,a,b)=>Math.max(a,Math.min(b,v));
     const x0=c(Math.min(st.p[0],st.e[0]),G.l,G.W-G.r),x1=c(Math.max(st.p[0],st.e[0]),G.l,G.W-G.r);let y0=c(Math.min(st.p[1],st.e[1]),G.t,G.H-G.b),y1=c(Math.max(st.p[1],st.e[1]),G.t,G.H-G.b);if(y1-y0<30){y0=G.t;y1=G.H-G.b}
     Object.assign(sr.style,{display:''});sr.setAttribute('x',x0);sr.setAttribute('width',x1-x0);sr.setAttribute('y',y0);sr.setAttribute('height',y1-y0)});
   let lt=null;const end=()=>{if(!st)return;const a=st.p,b=st.e;st=null;if(Math.abs(b[0]-a[0])<8&&Math.abs(b[1]-a[1])<30){const now=Date.now();

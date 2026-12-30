@@ -1,0 +1,33 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from rutas import *
+import sys;pass
+from mobh import *
+with sync_playwright() as p:
+    b,ctx,pg,errs=start(p,1280,900,False);h=H(pg);h.seed();E=pg.evaluate;ok=h.ok;W=h.W
+    E("""const m=__DB.deportistas.find(d=>d.id==='depAna').datos.mesos[0];m.micro['0'].days[0].tests=[{id:'x1',testId:'t1',nombre:'Thomas',unidad:'',bilateral:true,mejor:'menor',desc:'Decúbito supino',resultado:'posneg'},{id:'x2',testId:'t2',nombre:'Salto CMJ',unidad:'cm',bilateral:false,mejor:'mayor',desc:'',resultado:'num'}]""")
+    h.login('ana@x.com');logToday(h)
+    ok(pg.locator('textarea[data-b$=".tests.0.nota"]').count()==0,'El deportista no escribe la nota')
+    pg.click('.savebar[data-part="log"] button[data-a="holdSave"]');W(1300)
+    if pg.locator('#modalRoot h2').count():h.MB(0)
+    h.out();h.login('nico@x.com');W(300)
+    E("S.active='depAna';P=S.profiles.depAna;location.hash='entrenamiento'");W(700)
+    E("P.log[fd(today())].sessions.forEach(s=>{SOPEN[s.id]=true});render()");W(300)
+    ok(pg.locator('textarea[data-b$=".tests.0.nota"]').count()==1 and pg.locator('textarea[data-b$=".tests.1.nota"]').count()==1,'El entrenador tiene una nota en cada test de la sesión')
+    pg.select_option('select[data-b$=".tests.0.res.izq"]','1');W(300);pg.select_option('select[data-b$=".tests.0.res.der"]','0');W(300)
+    ta=pg.locator('textarea[data-b$=".tests.0.nota"]');ta.fill('Dolor leve en cadera izquierda al final');ta.dispatch_event('change');W(400)
+    i=pg.locator('input[data-b$=".tests.1.res.v"]');i.fill('31');i.dispatch_event('change');W(300)
+    ta=pg.locator('textarea[data-b$=".tests.1.nota"]');ta.fill('Buena técnica');ta.dispatch_event('change');W(400)
+    ok(E("P.log[fd(today())].sessions[0].tests[0].nota")=='Dolor leve en cadera izquierda al final','La nota se guarda en el test de la sesión')
+    pg.click('.savebar[data-part="log"] button[data-a="holdSave"]');W(1300)
+    if pg.locator('#modalRoot h2').count():h.MB(0)
+    ok(E("JSON.stringify(__DB.registros.find(r=>r.deportista_id==='depAna').datos).includes('Dolor leve en cadera')"),'Y llega a la base de datos al guardar')
+    h.go('evolucion');E("document.querySelectorAll('#testsEvo').length||0");W(300)
+    t=E("(document.querySelector('#testsEvo table')||{}).innerText||''")
+    ok('Nota' in t and 'Dolor leve en cadera' in t,'Evolución › Tests muestra la columna Nota',t[:200])
+    E("P.testOcultos={t2:true};touch(P.id);flush()");W(800)
+    h.out();h.login('ana@x.com');h.go('entrenamiento')
+    E("P.log[fd(today())].sessions.forEach(s=>{SOPEN[s.id]=true});render()");W(300)
+    txt=pg.locator('#main').inner_text()
+    ok('Nota: Dolor leve en cadera izquierda al final' in txt,'El deportista ve la nota bajo el resultado')
+    ok('Buena técnica' not in txt,'La nota de un test oculto no la ve')
+    ok(not errs,'Sin errores de JavaScript',errs)
+    print(f'{sum(h.res)}/{len(h.res)}')

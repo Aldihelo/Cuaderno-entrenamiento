@@ -1,0 +1,6 @@
+{"nombre":"Tendinopatía rotuliana","descripcion":"Carga progresiva en cuatro etapas (ensayo JUMPER) con dolor ≤ 3/10 en la sentadilla a una pierna como criterio de progresión.","fuente":"Breda et al., ensayo JUMPER (BJSM 2021); ver documento de protocolos",
+"fases":[
+ {"nombre":"Etapa 1 · Isométrico","objetivos":["Sentadilla a una pierna con dolor ≤ 3/10","Al menos una semana en la etapa"]},
+ {"nombre":"Etapa 2 · Isotónico","objetivos":["Sentadilla a una pierna con dolor ≤ 3/10"]},
+ {"nombre":"Etapa 3 · Almacenamiento de energía","objetivos":["Sentadilla a una pierna con dolor ≤ 3/10 tras la pliometría"]},
+ {"nombre":"Etapa 4 · Específico del deporte","objetivos":["Todos los ejercicios de la etapa 4 dentro del límite de dolor"]}]}

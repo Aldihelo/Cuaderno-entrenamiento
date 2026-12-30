@@ -1,0 +1,6 @@
+{"nombre":"Lesión muscular de isquiosurales","descripcion":"Lesión aguda de los isquiosurales (sobre todo bíceps femoral). Readaptación por criterios según el consenso Delphi.","fuente":"Consenso Delphi de readaptación de isquiosurales (BJSM); ver documento de protocolos",
+"fases":[
+ {"nombre":"Protección y carga temprana","objetivos":["Marcha normal","Isométrico de flexores de rodilla con dolor ≤ umbral pactado"]},
+ {"nombre":"Fuerza y longitud","objetivos":["Simetría de fuerza isométrica en mejora","Carrera a > 70 % de la velocidad máxima sin síntomas"]},
+ {"nombre":"Carrera y sprint","objetivos":["Sprint al 100 % sin dolor"]},
+ {"nombre":"Vuelta al deporte","objetivos":["Askling H-test negativo","Fuerza excéntrica e isométrica simétrica","Test nórdico","Sprint máximo","Confianza del deportista"]}]}

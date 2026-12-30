@@ -180,3 +180,5 @@ input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
 /* v5.09 · listas con scroll en ventanas: cada fila mide lo que su contenido (con muchos elementos, la rejilla comprimía las filas y los textos se montaban) */
 .plist{grid-auto-rows:max-content}.plist>.btn{height:auto}
 .modal .box{grid-auto-rows:max-content}
+/* v6.04 · más repeticiones de las posibles con el RM actual: aviso de RM desfasado */
+.regt .est.rmup{color:var(--warn);white-space:normal;font-weight:600}

@@ -21,7 +21,8 @@ function pautaOf(it,bl,kk,date){const act=bl.cat==='activacion'||it.role==='act'
   const iv=vmp?sv(it,kk,'vmp',E):sv(it,kk,'rm',E);const pv=sv(it,kk,'pv',E);const c=ceOf(it,kk,E);const ds=kk!=null?((it.dsx||[])[kk]||{}):{};
   const realOf=q=>kk!=null&&filled(ds[q])?ds[q]:it[RVK[q]];const est=realEst(it,date,realOf('load'),realOf('reps'));const g=[],r=[];
   if(filled(iv))g.push({k:vmp?'VMP':'%RM',v:fmtN(iv)+(vmp?' m/s':' %')});if(filled(pv))g.push({k:'%PV',v:fmtN(pv)+' %'});if(c&&c.P!=null)g.push({k:'C.E.',v:ceBat(c.done,c.P,limbOf(it)),html:true,t:`${c.done!=null?fmtN(r1(Math.max(0,Math.min(c.P,c.done)))):'?'} de ${c.P}`});
-  if(est){r.push(`≈ ${fmtN(r1(est.pct))} %RM`);if(est.P!=null&&est.d!=null)r.push(`hecho ${fmtN(r1(Math.min(est.d,est.P)))} de ${est.P}`);if(est.pv)r.push(`PV ${est.pv}`)}
+  if(est){r.push(`≈ ${fmtN(r1(est.pct))} %RM`);if(est.P!=null&&est.d!=null)r.push(est.d>est.P?`${fmtN(r1(est.d))} hechas, más que las ${est.P} posibles con el RM actual: probablemente ha subido; conviene repetir el test`:`hecho ${fmtN(r1(est.d))} de ${est.P}`);if(est.pv)r.push(`PV ${est.pv}`)}
+  else if(it.name&&numLoad(realOf('load'))>0&&exCatalog().main.includes(nk(it.name)))r.push('Sin RM: haz un test para ver el %RM y el carácter del esfuerzo')
   return {g,r}}
 /* en la tabla la batería no es botón: pulsar en cualquier parte del ejercicio abre el panel (allí sí se puede pulsar) */
 const batSpan=h=>String(h).replace(/^<button type="button" class="bat/,'<span class="bat').replace(/ data-a="batInfo"/,'').replace(/<\/button>$/,'</span>');

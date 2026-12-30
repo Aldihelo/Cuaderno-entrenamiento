@@ -1,0 +1,4 @@
+pruebas/salida/
+__pycache__/
+pruebas/datos/*_Countermovement_Jump-*.csv
+pruebas/datos/*_Isometric_Mid-Thigh_Pull-*.csv
