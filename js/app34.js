@@ -38,7 +38,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-fold
 
 {const _r=render;render=function(){_r();const C=$('#main');if(!C)return;mvButtons(C);foldBlocks(C);foldSections(C);const M=$('#modalRoot');if(M)mvButtons(M)}}
 
-/* ---------- Evolución › Bienestar: por semana o por mes, con periodos anteriores y posteriores ---------- */
+/* ---------- Rendimiento › Bienestar: por semana o por mes, con periodos anteriores y posteriores ---------- */
 A.evbMode=d=>{P.ui.evbMode=d.v;touch('__meta');render()};
 function bienEvoSection(){const mode=P.ui.evbMode==='mes'?'mes':'semana';const ref=pd(P.ui.evbDate||fd(today()))||today();
   const range=(r,m)=>m==='mes'?[fd(new Date(r.getFullYear(),r.getMonth(),1)),fd(new Date(r.getFullYear(),r.getMonth()+1,0))]:[fd(monday(r)),fd(addD(monday(r),6))];
