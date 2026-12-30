@@ -26,6 +26,9 @@ rmSeries=function(name){const k=nk(name),by={};const put=(date,rm,src,rank)=>{if
   ehAll().forEach(r=>{if(r.k!==k||r.hid)return;const x=ehRM(r);if(x)put(r.date,x.rm,x.src,x.rank)});
   const mvt=vbtMvt(name);if(mvt!=null)lvProfiles(name).forEach(p=>put(p.date,(mvt-p.a)/p.b,'vel',2));
   return Object.values(by).sort((a,b)=>a.date.localeCompare(b.date))};
+/* 6.03.1 · RM en vigor el día D: no cuenta la estimación por carácter del esfuerzo de ese mismo día
+   (saldría de la sesión que se está valorando: «lo real estimado» y la carga sugerida serían circulares) */
+rmInfo=function(name,date){const s=rmSeries(name).filter(e=>!(e.src==='ce'&&e.date===date));let r=null;for(const e of s)if(e.date<=date)r=e;return r||s[0]||null};
 const EH_RMSRC={test:'test o %RM',auto:'test de autoevaluación',vel:'perfil carga-velocidad',ce:'carácter del esfuerzo'};
 /* referencias: v:<id> (P.vbt), s:<fecha>:<si>:<bi>:<ii> (ejercicio de una sesión), a:…:<ti> (intento de autoevaluación) */
 function ehObj(ref){const p=ref.split(':');if(p[0]==='v'){const id=p.slice(1).join(':');return id[0]==='#'?(P.vbt||[])[+id.slice(1)]:(P.vbt||[]).find(e=>e.id===id)}
