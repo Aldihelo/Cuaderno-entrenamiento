@@ -1,0 +1,6 @@
+{"nombre":"Esguince lateral de tobillo","descripcion":"Esguince del ligamento lateral externo. Tratamiento funcional precoz y vuelta al deporte por criterios (marco PAASS).","fuente":"Guías de esguince lateral de tobillo y consenso PAASS; Ankle-GO; ver documento de protocolos",
+"fases":[
+ {"nombre":"Aguda (0–7 días)","objetivos":["Marcha sin cojera","Dolor en reposo bajo","Derrame en descenso"]},
+ {"nombre":"Subaguda (1–3 semanas)","objetivos":["Dorsiflexión en carga simétrica (lunge en carga)","Elevación de talón a una pierna sin dolor"]},
+ {"nombre":"Funcional (3–6 semanas)","objetivos":["Y-Balance: diferencia del alcance anterior < 4 cm","Saltos laterales y en ocho sin aprensión"]},
+ {"nombre":"Vuelta al deporte","objetivos":["PAASS: dolor (sin dolor o mínimo con la carga del deporte)","PAASS: tobillo (movilidad, fuerza, resistencia y equilibrio simétricos)","PAASS: percepción del deportista (confianza, estabilidad)","PAASS: control sensoriomotor","PAASS: rendimiento funcional y del deporte","Ankle-GO ≥ 8/25"]}]}

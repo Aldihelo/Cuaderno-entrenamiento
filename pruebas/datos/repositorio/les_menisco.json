@@ -1,0 +1,10 @@
+{"nombre":"Lesión de menisco","descripcion":"Readaptación tras meniscectomía parcial o tras sutura del menisco; la carga y la movilidad tras la sutura dependen del tipo de rotura.","fuente":"Consenso europeo-estadounidense de rehabilitación del menisco 2024 (KSSTA); ver documento de protocolos",
+"variantes":[
+ {"nombre":"Meniscectomía parcial","fases":[
+  {"nombre":"Precoz","objetivos":["Marcha normal","Derrame controlado"]},
+  {"nombre":"Fuerza","objetivos":["Movilidad completa","Sin derrame","Fuerza de cuádriceps en recuperación"]},
+  {"nombre":"Vuelta al deporte (en general 4–12 semanas)","objetivos":["Hitos de las fases anteriores cumplidos"]}]},
+ {"nombre":"Sutura de menisco","fases":[
+  {"nombre":"Protección (4–6 semanas)","objetivos":["Carga según el tipo de rotura (vertical estable: completa; vertical compleja: con muletas; radial, oblicua o raíz: sin carga 4–6 semanas; horizontal: parcial o sin carga 4 semanas)","Movilidad 0–90° el tiempo indicado para su tipo de rotura"]},
+  {"nombre":"Fuerza y control","objetivos":["Movilidad completa","Sin derrame","Fuerza de cuádriceps en recuperación"]},
+  {"nombre":"Vuelta al deporte (6–9 meses)","objetivos":["Sin dolor ni derrame","Fuerza de cuádriceps e isquiosurales simétrica (LSI ≥ 90 %)","Saltos a una pierna con LSI ≥ 90 %","Tareas del deporte sin síntomas"]}]}]}
