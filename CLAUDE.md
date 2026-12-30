@@ -185,6 +185,8 @@ js/app46.js           v6.01: Evolución › Carga (pmcCard: forma/fatiga/estado 
                       «Plataforma (VALD)» y Evolución › Fuerza #valdEvo); claves f.vald, r.zon, r.dec, r.best, c.pmc, c.plan; DSI (dsiView, P.dsiCut) y A.valdMan
 js/app47.js           v6.02: curvas F-t de VALD (ftParse, ftDetect → ftCMJ/ftIMTP, ftPick; tabla vald_curvas, índice P.valdFt,
                       caché FTC; ftBlock/ftDraw dentro de cada test; 6.02.1: FT_COL, lectura FTP y zoom FTZ) y notas de cada test (P.vald[].nota, A.valdNota)
+js/app48.js           v6.03: historial único por ejercicio (ehAll: P.vbt + ítems con dLoad + autoevaluación; ehRows junta fecha y
+                      carga; A.ehEdit/ehDel/ehAdd; evoOff oculta lo de una sesión); rmSeries sale de aquí
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías
@@ -309,7 +311,7 @@ docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de 
 - Readiness: semáforo de bienestar, baja un nivel si el HRV de 7 días está por debajo de lo normal.
 - Perfil carga-velocidad: regresión lineal v = a + b·carga (mejor repetición por carga y día); RM = (VMT − a)/b.
 - Autoevaluación: 1 rep = 100 %; desde 2 reps, 95 − (reps − 2)·2,5 % (mín. 40 %). RM = carga / %.
-- Carga sugerida: si hay un registro VBT del ejercicio **con ese mismo %RM** (p. ej., 60 % = 85 kg a 0,8 m/s), se propone directamente su carga; si no, %RM × último RM o RM estimado (test VBT > autoevaluación > velocidad), redondeada a 2,5 kg.
+- Carga sugerida: si hay un registro VBT del ejercicio **con ese mismo %RM** (p. ej., 60 % = 85 kg a 0,8 m/s), se propone directamente su carga; si no, %RM × RM del día (`rmSeries`, v6.03 en `app48.js`: test o %RM > perfil carga-velocidad > C.E. con ≤ 12 reps posibles), redondeada a 2,5 kg.
 - Similitud de la sesión (`app32.js`): la **activación** vale 10 % (si hay otros bloques) y cada ejercicio suyo, hecho = 1 o no = 0; el 90 % restante se reparte a partes iguales entre los demás bloques; dentro de un bloque, pesos principal 2, el resto 1. Cada ejercicio: **1** si coinciden volumen (series × reps, por series si las hay, sin las quitadas) y carga (en resistencia, distancia, tiempo y velocidad); **0,5** si alguna difiere ≤ 10 %; **0** si alguna difiere > 10 %, no se hizo o se cambió por otro. Un ejercicio **de más** (que no sustituye a uno planificado que falta en ese bloque) resta lo que vale un principal en su bloque (sin activación). Mínimo 0 %.
 - Similitud semanal (`weekStats`): media de las sesiones planificadas hasta hoy: hecha en su día = su similitud; cambiada de día = la mitad; no realizada o sin registrar (días pasados) = 0.
 - Aviso de riesgo: más de +10 % en volumen o intensidad (sin cambios).
