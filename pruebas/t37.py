@@ -56,7 +56,7 @@ with sync_playwright() as p:
     pg.select_option('select[data-u="evoEj"]',E("nk('Sentadilla')"));W(500)
     t=E("$('#evoEj').innerText")
     ok('Sesión' in t and 'VBT' in t,'Mezcla registros VBT y lo anotado en el entrenamiento (historial único, v6.03)',t[:300])
-    ok('80 %' in t and '125 kg' in t and '6(8)' in t,'Manual: 100 kg con C.E. 6(8) → 80 %RM y RM estimado 125 kg')
+    ok('6(8)' in t and '125 kg' not in t,'Sesión con C.E. 6(8): se ve, pero desde la v6.04 no estima el RM (antes daba 125 kg)',t[:400])
     ok('70 %' in t and '128,6 kg' in t.replace('.',','),'VBT: carga, %RM y RM estimado',t)
     opts=E("[...document.querySelectorAll('select[data-u=evoEj] option')].map(o=>o.textContent)");ok(any('Press banca' in o for o in opts),'Se puede alternar entre ejercicios',opts)
     ok(E("!!document.querySelector('#evoEjKg path, #evoEjKg polyline, #evoEjKg circle')"),'Gráficas dibujadas')
