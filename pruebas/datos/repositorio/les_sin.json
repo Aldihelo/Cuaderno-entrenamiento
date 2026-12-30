@@ -1,0 +1,18 @@
+[
+{"nombre":"Dolor femoropatelar","descripcion":"Educación y ejercicio de rodilla y cadera progresado según el dolor (guía de buena práctica 2024). Sin fases en el repositorio."},
+{"nombre":"Rotura del tendón de Aquiles","descripcion":"Tratamiento funcional con bota y carga precoz; con o sin cirugía resultados similares si hay rehabilitación acelerada. Sin fases en el repositorio."},
+{"nombre":"Radiculopatía cervical","descripcion":"Dolor irradiado al brazo por compresión radicular cervical."},
+{"nombre":"Lumbalgia con ciática (radiculopatía lumbar)","descripcion":"Dolor lumbar con dolor irradiado a la pierna por compresión radicular."},
+{"nombre":"Lumbalgia inespecífica","descripcion":"Dolor lumbar sin causa específica identificable."},
+{"nombre":"Dolor de hombro subacromial","descripcion":"Dolor en la cara anterolateral del hombro con la elevación (tendinopatía del manguito o bursa)."},
+{"nombre":"Rotura del manguito rotador","descripcion":"Rotura parcial o completa de los tendones del manguito rotador."},
+{"nombre":"Epicondilalgia lateral","descripcion":"Dolor en el epicóndilo lateral con la prensión y la extensión de muñeca (tendinopatía de los extensores)."},
+{"nombre":"Dolor plantar del talón (fascitis plantar)","descripcion":"Dolor en la inserción medial de la fascia plantar, típico en los primeros pasos."},
+{"nombre":"Síndrome del túnel carpiano","descripcion":"Compresión del nervio mediano en la muñeca: parestesias en los dedos 1–3, sobre todo de noche."},
+{"nombre":"Artrosis de rodilla","descripcion":"Dolor y limitación por artrosis tibiofemoral o femoropatelar."},
+{"nombre":"Artrosis de cadera","descripcion":"Dolor inguinal y pérdida de movilidad por artrosis de cadera."},
+{"nombre":"Choque femoroacetabular / rotura del labrum","descripcion":"Dolor inguinal en flexión y rotación interna por morfología de cadera o lesión del labrum."},
+{"nombre":"Tendinopatía glútea / dolor trocantéreo","descripcion":"Dolor lateral de cadera por tendinopatía de glúteo medio y menor."},
+{"nombre":"Esguince de la sindesmosis (esguince alto de tobillo)","descripcion":"Lesión de los ligamentos tibioperoneos distales; alarga la vuelta al deporte."},
+{"nombre":"Tendinopatía proximal de isquiosurales","descripcion":"Dolor en la tuberosidad isquiática al sentarse, correr o estirar."}
+]
