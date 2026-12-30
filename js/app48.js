@@ -3,8 +3,10 @@
    Junta en una sola lista lo anotado en las sesiones (cualquier ejercicio con carga y los tests de autoevaluación),
    los registros VBT y los añadidos a mano (P.vbt sin velocidad). Mismo día y misma carga = una fila.
    Cada fila se edita y se borra: VBT y manual se borran; lo de una sesión se oculta de la evolución (evoOff) sin tocar la sesión.
-   El RM por día que usa la programación (rmSeries) sale de aquí: test directo o %RM > perfil carga-velocidad > carácter del esfuerzo. */
-const EH_SRC={ses:'Sesión',vbt:'VBT',man:'Manual',test:'Test'},EH_CEMAX=12;
+   El RM por día que usa la programación (rmSeries) sale de aquí: test directo, %RM o autoevaluación hasta el fallo > perfil carga-velocidad.
+   6.04: el carácter del esfuerzo de una sesión ya no estima el RM (sin saber cuántas repeticiones quedaban no se puede);
+   la carga de la sesión se compara con el RM vigente (realEst: ≈ %RM y repeticiones posibles con Nuzzo 2024). */
+const EH_SRC={ses:'Sesión',vbt:'VBT',man:'Manual',test:'Test'};
 function ehAll(){const out=[];
   (P.vbt||[]).forEach((e,i)=>{if(!e.ex||!e.date||N(e.load)==null)return;
     out.push({k:nk(e.ex),name:e.ex,date:e.date,load:N(e.load),src:N(e.vel)!=null?'vbt':'man',ref:'v:'+(e.id||'#'+i),ser:N(e.ser),reps:e.reps??'',ceE:N(e.repE),ceT:N(e.repT),vel:N(e.vel),int:N(e.int),note:e.note||''})});
@@ -14,22 +16,19 @@ function ehAll(){const out=[];
   return out}
 function ehRM(r){if(r.int)return {rm:r.load/(r.int/100),src:'test',rank:3};
   if(r.src==='test'){const p=aePct(r.ceT);return p?{rm:r.load/(p/100),src:'auto',rank:3}:null}
-  const p=r.ceT&&r.ceT<=EH_CEMAX?aePct(r.ceT):null;return p?{rm:r.load/(p/100),src:'ce',rank:1}:null}
+  return null}
 const ehKey=r=>r.date+'|'+Math.round(r.load*2)/2;
 function ehRows(k){const by=new Map();ehAll().filter(r=>r.k===k&&!r.hid).forEach(r=>{const key=ehKey(r);if(!by.has(key))by.set(key,{key,date:r.date,load:r.load,m:[]});by.get(key).m.push(r)});
   return [...by.values()].map(g=>{const f=(prop,pref)=>{for(const s of pref)for(const x of g.m)if(x.src===s&&x[prop]!=null&&x[prop]!=='')return x[prop];return null};
     const S=['ses','test','man','vbt'];g.m.sort((a,b)=>S.indexOf(a.src)-S.indexOf(b.src));const srcs=[...new Set(g.m.map(x=>x.src))].sort((a,b)=>S.indexOf(a)-S.indexOf(b));let best=null;g.m.forEach(x=>{const r=ehRM(x);if(r&&(!best||r.rank>best.rank||(r.rank===best.rank&&r.rm>best.rm)))best=r});
     return {...g,srcs,ser:f('ser',S),reps:f('reps',S),ceE:f('ceE',S),ceT:f('ceT',S),vel:f('vel',['vbt']),int:f('int',['vbt','man']),rm:best,sess:f('sess',['ses','test'])}}).sort((a,b)=>b.date.localeCompare(a.date)||b.load-a.load)}
 function ehNames(){const m=new Map();ehAll().forEach(r=>{if(!m.has(r.k))m.set(r.k,r.name)});const C=exCatalog();Object.keys(C.disp||{}).forEach(k=>{if(m.has(k))m.set(k,C.disp[k])});return m}
-/* RM por día para la programación: test o %RM (3) > perfil carga-velocidad (2) > carácter del esfuerzo (1) */
+/* RM por día para la programación: test, %RM o autoevaluación (3) > perfil carga-velocidad (2) */
 rmSeries=function(name){const k=nk(name),by={};const put=(date,rm,src,rank)=>{if(!(rm>0)||!isFinite(rm))return;const c=by[date];if(!c||rank>c.rank||(rank===c.rank&&rm>c.rm))by[date]={date,rm,src,rank}};
   ehAll().forEach(r=>{if(r.k!==k||r.hid)return;const x=ehRM(r);if(x)put(r.date,x.rm,x.src,x.rank)});
   const mvt=vbtMvt(name);if(mvt!=null)lvProfiles(name).forEach(p=>put(p.date,(mvt-p.a)/p.b,'vel',2));
   return Object.values(by).sort((a,b)=>a.date.localeCompare(b.date))};
-/* 6.03.1 · RM en vigor el día D: no cuenta la estimación por carácter del esfuerzo de ese mismo día
-   (saldría de la sesión que se está valorando: «lo real estimado» y la carga sugerida serían circulares) */
-rmInfo=function(name,date){const s=rmSeries(name).filter(e=>!(e.src==='ce'&&e.date===date));let r=null;for(const e of s)if(e.date<=date)r=e;return r||s[0]||null};
-const EH_RMSRC={test:'test o %RM',auto:'test de autoevaluación',vel:'perfil carga-velocidad',ce:'carácter del esfuerzo'};
+const EH_RMSRC={test:'test o %RM',auto:'test de autoevaluación',vel:'perfil carga-velocidad'};
 /* referencias: v:<id> (P.vbt), s:<fecha>:<si>:<bi>:<ii> (ejercicio de una sesión), a:…:<ti> (intento de autoevaluación) */
 function ehObj(ref){const p=ref.split(':');if(p[0]==='v'){const id=p.slice(1).join(':');return id[0]==='#'?(P.vbt||[])[+id.slice(1)]:(P.vbt||[]).find(e=>e.id===id)}
   const it=P.log?.[p[1]]?.sessions?.[+p[2]]?.blocks?.[+p[3]]?.items?.[+p[4]];if(!it)return null;if(p[0]==='s')return it;
@@ -60,7 +59,7 @@ A.ehDel=d=>{const g=ehGroup(d.k,d.key);if(!g)return;const del=g.m.filter(r=>r.sr
 A.ehShow=d=>{const o=ehObj(d.ref);if(o)mut(()=>{delete o.evoOff})};
 A.ehAdd=d=>{const nm=d.k?(ehNames().get(d.k)||''):'';const r={src:'man',date:fd(today()),load:null,ser:null,reps:'',ceE:null,ceT:null,int:null,vel:null};
   modal('Añadir registro',`<label class="f">Ejercicio<input class="inp" id="ehX" list="ehXl" value="${esc(nm)}"></label><datalist id="ehXl">${[...ehNames().values()].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>${ehFields(r,0)}
-   <p class="small muted" style="margin:0">Con velocidad cuenta como registro VBT. El %RM (si lo conoces) o el carácter del esfuerzo (repeticiones hechas y posibles) sirven para estimar el RM.</p><p class="small" id="ehErr" style="margin:0;color:var(--bad)"></p>`,
+   <p class="small muted" style="margin:0">Con velocidad cuenta como registro VBT. Si conoces el %RM de esa carga, sirve para estimar el RM; las repeticiones hechas solas no (no se sabe cuántas quedaban).</p><p class="small" id="ehErr" style="margin:0;color:var(--bad)"></p>`,
    [{l:'Cancelar'},{l:'Añadir',pri:true,f:box=>{const ex=box.querySelector('#ehX').value.trim();const v=ehRead(box,0,'man');const err=box.querySelector('#ehErr');
      if(!ex){err.textContent='Escribe el ejercicio.';return false}if(!v.date){err.textContent='Pon la fecha.';return false}if(v.load==null){err.textContent='La carga es obligatoria.';return false}
      P.ui.evoEj=nk(ex);mut(()=>{P.vbt=P.vbt||[];P.vbt.push({id:uid(),ex,date:v.date,load:v.load,ser:v.ser,reps:v.reps,repE:v.ceE,repT:v.ceT,int:v.int,vel:v.vel})})}}])};
@@ -77,7 +76,7 @@ function evoEjSection(){const names=ehNames();const keys=[...names.keys()].sort(
    <div class="fig" style="min-height:220px;margin-top:8px"><svg id="evoEjKg"></svg></div>
    <div class="legend"><span><i style="background:var(--blue)"></i>Carga</span><span><i style="background:var(--ok)"></i>RM estimado, el que usa la programación (línea discontinua)</span></div>
    <details style="margin-top:10px" ${G.length<=8?'open':''}><summary class="small" style="cursor:pointer;font-weight:700">Registros (${G.length})</summary><div class="scroll"><table class="t" style="margin-top:6px"><thead><tr><th>Fecha</th><th>Origen</th><th class="n">Carga</th><th class="n">Series×reps</th><th class="n">C.E.</th><th class="n">Vel.</th><th class="n">%RM</th><th class="n">RM est.</th>${ed?'<th></th>':''}</tr></thead><tbody>${rows}</tbody></table></div>
-   <p class="small muted" style="margin:6px 0 0">RM estimado de cada día, por prioridad: test o %RM conocido; si no, perfil carga-velocidad (con VMT); si no, carácter del esfuerzo (repeticiones posibles: 1 = 100 %, 2 = 95 %, 4 = 90 %…; solo con 12 posibles o menos, porque con más la estimación es poco precisa). ${ed?'✎ edita (lo de una sesión se cambia también en la sesión) y ✕ borra; lo que viene de una sesión solo se quita de la evolución.':''}</p></details>
+   <p class="small muted" style="margin:6px 0 0">RM estimado de cada día, por prioridad: test, %RM conocido o autoevaluación hasta el fallo; si no, perfil carga-velocidad (con VMT). Las sesiones no cambian el RM: su carga se compara con él (≈ %RM y repeticiones posibles). ${ed?'✎ edita (lo de una sesión se cambia también en la sesión) y ✕ borra; lo que viene de una sesión solo se quita de la evolución.':''}</p></details>
    ${hidden.length&&ed?`<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Ocultos (${hidden.length})</summary><div style="display:grid;gap:4px;margin-top:6px">${hidden.map(r=>`<div class="row sp small"><span>${esc(fmtDY(r.date))} · ${esc(ehLab(r))} · ${r1(r.load)} kg</span><button class="btn sm" data-a="ehShow" data-ref="${esc(r.ref)}">Recuperar</button></div>`).join('')}</div></details>`:''}</div>`}
 /* Valoraciones › VBT: sin la gráfica de RM repetida; enlace al historial */
 {const _va=V.valoraciones;V.valoraciones=()=>{let h=_va();const a=h.indexOf('<div class="sec card"><h3>RM estimado en el tiempo</h3>');if(a<0)return h;const b=h.indexOf('<div class="sec grid"',a);if(b<0)return h;
