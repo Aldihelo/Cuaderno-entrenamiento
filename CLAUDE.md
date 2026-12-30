@@ -334,17 +334,16 @@ docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de 
 
 ## Pruebas
 
-Se prueban en navegador sin conexión (Playwright + Chrome) con un **simulador de Supabase** (`mock.js`, base de datos en memoria con RLS simplificada, `rpc('cambiar_rol')`, `rpc('restaurar_perfil')`, papelera, auditoría y consentimientos). La web se sirve por HTTP local (para que la CSP se aplique como en producción) y sin el atributo `integrity`, porque el simulador sustituye a la librería. Los cambios de SQL se ensayan en Supabase dentro de una transacción que se deshace al final. Las pruebas cubren el flujo completo (≈25 pasos) y cada función nueva. Aún no están en el repositorio (pendiente: carpeta `tests/`).
+Se prueban en navegador sin conexión (Playwright + Chrome) con un **simulador de Supabase** (`mock.js`, base de datos en memoria con RLS simplificada, `rpc('cambiar_rol')`, `rpc('restaurar_perfil')`, papelera, auditoría y consentimientos). La web se sirve por HTTP local (para que la CSP se aplique como en producción) y sin el atributo `integrity`, porque el simulador sustituye a la librería. Los cambios de SQL se ensayan en Supabase dentro de una transacción que se deshace al final. Están en `pruebas/` (53 archivos `tNN.py`, `bash pruebas/ejecutar.sh [tNN…]`, datos inventados en `pruebas/datos/`; ver su README). Si un cambio es intencionado, se actualiza la prueba con el motivo en el texto.
 
 Antes de proponer un cambio:
 1. `node --check` sobre todos los JS concatenados en el orden de carga.
-2. Pruebas de la función nueva y de regresión.
+2. Prueba nueva en `pruebas/` y `bash pruebas/ejecutar.sh` (regresión).
 3. Tras fusionar, clonar `main` y comparar con lo probado.
 
 ## Pendientes conocidos
 
 - Auditoría 2026-12-08: ver el estado de cada punto en `docs/AUDITORIA-2026-12-08.md`.
-- Mover las pruebas al repositorio.
 - Con el tiempo, refactorizar los envoltorios de app10–12 dentro de sus módulos originales.
 
 ## Registro de cambios
