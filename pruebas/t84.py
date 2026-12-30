@@ -58,12 +58,14 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     E("P.ui.valdOpen={'regs':true};render()");W(600)
     t=E("[...document.querySelectorAll('#valdVal .vfold')].pop().textContent")
     ok(t.count('Enlazada')==2 and 'Curvas fuerza-tiempo' in t,f'[{w}] Pruebas importadas lista las curvas enlazadas',t[-200:])
-    # deportista / solo lectura
+    # deportista / solo lectura (v7.01: «Vista deportista»)
+    E("XA.viewAs()");W(900)
     E("P.ui.evoTab='fuerza';P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:valdEvo']=true;go('evolucion')");W(700)
     E("P.ui.valdOpen={'t:IMTP':true,'ft:IMTP':true};render()");W(900)
-    ok(E("!!document.querySelector('#valdEvo svg[id^=\"veFt\"] polyline')"),f'[{w}] En Evolución se ve la curva')
+    ok(E("!!document.querySelector('#valdEvo svg[id^=\"veFt\"] polyline')"),f'[{w}] El deportista ve la curva')
     ok(E("!document.querySelector('#valdEvo [data-a=\"ftOk\"],#valdEvo [data-a=\"valdNota\"]')"),f'[{w}] Sin botones de edición en solo lectura')
     ok('Agarre con straps' in E("document.querySelector('#valdEvo').textContent"),f'[{w}] La nota la ve también el deportista')
+    E("XA.viewAs()");W(900)
     ok(w>400 or E("document.documentElement.scrollWidth<=innerWidth+1"),f'[{w}] Sin desbordamiento horizontal',E("[document.documentElement.scrollWidth,innerWidth]"))
     if mob:pg.screenshot(path=SALIDA+'/ft_imtp.png',full_page=False)
     # solo curva
