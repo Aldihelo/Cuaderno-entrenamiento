@@ -99,7 +99,7 @@ const dayDate=(m,w,di,d)=>fd(addD(wkDate(m,w),dwd(m,w,di,d)));
 function rmAt(name,date){const r=rmInfo(name,date);return r?r.rm:null}
 function loadSug(m,w,it,date){if(!it.name)return null;const me=m.main.find(x=>x.name&&nk(x.name)===nk(it.name));const pr=(it.mode==='vbt'?N(it.rm):null)??(me&&me.mode!=='ce'?N(me.ir?.[w]):null);if(pr==null)return null;
   const inf=rmInfo(it.name,date);if(!inf)return {none:true,pr};const kg=pr/100*inf.rm,kr=Math.round(kg/2.5)*2.5;const pf=lvLatest(it.name,date);const v=pf?pf.a+pf.b*kr:null;
-  return {kr,pr,txt:`≈ ${r1(kr)} kg · ${pr} % de RM ${r1(inf.rm)} kg (${fmtD(inf.date)}${inf.src==='vel'?', por velocidad':''})${v>0?` · ~${r2(v)} m/s`:''}`}}
+  return {kr,pr,txt:`≈ ${r1(kr)} kg · ${pr} % de RM ${r1(inf.rm)} kg (${fmtD(inf.date)}${inf.src==='vel'?', por velocidad':inf.src==='ce'?', por carácter del esfuerzo':''})${v>0?` · ~${r2(v)} m/s`:''}`}}
 function itemRow(m,w,ib,it,date,actBlk){
   const vb=it.mode==='vbt',ce=it.mode==='ce';const noInt=actBlk||it.role==='act';const sg=noInt?null:loadSug(m,w,it,date);
   const rm=vb&&N(it.dLoad)!=null&&N(it.dRm)==null?rmAt(it.name,date):null;const auto=rm?N(it.dLoad)/rm*100:null;
