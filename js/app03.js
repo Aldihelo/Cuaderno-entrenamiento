@@ -99,7 +99,7 @@ const dayDate=(m,w,di,d)=>fd(addD(wkDate(m,w),dwd(m,w,di,d)));
 function rmAt(name,date){const r=rmInfo(name,date);return r?r.rm:null}
 function loadSug(m,w,it,date){if(!it.name)return null;const me=m.main.find(x=>x.name&&nk(x.name)===nk(it.name));const pr=(it.mode==='vbt'?N(it.rm):null)??(me&&me.mode!=='ce'?N(me.ir?.[w]):null);if(pr==null)return null;
   const inf=rmInfo(it.name,date);if(!inf)return {none:true,pr};const kg=pr/100*inf.rm,kr=Math.round(kg/2.5)*2.5;const pf=lvLatest(it.name,date);const v=pf?pf.a+pf.b*kr:null;
-  return {kr,pr,txt:`≈ ${r1(kr)} kg · ${pr} % de RM ${r1(inf.rm)} kg (${fmtD(inf.date)}${inf.src==='vel'?', por velocidad':inf.src==='ce'?', por carácter del esfuerzo':''})${v>0?` · ~${r2(v)} m/s`:''}`}}
+  return {kr,pr,txt:`≈ ${r1(kr)} kg · ${pr} % de RM ${r1(inf.rm)} kg (${fmtD(inf.date)}${inf.src==='vel'?', por velocidad':''})${v>0?` · ~${r2(v)} m/s`:''}`}}
 function itemRow(m,w,ib,it,date,actBlk){
   const vb=it.mode==='vbt',ce=it.mode==='ce';const noInt=actBlk||it.role==='act';const sg=noInt?null:loadSug(m,w,it,date);
   const rm=vb&&N(it.dLoad)!=null&&N(it.dRm)==null?rmAt(it.name,date):null;const auto=rm?N(it.dLoad)/rm*100:null;
@@ -111,7 +111,7 @@ function itemRow(m,w,ib,it,date,actBlk){
    ${actBlk?'':noInt?'<td class="muted small c">—</td><td class="muted small c">—</td>':`<td><div class="ints"><div class="seg mini"><button class="pend ${ce?'on':''}" data-a="itMode" data-p="${ib}" data-v="ce">C.E.</button><button class="pend ${vb?'on':''}" data-a="itMode" data-p="${ib}" data-v="vbt">%RM · %PV</button></div>
      ${ce?`<span class="ce"><input class="ti" data-b="${ib}.ceE" data-t="n" value="${esc(it.ceE??'')}" aria-label="Reps efectivas">(<input class="ti" data-b="${ib}.ceT" data-t="n" value="${esc(it.ceT??'')}" aria-label="Reps totales">)</span>`:''}
      ${vb?`<span class="ce"><input class="ti" data-b="${ib}.rm" data-t="n" value="${esc(it.rm??'')}" aria-label="%RM">%<span class="muted small" style="margin:0 4px">PV</span><input class="ti" data-b="${ib}.pv" data-t="n" value="${esc(it.pv??'')}" aria-label="%PV">%</span>`:''}</div></td>
-   <td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="${sg&&!sg.none?esc(r1(sg.kr)):'kg'}">${sg?(sg.none?`<div class="hint">sin RM en Valoraciones › VBT para «${esc(it.name)}»</div>`:`<div class="hint">${esc(sg.txt)}${numLoad(it.load)!==sg.kr?` <button class="btn sm ghost" style="min-height:26px;padding:0 6px" data-a="useLoad" data-p="${ib}" data-v="${sg.kr}">Usar</button>`:''}</div>`):''}</td>`}
+   <td><input class="ti" style="min-width:5em" data-b="${ib}.load" value="${esc(it.load??'')}" placeholder="${sg&&!sg.none?esc(r1(sg.kr)):'kg'}">${sg?(sg.none?`<div class="hint">sin RM de «${esc(it.name)}»: haz un test (Valoraciones) o una autoevaluación</div>`:`<div class="hint">${esc(sg.txt)}${numLoad(it.load)!==sg.kr?` <button class="btn sm ghost" style="min-height:26px;padding:0 6px" data-a="useLoad" data-p="${ib}" data-v="${sg.kr}">Usar</button>`:''}</div>`):''}</td>`}
    <td style="white-space:nowrap"><button class="btn sm ghost" data-a="itUp" data-p="${ib}" aria-label="Subir">↑</button><button class="btn sm ghost" data-a="itDel" data-p="${ib}" aria-label="Quitar">✕</button></td></tr>`;
 }
 V.microciclo=()=>{

@@ -60,7 +60,7 @@ function regTable(date,bb,bl){
     const gold=(txt,e)=>`<td class="c"><span class="gv">${txt||'—'}</span>${e?`<span class="est">${e}</span>`:''}</td>`;
     const intC=!cInt?'':ni?'<td class="c muted">—</td>':gold(filled(iv)?fmtN(iv)+(vmp?' m/s':' %'):'',est?`≈ ${fmtN(r1(est.pct))} %${vmp?'RM':''}`:'');
     const ctlC=!cCtl?'':ni?'<td class="c muted">—</td><td class="c muted">—</td>':gold(filled(pv)?fmtN(pv)+' %':'',est&&est.pv?est.pv:'')+
-      `<td class="c">${c&&c.P!=null?`<span class="gv">${ceBat(c.done,c.P,limbOf(it))}</span>`:'<span class="gv">—</span>'}${est&&est.P!=null&&est.d!=null?`<span class="est">hecho ${fmtN(r1(Math.min(est.d,est.P)))} de ${est.P}</span>`:''}</td>`;
+      `<td class="c">${c&&c.P!=null?`<span class="gv">${ceBat(c.done,c.P,limbOf(it))}</span>`:'<span class="gv">—</span>'}${est&&est.P!=null&&est.d!=null?(est.d>est.P?`<span class="est rmup" title="Con el RM actual eran posibles ${est.P}: probablemente tu RM ha subido. Conviene repetir el test.">${fmtN(r1(est.d))} hechas &gt; ${est.P} posibles · ¿RM desfasado?</span>`:`<span class="est">hecho ${fmtN(r1(est.d))} de ${est.P}</span>`):''}</td>`;
     const lado=xvOn(it,'lado')?'<span class="xl">x lado</span>':'';const ladoOn=rv.includes('reps')?'reps':'seg';
     const inp=q=>{if(!rv.includes(q))return '<td></td>';const path=kk==null?`${ib}.${RVK[q]}`:`${ib}.dsx.${kk}.${q}`;const val=kk==null?it[RVK[q]]:ds[q];
       const plan=q==='reps'?sv(it,kk,'reps',E):q==='seg'?(it.xv&&it.xv.seg):numLoad(sv(it,kk,'load',E));const ph=kk==null?plan:(plan??it[RVK[q]]);
