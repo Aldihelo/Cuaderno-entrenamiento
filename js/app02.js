@@ -21,7 +21,7 @@ function modelTable(eb,e,date){const m=e.model;const vamNow=vamAt(date);
 function taskHead(eb,e,log){
   return `${log?`<input type="checkbox" class="ck" data-b="${eb}.done" data-t="bool" ${e.done?'checked':''} aria-label="Hecha">`:''}<div class="seg mini">${Object.entries(MODELS).map(([k,l])=>`<button class="pend ${e.model===k?'on':''}" data-a="eModel" data-p="${eb}" data-v="${k}">${l}</button>`).join('')}</div>${objSel(eb+'.obj',e.obj)}`}
 function enduPlan(eb,e,date){const v=vamAt(date);
-  return `<div class="et"><div class="row" style="align-items:center">${taskHead(eb,e,false)}<span class="small muted">${v?'Ritmos calculados con VAM '+r1(v)+' km/h':'Sin VAM registrada en Valoraciones: escribe la velocidad'}</span><button class="btn sm ghost" style="margin-left:auto" data-a="itDel" data-p="${eb}" aria-label="Quitar">✕</button></div>
+  return `<div class="et"><div class="row" style="align-items:center">${taskHead(eb,e,false)}<span class="small muted">${v?'Ritmos calculados con VAM '+r1(v)+' km/h':'Sin VAM registrada en Rendimiento: escribe la velocidad'}</span><button class="btn sm ghost" style="margin-left:auto" data-a="itDel" data-p="${eb}" aria-label="Quitar">✕</button></div>
    <div class="scroll" style="margin-top:6px">${modelTable(eb,e,date)}</div><p class="presc">${esc(prescFull(e,date))}</p></div>`}
 
 function enduLog(eb,e,date){const T=taskTot(e,date);const m=e.model;const R=e.real||e;const rb=e.real?eb+'.real':eb;const Rm={...R,model:m};
