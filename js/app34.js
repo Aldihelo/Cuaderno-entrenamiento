@@ -29,7 +29,7 @@ function foldBlocks(C){
     const col=FOLD[key]!=null?!!FOLD[key]:def;hd.classList.add('fold-hd');blk.classList.toggle('fold-col',col);
     title.insertAdjacentHTML('afterbegin',foldBtn(key,col))})}
 function foldSections(C){
-  C.querySelectorAll('.sec.card').forEach((sec,i)=>{const h=sec.querySelector('h2,h3');if(!h||sec.classList.contains('clgrp')||h.closest('.card')!==sec||h.closest('.blk')||h.closest('details'))return;let hd=h;while(hd.parentElement&&hd.parentElement!==sec)hd=hd.parentElement;if(hd.parentElement!==sec)return;
+  C.querySelectorAll('.sec.card').forEach((sec,i)=>{const h=sec.querySelector('h2,h3');if(!h||sec.classList.contains('clgrp')||sec.classList.contains('colsec')||h.closest('.card')!==sec||h.closest('.blk')||h.closest('details'))return;let hd=h;while(hd.parentElement&&hd.parentElement!==sec)hd=hd.parentElement;if(hd.parentElement!==sec)return;
     if(sec.children.length<2)return;const key='s:'+TAB+':'+(sec.id||h.textContent.trim().slice(0,60));const col=!!FOLD[key];
     hd.classList.add('fold-hd');sec.classList.toggle('fold-col',col);h.insertAdjacentHTML('afterbegin',foldBtn(key,col))})}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-fold]');if(!b)return;e.preventDefault();e.stopPropagation();
