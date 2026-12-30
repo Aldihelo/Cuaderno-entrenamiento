@@ -50,10 +50,10 @@ with sync_playwright() as p:
     ok(mtitle()=='' and dbdatos('Ana')['mesos'][0]['name']=='Meso 1b','Sin ejercicios nuevos no pregunta y guarda',mtitle())
     # Guardar y continuar desde el aviso
     E("mut(()=>{curMeso().name='Meso 1c'})");W(500);go('valoraciones');ok(mtitle()=='Cambios sin guardar','Aviso al ir a Valoraciones')
-    MB(2);W(1500);ok(E("__app.TAB")=='valoraciones' and dbdatos('Ana')['mesos'][0]['name']=='Meso 1c','«Guardar y continuar»: guarda y cambia de apartado',E("__app.TAB"))
+    MB(2);W(1500);ok(E("__app.TAB")=='rendimiento' and dbdatos('Ana')['mesos'][0]['name']=='Meso 1c','«Guardar y continuar»: guarda y cambia de apartado',E("__app.TAB"))
     # Descartar
     go('programacion');E("mut(()=>{curMeso().name='NO'})");W(500);go('evolucion');MB(1);W(800)
-    ok(E("__app.TAB")=='evolucion' and E("curMeso().name")=='Meso 1c' and not hold()['datos'],'«Descartar cambios» vuelve a lo guardado',E("curMeso().name"))
+    ok(E("__app.TAB")=='rendimiento' and E("curMeso().name")=='Meso 1c' and not hold()['datos'],'«Descartar cambios» vuelve a lo guardado',E("curMeso().name"))
     # cambio de deportista con cambios sin guardar
     go('programacion');E("mut(()=>{curMeso().name='X'})");W(500)
     luis=E("Object.values(S.profiles).find(p=>p.name==='Luis').id")

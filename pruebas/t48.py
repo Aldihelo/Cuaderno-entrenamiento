@@ -59,7 +59,7 @@ with sync_playwright() as p:
     ok('188' in E("$('input[data-b=\"bio.fcmax\"]').placeholder"),'FC máx.: sin dato manual, propone la máxima registrada',E("$('input[data-b=\"bio.fcmax\"]').placeholder"))
     pg.fill('input[data-b="bio.fcmax"]','192');pg.locator('input[data-b="bio.fcmax"]').dispatch_event('change');W(400);ok(E("fcMax(P).v")==192 and E("fcMax(P).src")=='manual','FC máx. manual')
     # umbrales
-    go('valoraciones');pg.click('button[data-a="valTab"][data-v="umb"]');W(400)
+    go('valoraciones');E("A.valTab({v:'umb'})");W(400)  # v7.01: Rendimiento › Resistencia
     ok('Umbrales' in E("$('#main').innerText") and 'FC máxima' in E("$('#main').innerText"),'Valoraciones › FC y umbrales')
     pg.click('button[data-a="umbAdd"]');W(400);pg.fill('input[data-b="umbrales.0.hr"]','165');pg.locator('input[data-b="umbrales.0.hr"]').dispatch_event('change');W(300)
     pg.fill('input[data-b="umbrales.0.speed"]','14,5');pg.locator('input[data-b="umbrales.0.speed"]').dispatch_event('change');W(400)
