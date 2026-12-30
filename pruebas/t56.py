@@ -88,7 +88,7 @@ with sync_playwright() as p:
     pg.click('button[data-a="valSw"][data-k="s:vam:Calculadora de ritmos"]');W(300)
     ok(pg.locator('.vamcalc').count()==0,'Ocultar un apartado')
     pg.click('button[data-a="valSw"][data-k="t:umb"]');W(300)
-    ok(pg.locator('button[data-a="valTab"][data-v="umb"]').count()==0,'Ocultar una pestaña')
+    ok(pg.locator('button[data-a="umbAdd"]').count()==0,'Ocultar una pestaña (FC y umbrales desaparece de Resistencia)')
     pg.locator('.valsw').screenshot(path=SALIDA+'/v302_valsw.png')
     pg.click('button[data-a="valSw"][data-k="s:vam:Calculadora de ritmos"]');W(300)
     ok(E("rmAt('Press banca',fd(today()))")==100,'RM estimado de press banca: 100 kg',E("rmAt('Press banca',fd(today()))"))

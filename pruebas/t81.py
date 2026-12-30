@@ -72,11 +72,11 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok(E("document.querySelectorAll('#valdVal .grid .tile').length")==5 and 'Hace falta otra' in E("document.querySelector('#valdVal').textContent"),f'[{w}] IMTP: 5 métricas y aviso de que falta otra medición')
     # --- Evolución › Fuerza y visibilidad ---
     E("P.ui.evoTab='fuerza';P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:valdEvo']=true;P.ui.valdOpen={'t:CMJ':true};go('evolucion')");W(800)
-    ok(E("!!document.querySelector('#valdEvo')"),f'[{w}] Evolución › Fuerza muestra la plataforma de fuerza')
+    ok(E("!!document.querySelector('#valdVal')&&!document.querySelector('#valdEvo')"),f'[{w}] Rendimiento › Fuerza muestra la plataforma de fuerza una sola vez, editable (v7.01)')
     E("P.ui.visOpen=true;render()");W(500)
     ok(E("!!document.querySelector('#visPanel [data-k=\"f.vald\"]')&&!!document.querySelector('#visPanel [data-k=\"c.pmc\"]')&&!!document.querySelector('#visPanel [data-k=\"r.zon\"]')"),f'[{w}] El panel «Qué ve» incluye VALD, carga y las gráficas nuevas')
     E("A.visSet({k:'f.vald'})");W(500)
-    ok(E("!!document.querySelector('#valdEvo.hidsec .hidtag')"),f'[{w}] Oculto: el entrenador lo ve atenuado')
+    ok(E("!!document.querySelector('#valdVal.hidsec .hidtag')"),f'[{w}] Oculto: el entrenador lo ve atenuado')
     E("XA.viewAs()");W(900);E("P.ui.evoTab='fuerza';go('evolucion')");W(700)
     ok(E("!document.querySelector('#valdEvo')"),f'[{w}] Y el deportista no lo ve')
     ok(E("!!document.querySelector('#main .sec.chips [data-v=\"carga\"]')"),f'[{w}] El deportista ve la pestaña Carga (forma activada)')
