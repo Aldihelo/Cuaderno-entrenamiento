@@ -4,7 +4,7 @@
      (el que tiene su correo). Ese perfil no aparece en Inicio ni en Mis deportistas.
    - Datos del deportista: lesión con desplegable del Repositorio (o «Ninguna» / «Otra»), campo «Otros» y escala
      EVA si hay lesión; FC máx. manual o, si no, la máxima registrada en resistencia.
-   - Valoraciones › FC y umbrales: umbrales de pruebas específicas (VT1, VT2, LT1, LT2…), con FC, velocidad,
+   - Rendimiento › Resistencia: umbrales de pruebas específicas (VT1, VT2, LT1, LT2…), con FC, velocidad,
      potencia, %VO₂máx y lactato.
    - Resistencia: RPE y duración de cada tarea, con su carga (sRPE de la tarea). */
 
@@ -53,7 +53,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!P||!t.dataset)return
   b.injury=sel==='no'?'no':sel?'si':'';const l=sel&&sel.startsWith('L:')?lesCat().find(x=>'L:'+x.id===sel):null;b.injuryTxt=[l?l.nombre:'',ot].filter(Boolean).join(' · ')});
 {const _bt=bioExtraTxt;bioExtraTxt=function(p,full){let t=_bt(p,full);const f=fcMax(p);if(f)t+=` · FC máx. ${f.v} ppm${f.src==='registrada'?' (registrada)':''}`;return t}}
 
-/* ---------- Valoraciones › FC y umbrales ---------- */
+/* ---------- Rendimiento › Resistencia ---------- */
 const UMB_T=[['VT1','VT1 (1.er umbral ventilatorio)'],['VT2','VT2 (2.º umbral ventilatorio)'],['LT1','LT1 (1.er umbral de lactato)'],['LT2','LT2 (2.º umbral de lactato)'],['FTP','FTP / potencia umbral'],['Otro','Otro']];
 function umbView(){const L=(P.umbrales||[]).map((u,i)=>({u,i})).sort((a,b)=>(b.u.date||'').localeCompare(a.u.date||''));const f=fcMax(P),reg=hrMaxReg(P);
   const last={};[...(P.umbrales||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(u=>{if(u.tipo)last[u.tipo]=u});
