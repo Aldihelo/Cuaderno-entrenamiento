@@ -17,8 +17,8 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok('Sesión' in rows[0] and 'VBT' in rows[0] and '0,62' in rows[0] and '3×12' in rows[0],f'[{w}] Fila combinada «Sesión + VBT» con velocidad y series',rows[0])
     ok(E("document.querySelectorAll('#evoEj select option').length")==1,f'[{w}] «Press banca» y «Press Banca» son el mismo ejercicio',E("[...document.querySelectorAll('#evoEj select option')].map(o=>o.textContent)"))
     rs=E("rmSeries('Press banca').map(r=>[r.date,Math.round(r.rm),r.src])")
-    ok(rs[0]==['2026-12-20',75,'test'] and rs[1][2]=='ce' and len(rs)==2,f'[{w}] RM por día: %RM y carácter del esfuerzo de las sesiones',rs)
-    ok(E("rmInfo('Press banca','2026-12-31').date")=='2026-12-22',f'[{w}] La programación usa el RM del historial')
+    ok(rs==[['2026-12-20',75,'test']],f'[{w}] RM por día: el %RM conocido; desde la v6.04 las sesiones por carácter del esfuerzo no lo estiman',rs)
+    ok(E("rmInfo('Press banca','2026-12-31').date")=='2026-12-20',f'[{w}] La programación usa el RM del historial')
     # editar fila combinada
     E("A.ehEdit({k:'press banca',key:'2026-12-30|55'})");W(500)
     ok(E("document.querySelectorAll('#modalRoot [id^=ehL]').length")==2,f'[{w}] Editar muestra la parte de la sesión y la del VBT')
@@ -33,7 +33,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok('la sesión no cambia' in t,f'[{w}] Avisa de que la sesión no cambia',t[:160])
     ok(E("P.log['2026-12-22'].sessions[0].blocks[0].items[0].evoOff===true && P.log['2026-12-22'].sessions[0].blocks[0].items[0].dLoad===52"),f'[{w}] Lo de la sesión se oculta sin tocar la sesión')
     ok('Ocultos (1)' in E("document.querySelector('#evoEj').textContent"),f'[{w}] Aparece en «Ocultos»')
-    ok(not any(r[0]=='2026-12-22' for r in E("rmSeries('Press banca').map(r=>[r.date])")),f'[{w}] Y deja de contar en el RM')
+    ok(not any(r[0]=='2026-12-22' for r in E("ehRows('press banca').map(r=>[r.date])")),f'[{w}] Y sale de la tabla')
     E("A.ehShow({ref:'s:2026-12-22:0:0:0'})");W(500)
     ok(E("document.querySelectorAll('#evoEj tbody tr').length")==3,f'[{w}] «Recuperar» la devuelve')
     # añadir manual
@@ -53,7 +53,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok(E("!!document.querySelector('#evoEj svg *')"),f'[{w}] El enlace lleva a la evolución con su gráfica',E("(document.querySelector('#evoEj svg')||{}).outerHTML?.slice(0,300)"))
     ok(w>400 or E("document.documentElement.scrollWidth<=innerWidth+1"),f'[{w}] Sin desbordamiento horizontal',E("[document.documentElement.scrollWidth,innerWidth]"))
     ok(E("document.querySelectorAll('#evoEj h2 button').length")==1,f'[{w}] Una sola flecha para plegar el apartado')
-    ok('—' in E("[...document.querySelectorAll('#evoEj tbody tr')].map(t=>t.textContent).find(t=>t.includes('12(23)'))||''"),f'[{w}] Con 23 repeticiones posibles no estima el RM')
+    ok(E("ehAll().filter(r=>r.src==='ses'||(r.src==='man'&&!r.int)).every(r=>!ehRM(r))"),f'[{w}] Las sesiones y los registros sin %RM no estiman el RM (v6.04)')
     if mob:pg.locator('#evoEj').screenshot(path=SALIDA+'/t86.png')
     ok(not errs,f'[{w}] Sin errores de página',errs[:3])
     b.close()
