@@ -1,0 +1,30 @@
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from rutas import *
+import sys;pass
+from mobh import *
+with sync_playwright() as p:
+    b,ctx,pg,errs=start(p,1280,900,False);h=H(pg);h.seed();E=pg.evaluate;ok=h.ok;W=h.W
+    h.login('admin@x.com');W(500)
+    if pg.locator('button[data-a="modo"]').count():pg.locator('button[data-a="modo"]').first.click();W(600)
+    h.go('repositorio');W(500)
+    print('rol',E("ROLE"),E("!!COACH"),E("location.hash"),pg.locator('#main .chips').first.inner_text()[:200] if pg.locator('#main .chips').count() else pg.locator('#main').inner_text()[:300])
+    pg.click('button[data-a="repoTab"][data-v="cfg"]');W(400)
+    txt=pg.locator('#main').inner_text()
+    ok('de serie' not in txt,'Configuración: sin la etiqueta «de serie»')
+    ok('Tipologías de ejercicio' in txt and 'Tipos de ejercicio en la pauta' not in txt,'«Tipos de ejercicio en la pauta» pasa a «Tipologías de ejercicio»')
+    ok(pg.locator('#cfgNew_ej').count()==1 and pg.locator('#cfgNew_rol').count()==1,'Campo «Añadir» en clasificaciones y en tipologías')
+    pg.fill('#cfgNew_ej','Pliometría');pg.click('button[data-a="cfgTipoAdd"][data-cl="ej"]');W(700)
+    ok(E("ejTipos().some(t=>t[1]==='Pliometría')") and E("__DB.tipos.some(t=>t.clase==='ejercicio'&&t.nombre==='Pliometría')"),'Añade una clasificación nueva')
+    pg.fill('#cfgNew_rol','Complementario');pg.click('button[data-a="cfgTipoAdd"][data-cl="rol"]');W(700)
+    ok(E("Object.values(ROLES).includes('Complementario')"),'Añade una tipología nueva (aparece en la pauta)',E("ROLES"))
+    n=E("__DB.tipos.length")
+    pg.fill('#cfgNew_rol','principal');pg.click('button[data-a="cfgTipoAdd"][data-cl="rol"]');W(600)
+    ok(E("__DB.tipos.length")==n,'No duplica una que ya existe (sin distinguir mayúsculas)')
+    pg.click('button[data-a="baseDel"][data-k="ej:estiramiento"]');W(300);h.MB(1);W(600)
+    ok('eliminado' in pg.locator('#main').inner_text(),'Una eliminada se marca «eliminado»')
+    pg.fill('#cfgNew_ej','Estiramiento');pg.click('button[data-a="cfgTipoAdd"][data-cl="ej"]');W(700)
+    ok(E("ejTipos().some(t=>t[0]==='estiramiento')"),'Añadir el nombre de una eliminada la recupera')
+    h.go('programacion');E("S.active='depAna';P=S.profiles.depAna;P.ui.meso='m1';P.ui.mesoClosed=false;P.ui.progTab='micro';P.ui.progView='meso';P.ui.week=0;P.ui.openDay='dA';render()");W(600)
+    th=E("[...document.querySelectorAll('#main table.t thead th')].map(x=>x.textContent.trim()).filter(x=>x)")
+    ok('Tipología' in th and 'Tipo' not in th[:3],'La columna de la pauta se llama «Tipología»',th[:6])
+    print('errores js:',errs[:3])
+    print(f"{sum(h.res)}/{len(h.res)}")
