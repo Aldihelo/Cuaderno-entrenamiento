@@ -7,7 +7,7 @@
    Al asignar una lesión a un deportista se copia en su perfil: P.les=[{id, lesionId, nombre, lado, fecha, alta,
      fases:[{..., activa, cerrada, cerradaEl, objetivos:[{..., ok, valor}]}]}]  (Programación › Objetivos).
    Tests en el microciclo: d.tests=[{id, testId, nombre, unidad, bilateral, mejor, desc}] → en la sesión registrada
-     s.tests con el resultado {v} o {izq, der} que introduce el entrenador. Resultados en Evolución › Tests. */
+     s.tests con el resultado {v} o {izq, der} que introduce el entrenador. Resultados en Rendimiento › Tests. */
 
 let TESTS=[],LESIONES=[],LDRAFT=null;
 const LADOS={'':'Sin lado','izq':'Izquierdo','der':'Derecho'};
@@ -158,7 +158,7 @@ A.dayTestDel=d=>{const arr=getP(P,d.p);if(Array.isArray(arr))mut(()=>arr.splice(
   const k=h.indexOf('<div class="savebar');if(k>=0&&h.lastIndexOf('</div></div>',k)>0){const j=h.lastIndexOf('</div></div>',k);return h.slice(0,j)+sec+h.slice(j)}
   const j=h.lastIndexOf('</div></div>');return j<0?h+sec:h.slice(0,j)+sec+h.slice(j)}}
 
-/* ---------- Evolución › Tests ---------- */
+/* ---------- Rendimiento › Tests ---------- */
 {const _ev=V.evolucion;V.evolucion=()=>{const h=_ev();const R=testResults();if(!R.length)return h;const ids=[...new Set(R.map(x=>x.t.testId||x.t.nombre))];
   const sel=ids.includes(P.ui.testSel)?P.ui.testSel:ids[0];const pts=R.filter(x=>(x.t.testId||x.t.nombre)===sel);const t0=pts[0].t;
   AFTER.push(()=>{const el=$('#testChart');if(!el)return;const ser=t0.bilateral?[{name:'Izquierdo',pts:pts.filter(x=>N(x.r.izq)!=null).map(x=>[+pd(x.date),N(x.r.izq)])},{name:'Derecho',pts:pts.filter(x=>N(x.r.der)!=null).map(x=>[+pd(x.date),N(x.r.der)])}]:[{name:t0.nombre,pts:pts.map(x=>[+pd(x.date),N(x.r.v)])}];lineChart(el,ser,{unit:t0.unidad?' '+t0.unidad:''})});
