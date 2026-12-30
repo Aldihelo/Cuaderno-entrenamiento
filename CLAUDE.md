@@ -184,9 +184,10 @@ js/app46.js           v6.01: Evolución › Carga (pmcCard: forma/fatiga/estado 
                       zon/dec/best (RES_NEW, barsSvg), plataforma de fuerza VALD (valdParse, valdPreview, valdView; Valoraciones ›
                       «Plataforma (VALD)» y Evolución › Fuerza #valdEvo); claves f.vald, r.zon, r.dec, r.best, c.pmc, c.plan; DSI (dsiView, P.dsiCut) y A.valdMan
 js/app47.js           v6.02: curvas F-t de VALD (ftParse, ftDetect → ftCMJ/ftIMTP, ftPick; tabla vald_curvas, índice P.valdFt,
-                      caché FTC; ftBlock/ftDraw dentro de cada test; 6.02.1: FT_COL, lectura FTP y zoom FTZ) y notas de cada test (P.vald[].nota, A.valdNota)
+                      caché FTC; ftBlock/ftDraw dentro de cada test; 6.02.1: FT_COL, lectura FTP y zoom FTZ; 6.03.1: lectura al pasar el ratón, .fthov) y notas de cada test (P.vald[].nota, A.valdNota)
 js/app48.js           v6.03: historial único por ejercicio (ehAll: P.vbt + ítems con dLoad + autoevaluación; ehRows junta fecha y
-                      carga; A.ehEdit/ehDel/ehAdd; evoOff oculta lo de una sesión); rmSeries sale de aquí
+                      carga; A.ehEdit/ehDel/ehAdd; evoOff oculta lo de una sesión); rmSeries sale de aquí;
+                      6.03.1: rmInfo(D) ignora la estimación C.E. del propio día D (evita el RM circular)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías
