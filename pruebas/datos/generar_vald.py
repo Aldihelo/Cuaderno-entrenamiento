@@ -47,8 +47,8 @@ if __name__=='__main__':
     L,R=imtp();raw(os.path.join(D,'Ana_Lopez-Isometric_Mid-Thigh_Pull-2026.12.26-10.54.44.csv'),75.0,'2026-12-26T10:54:44',L,R)
     H='"Name","ExternalId","Test Type","Date","Time","BW [KG]","Reps","Tags","Additional Load [kg]","Jump Height (Imp-Mom) [cm] ","RSI-modified [m/s] ","Contraction Time [ms] ","Countermovement Depth [cm] ","Peak Power / BM [W/kg] ","Eccentric Deceleration RFD / BM [N/s/kg] ","Concentric Impulse % (Asym) (%)","Eccentric Deceleration Impulse % (Asym) (%)"'
     row='"Ana López","","CMJ","26/12/2026","10:46 AM","75.00","3","","0","40.8 ± 0.9","0.58 ± 0.02","695 ± 20","-31.0 ± 1.2","58.0 ± 0.7","99 ± 5","0.3 R ± 6.8","1.8 L ± 4.2"'
-    open(os.path.join(D,'vald_cmj.csv'),'w',encoding='utf-8-sig',newline='\n').write(H+'\n'+row+'\n')
+    open(os.path.join(D,'vald_cmj.csv'),'w',encoding='utf-8',newline='\n').write(H+'\n'+row+'\n')
     H='"Name","ExternalId","Test Type","Date","Time","BW [KG]","Reps","Tags","Peak Vertical Force [N] ","Peak Vertical Force / BM [N/kg] ","Force at 100ms [N] ","RFD - 200ms [N/s] ","Force at 200ms [N] ","Peak Vertical Force % (Asym) (%)"'
     row='"Ana López","","IMTP","26/12/2026","10:54 AM","75.00","3","","2800 ± 120","37.33 ± 1.60","1200 ± 110","2700 ± 400","1600 ± 70","4 R ± 6"'
-    open(os.path.join(D,'vald_imtp.csv'),'w',encoding='utf-8-sig',newline='\n').write(H+'\n'+row+'\n')
+    open(os.path.join(D,'vald_imtp.csv'),'w',encoding='utf-8',newline='\n').write(H+'\n'+row+'\n')
     print('hecho')
