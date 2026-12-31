@@ -9,6 +9,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     h.login('admin@x.com');W(800)
     if pg.locator('button.hcard[data-v="ent"]').count():pg.click('button.hcard[data-v="ent"]');W(600)
     E("S.active='depAna';P=S.profiles.depAna;P.ui.valTab='vald';go('valoraciones')");W(900)
+    E("(()=>{const v=document.querySelector('#valdVal');const s=v&&v.closest('.sec.card.fold-col');if(s)s.querySelector('button[data-fold]').click()})()");W(400)  # v7.03: la plataforma sale contraída
     ok(E("document.querySelector('#valdFile').multiple"),f'[{w}] El botón admite varios archivos')
     pg.set_input_files('#valdFile',FILES);W(2500)
     t=E("document.querySelector('#modalRoot').textContent")
