@@ -8,7 +8,7 @@ Cada `tNN.py` abre la app en un navegador simulado (Playwright, en ordenador y e
   - el repositorio de lesiones y tests (`datos/repositorio/`).
 
   No añadas aquí archivos de ningún deportista.
-- **Ejecutar:** `bash pruebas/ejecutar.sh` ejecuta todas; `bash pruebas/ejecutar.sh t84 t86` ejecuta solo esas. Hace falta Python 3 con Playwright: `pip install playwright` y después `playwright install chromium`. La app se sirve desde una copia temporal en `http://localhost:8765`. Los registros y las capturas van a `pruebas/salida/`, que no se sube al repositorio.
+- **Ejecutar:** `bash pruebas/ejecutar.sh` ejecuta todas; `bash pruebas/ejecutar.sh t84 t86` ejecuta solo esas. Hace falta Python 3 con Playwright: `pip install playwright` y después `playwright install chromium`. La app se sirve desde una copia temporal en `http://localhost:8765` (otro puerto con `PUERTO=…`; las pruebas lo reciben como `ASCENDR_URL`). Corren **3 a la vez** (`PARALELO=…` para cambiarlo; `PARALELO=1`, en serie) y los resultados salen en orden. No lances dos `ejecutar.sh` a la vez con el mismo puerto. Los registros y las capturas van a `pruebas/salida/`, que no se sube al repositorio.
 - **Comunes:**
   - `mobh.py`: arranque del navegador, alta de usuarios y datos de partida;
   - `rutas.py`: carpetas;

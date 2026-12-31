@@ -1,7 +1,7 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from rutas import *
 from playwright.sync_api import sync_playwright
 mock=open(MOCK,encoding='utf-8').read();errs=[];csp=[]
-URL='http://localhost:8765/index.html'
+URL=os.environ.get('ASCENDR_URL','http://localhost:8765/index.html')
 def ok(c,name,info=''):print(('OK  ' if c else 'FALLA ')+'| '+name+' | '+str(info)[:160])
 with sync_playwright() as p:
     b=p.chromium.launch(**CHROME)

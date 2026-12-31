@@ -1,7 +1,7 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from rutas import *
 from playwright.sync_api import sync_playwright
 mock=open(MOCK,encoding='utf-8').read();errs=[]
-URL='http://localhost:8765/index.html'
+URL=os.environ.get('ASCENDR_URL','http://localhost:8765/index.html')
 with sync_playwright() as p:
     b=p.chromium.launch(**CHROME)
     ctx=b.new_context(viewport={'width':1280,'height':900},device_scale_factor=1)
@@ -101,6 +101,8 @@ with sync_playwright() as p:
     # manual y versión
     pg.click('#menuBtn');W(200);ok(pg.locator('#manBtn').is_visible() and ('Versión '+E('APP_VER')) in pg.locator('#verBtn').inner_text(),'Menú: manual de usuario y versión actual')
     pg.click('#manBtn');W(1200);ok(pg.locator('.mandoc h3').count()>=3 and pg.locator('.mantoc button').count()>=8,'El manual se abre con su índice',pg.locator('.mantoc button').count())
+    toc=' '.join(pg.locator('.mantoc button').all_inner_texts())
+    ok(all(x in toc for x in ['1. Acceso','2. Para el deportista','3. Para el entrenador','4. Fisioterapia','5. Preguntas']),'El manual une sus tres partes en orden (v7.03.2)',toc[:300])
     pg.locator('#modalRoot .box').screenshot(path=SALIDA+'/manual.png');MB(0)
     ok(not any('Novedades' in x for x in E("notifList().map(n=>n.t)")),'El deportista no recibe las novedades')
     # entrenador: novedades y crear mi entrenamiento

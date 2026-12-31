@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import re,glob
 RAIZ=os.path.dirname(BASE);VER=re.search(r"const VERSION='([^']+)'",open(os.path.join(RAIZ,'sw.js'),encoding='utf-8').read()).group(1);NJS=len(glob.glob(os.path.join(RAIZ,'js','app*.js')))  # versión y nº de archivos actuales
 mock=open(MOCK,encoding='utf-8').read();errs=[]
-URL='http://localhost:8765/index.html'
+URL=os.environ.get('ASCENDR_URL','http://localhost:8765/index.html')
 with sync_playwright() as p:
     b=p.chromium.launch(**CHROME)
     ctx=b.new_context(viewport={'width':1280,'height':900},device_scale_factor=1)

@@ -3,7 +3,7 @@
    - Versión de la app (APP_VER) y novedades (NOVEDADES): en el menú y, para entrenadores y administrador, en las
      notificaciones. Numeración: cambios y arreglos suben el segundo número (1.13 → 1.14); un cambio grande con
      opciones nuevas sube el primero (2.01). Las versiones 1.01–1.13 corresponden a las PR #1–#13.
-   - Manual de usuario en el menú: se lee docs/MANUAL.md y se muestra en una ventana con índice.
+   - Manual de usuario en el menú: se leen docs/MANUAL.md, MANUAL_2_entrenador.md y MANUAL_3_fisioterapia.md (en ese orden) y se muestran en una ventana con índice.
    - «Crear mi entrenamiento» también para los entrenadores (su propio perfil, asignado a sí mismos). */
 
 /* ---------- versión y novedades ---------- */
@@ -80,8 +80,10 @@ function mdHtml(src){const L=String(src).replace(/\r/g,'').split('\n');let out='
     if(st.length&&/^\s+\S/.test(l)){out+='<br>'+mdInline(l.trim());i++;continue}
     closeL();para.push(l.trim());i++}
   flushP();closeL();return {html:out,toc}}
+const MANUAL_PARTES=['docs/MANUAL.md','docs/MANUAL_2_entrenador.md','docs/MANUAL_3_fisioterapia.md'];
 async function openManual(){modal('Manual de usuario','<p class="muted">Cargando el manual…</p>',[{l:'Cerrar',pri:true}]);const box=$('#modalRoot .box');if(box)box.classList.add('wide');
-  let txt=null;try{const r=await fetch('docs/MANUAL.md',{cache:'no-cache'});if(r.ok)txt=await r.text()}catch(e){}
+  /* 7.03.2: el manual va en tres archivos (cada uno < 64 KB); se unen en orden. Si falla el primero no hay manual */
+  let txt=null;try{const T=await Promise.all(MANUAL_PARTES.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.text():'').catch(()=>'')));if(T[0])txt=T.filter(Boolean).join('\n\n')}catch(e){}
   const bx=$('#modalRoot .box');if(!bx)return;const body=bx.querySelector('h2').nextElementSibling;
   if(!txt){body.outerHTML='<p>No se ha podido cargar el manual. Comprueba la conexión e inténtalo de nuevo.</p>';return}
   const {html,toc}=mdHtml(txt.replace(/^# .*\n/,''));
