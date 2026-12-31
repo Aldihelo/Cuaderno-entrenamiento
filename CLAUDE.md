@@ -191,8 +191,9 @@ js/app48.js           v6.03: historial único por ejercicio (ehAll: P.vbt + íte
                       reps hechas > posibles con el RM → aviso (app33 .rmup, app42); sin RM en principales → «Sin RM»;
                       6.04.1: ehRM con nRM hasta el fallo (autoevaluación o P.vbt[].fallo) solo si ≤ RM_NRM_MAX (10)
 js/app49.js           v7.01: pestaña Rendimiento (V.rendimiento) = Evolución + Valoraciones por capacidad (P.ui.evoTab);
-                      junta piezas de V.evolucion/V.valoraciones sin cabeceras ni duplicados; ALIAS y render llevan
-                      evolucion/valoraciones aquí; REND_NOVALD quita valdView(true) a quien edita; «+ Nueva valoración»
+                      junta V.evolucion/V.valoraciones sin cabeceras ni duplicados; ALIAS y render llevan
+                      evolucion/valoraciones aquí; REND_NOVALD quita valdView(true) a quien edita; «+ Nueva valoración»;
+                      7.02: perfil VBT en #evoEj (#rendVbt); valsw en #visPanel
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías
