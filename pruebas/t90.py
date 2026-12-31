@@ -55,7 +55,19 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     h.MB(0);W(300)
     # ---- Resistencia
     E("mut(()=>{P.vam=[{id:'v1',date:fd(today()),kmh:18,note:''}]});A.evoTab({v:'resistencia'})");W(600)
-    ok(pg.locator('button.icon[data-a="vamAdd"]').count()==1 and pg.locator('button.icon[data-a="vamCalcTog"]').count()==1,f'[{w}] VAM: «+» y calculadora como iconos')
+    ok(pg.locator('.rcaprow button.icon[data-a="vamPrTog"]').count()==1 and pg.locator('.rcaprow button.icon[data-a="vamCalcTog"]').count()==1,f'[{w}] VAM: pruebas y calculadora como iconos junto a las capacidades (v7.03.1)')
+    ok(E("[...document.querySelectorAll('#main h2,#main h3')].every(h=>!/^(Pruebas|Calculadora de ritmos)$/.test(h.textContent.replace(/[▸▾]/g,'').trim()))"),f'[{w}] Pruebas y calculadora ya no son apartados')
+    ok(E("(()=>{const b=$('.rcaprow button[data-a=\"vamPrTog\"]').getBoundingClientRect();return b.right<=innerWidth+1&&b.width>30})()"),f'[{w}] Los iconos se ven aunque las capacidades no quepan')
+    col=E("[getComputedStyle($('button[data-a=\"repOpen\"]')).color,getComputedStyle($('button[data-a=\"visTog\"]')).color,getComputedStyle($('button[data-a=\"vamPrTog\"]')).color,getComputedStyle($('button[data-a=\"vamCalcTog\"]')).color,getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()]")
+    ok(len(set(col[:4]))==1 and col[0]!='rgb(255, 255, 255)',f'[{w}] Los cuatro iconos, en dorado',col)
+    pg.click('button[data-a="vamPrTog"]');W(400)
+    ok(pg.locator('#vamPan button[data-a="vamAdd"]').count()==1 and E("$('button[data-a=\"vamPrTog\"]').getAttribute('aria-pressed')")=='true',f'[{w}] El cronómetro abre las pruebas (con «+»)')
+    pg.click('button[data-a="vamCalcTog"]');W(400)
+    ok(pg.locator('#vamPan .vamcalc').count()==1 and pg.locator('#vamPan table').count()==0,f'[{w}] La calculadora sustituye a las pruebas (un panel a la vez)')
+    pg.click('button[data-a="vamCalcTog"]');W(400)
+    ok(pg.locator('#vamPan').count()==0,f'[{w}] Pulsar otra vez lo cierra')
+    pg.click('button[data-a="vamPrTog"]');W(300);E("A.evoTab({v:'fuerza'})");W(300);E("A.evoTab({v:'resistencia'})");W(400)
+    ok(pg.locator('#vamPan').count()==0,f'[{w}] Al cambiar de capacidad se cierra')
     E("""(()=>{const L=[];for(let i=0;i<6;i++)L.push({date:fd(addD(today(),-30+i*5)),e:{trk:'tk'+i}});
       window.recGroups=()=>[{k:'gx',lab:'HIIT prueba',L}];for(let i=0;i<6;i++)TR['tk'+i]=[1];
       window.hrRecovery=()=>({reps:[{excl:false,d1:30,d2:40,d3:50},{excl:false,d1:28,d2:38,d3:48}]});P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:recEvo']=true;render()})()""");W(600)
