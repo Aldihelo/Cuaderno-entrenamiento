@@ -12,7 +12,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     h.login('admin@x.com');W(800)
     if pg.locator('button.hcard[data-v="ent"]').count():pg.click('button.hcard[data-v="ent"]');W(600)
     E(SEED);W(900)
-    rows=E("[...document.querySelectorAll('#evoEj tbody tr')].map(t=>t.textContent)")
+    rows=E("[...document.querySelectorAll('#evoEj .colbody > details tbody tr')].map(t=>t.textContent)")
     ok(len(rows)==3,f'[{w}] 3 filas: el 30/12 de la sesión y del VBT se juntan',rows)
     ok('Sesión' in rows[0] and 'VBT' in rows[0] and '0,62' in rows[0] and '3×12' in rows[0],f'[{w}] Fila combinada «Sesión + VBT» con velocidad y series',rows[0])
     ok(E("document.querySelectorAll('#evoEj select option').length")==1,f'[{w}] «Press banca» y «Press Banca» son el mismo ejercicio',E("[...document.querySelectorAll('#evoEj select option')].map(o=>o.textContent)"))
@@ -24,7 +24,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok(E("document.querySelectorAll('#modalRoot [id^=ehL]').length")==2,f'[{w}] Editar muestra la parte de la sesión y la del VBT')
     pg.fill('#ehL0','57,5');pg.fill('#ehV1','0,6');h.MB(1);W(700)
     ok(E("P.log['2026-12-30'].sessions[0].blocks[0].items[0].dLoad")==57.5 and E("P.vbt.find(e=>e.id==='v2').vel")==0.6,f'[{w}] Se guarda en la sesión y en el VBT')
-    ok(E("document.querySelectorAll('#evoEj tbody tr').length")==4,f'[{w}] Con cargas distintas ya son 2 filas')
+    ok(E("document.querySelectorAll('#evoEj .colbody > details tbody tr').length")==4,f'[{w}] Con cargas distintas ya son 2 filas')
     # borrar VBT
     E("A.ehDel({k:'press banca',key:'2026-12-20|60'})");W(400);h.MB(1);W(600)
     ok(not E("P.vbt.some(e=>e.id==='v1')"),f'[{w}] Borrar un registro VBT lo elimina')
@@ -35,11 +35,11 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok('Ocultos (1)' in E("document.querySelector('#evoEj').textContent"),f'[{w}] Aparece en «Ocultos»')
     ok(not any(r[0]=='2026-12-22' for r in E("ehRows('press banca').map(r=>[r.date])")),f'[{w}] Y sale de la tabla')
     E("A.ehShow({ref:'s:2026-12-22:0:0:0'})");W(500)
-    ok(E("document.querySelectorAll('#evoEj tbody tr').length")==3,f'[{w}] «Recuperar» la devuelve')
+    ok(E("document.querySelectorAll('#evoEj .colbody > details tbody tr').length")==3,f'[{w}] «Recuperar» la devuelve')
     # añadir manual
     E("A.ehAdd({k:'press banca'})");W(500)
     pg.fill('#ehD0','2026-12-28');pg.fill('#ehL0','62,5');pg.fill('#ehS0','3');pg.fill('#ehP0','5');pg.fill('#ehE0','5');pg.fill('#ehT0','7');h.MB(1);W(700)
-    r=E("[...document.querySelectorAll('#evoEj tbody tr')].map(t=>t.textContent).find(t=>t.includes('62,5'))")
+    r=E("[...document.querySelectorAll('#evoEj .colbody > details tbody tr')].map(t=>t.textContent).find(t=>t.includes('62,5'))")
     ok(r and 'Manual' in r and '3×5' in r,f'[{w}] «+ Añadir registro» crea una fila «Manual»',r)
     # pasar registro manual
     ok(E("!!document.querySelector('[data-a=\"mrToEx\"]')") or True,f'[{w}] -')
