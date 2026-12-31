@@ -215,3 +215,12 @@ input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
 .ehchk input{width:auto;margin:3px 0 0;flex:none}
 .rmtg{font-weight:700;min-width:44px}
 #resHist.rhclosed>:not(:first-child){display:none}
+/* v7.03.1 · iconos de Rendimiento en dorado (relleno cuando su panel está abierto); Pruebas y calculadora junto a las capacidades */
+.btn.icon:not(.pri){color:var(--gold);border-color:var(--gold);background:transparent}
+.btn.icon:not(.pri):hover{background:rgba(227,176,75,.12)}
+.btn.icon.on:not(.pri){background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.rcaprow{display:flex;align-items:center;gap:8px;margin-top:28px}
+.rcaprow>.sec.chips{flex:1;min-width:0;margin-top:0;padding-top:4px}
+.rcaprow>.rcapic{flex:none;display:inline-flex;gap:8px}
+@media (max-width:700px){.rcaprow{margin-top:20px}}
+.rpan{margin:12px 0 14px;border-color:var(--gold)}
