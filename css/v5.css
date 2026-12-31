@@ -198,3 +198,7 @@ input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
 /* el «Mostrar opciones» del banner no usa el ancho fijo de las flechas de los apartados plegables */
 .vban .chev{width:auto;flex:none}
 @media (max-width:700px){.vban .chev{width:100%}}
+/* v7.02 · perfil carga-velocidad dentro de «Por ejercicio» y grupo «Valoraciones» en el panel «Qué ve…» */
+.rvbt{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.rh3{font-size:16px;margin:0 0 8px}
+.rvbt>.card,.rvbt>.sec.card{margin-top:8px}

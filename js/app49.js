@@ -5,7 +5,7 @@
    - La capacidad es P.ui.evoTab (fuerza | resistencia | bienestar | carga): los botones de capacidad reutilizan A.evoTab.
    - Cada capacidad junta las piezas de las vistas antiguas, que se siguen generando igual (V.evolucion y V.valoraciones),
      sin sus cabeceras ni duplicados:
-       Fuerza: resumen + Evolución por ejercicio + Perfil carga-velocidad (VBT) + Plataforma (VALD, editable) + tests + registros manuales
+       Fuerza: resumen + Por ejercicio (7.02: con el perfil carga-velocidad dentro) + Plataforma (VALD, editable) + tests + registros manuales
        Resistencia: resumen + VAM + FC y umbrales + evolución de resistencia
        Bienestar: igual. Carga: igual + «Registro de lo realizado» (antes en Fuerza).
    - Fuera: la copia en solo lectura del VALD (valdView(true)) para quien edita, la tarjeta «Ver la evolución» de VBT y la lista
@@ -34,8 +34,19 @@ function rendStrip(C,keep){let lead=false,past=false;[...C.children].forEach(n=>
   if(n.id==='visWrap'){if(!keep.vis)keep.vis=n.outerHTML;n.remove();return}
   if(n.classList&&n.classList.contains('valsw')){if(!keep.valsw)keep.valsw=n.outerHTML;n.remove()}})}
 /* una pestaña de Valoraciones; null si está oculta (la vista antigua cambiaría a otra) */
-function rendVal(tab,keep){const prev=P.ui.valTab;P.ui.valTab=tab;const n0=AFTER.length;let h,now;try{h=V.valoraciones();now=P.ui.valTab}finally{P.ui.valTab=prev}
-  if(now!==tab){AFTER.length=n0;return null}const C=rendFrag(h);rendStrip(C,keep);return C}
+function rendVal(tab,keep){const prev=P.ui.valTab,po=VALSWOPEN;P.ui.valTab=tab;VALSWOPEN=true;const n0=AFTER.length;let h,now;try{h=V.valoraciones();now=P.ui.valTab}finally{P.ui.valTab=prev;VALSWOPEN=po}
+  if(now!==tab){AFTER.length=n0;return null}const C=rendFrag(h);
+  /* 7.02: los interruptores de Valoraciones pasan al panel «Qué ve…»: se guardan los de pestañas y los de los apartados de esta pestaña */
+  const sw=C.querySelector('.valsw');if(sw){keep.valS=keep.valS||[];keep.valS.push([tab,[...sw.querySelectorAll('.vsw')].filter(v=>{const k=(v.querySelector('[data-k]')||{dataset:{}}).dataset.k||'';return k.startsWith('s:'+tab+':')&&(tab!=='vbt'||k==='s:vbt:Nuevo ejercicio')}).map(v=>v.outerHTML)])}
+  rendStrip(C,keep);return C}
+const REND_VALN={vam:'VAM',vbt:'VBT',umb:'FC y umbrales',vald:'Plataforma (VALD)'};
+/* panel único: el de «Qué ve…» con un grupo más para los apartados de valoración (esos se ocultan para todos) */
+function rendVis(keep){if(!keep.vis)return '';const off=Object.keys(P.ui.valOff||{}).length;const F=rendFrag(keep.vis);
+  if(off){const s=F.querySelector('.vban .small.muted');if(s)s.insertAdjacentText('beforeend',` · ${off} valoraci${off>1?'ones ocultas':'ón oculta'} para todos`)}
+  const vo=P.ui.valOff||{};const tabs=VALTABS.map(([k,l])=>{const o=!!vo['t:'+k];return `<div class="vsw"><button type="button" class="tg ${o?'':'on'}" role="switch" aria-checked="${!o}" data-a="valSw" data-k="t:${k}" aria-label="${esc(l)}: ${o?'oculto':'visible'}"><i></i></button><span style="flex:1"><b>${esc(l)}</b></span></div>`}).join('');
+  const g=F.querySelector('#visPanel .vgrid');if(g){const secs=(keep.valS||[]).filter(([,L])=>L.length).map(([t,L])=>`<b class="small" style="display:block;margin-top:8px">Apartados de ${esc(REND_VALN[t]||t)}</b>${L.join('')}`).join('');
+    g.insertAdjacentHTML('beforeend',`<div class="vgrp rvalgrp"><div class="row sp" style="margin-bottom:6px"><div class="vgt">Valoraciones</div></div><p class="small muted" style="margin:0 0 6px">Estos ocultan el apartado para todos, también para ti (para no ver lo que no usas).</p>${tabs}${secs}</div>`)}
+  const t=document.createElement('div');t.appendChild(F);return t.innerHTML}
 
 function rendCard(lab,val,sub,warn){return `<div class="rcard${warn?' rwarn':''}"><div class="small muted">${esc(lab)}</div><div class="rbig">${val}</div>${sub?`<div class="small muted">${esc(sub)}</div>`:''}</div>`}
 const RSRC={test:'test o %RM conocido',auto:'autoevaluación',nrm:'test de nRM hasta el fallo',vel:'perfil carga-velocidad'};
@@ -64,7 +75,16 @@ function rendFuerza(C,ed,keep){const out=document.createDocumentFragment();const
   const ej=take('#evoEj'),tests=take('#testsEvo'),man=take('#manRegs');take('#regLog');const ve=take('#valdEvo');
   if(ej){const b=ej.querySelector('h2 .coltog');if(b&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.textContent='Por ejercicio';else{const h=ej.querySelector('h2');if(h&&!h.children.length)h.textContent='Por ejercicio'}out.appendChild(ej)}
   if(ed){const vb=rendVal('vbt',keep);if(vb){[...vb.querySelectorAll('.sec')].forEach(s=>{if(s.querySelector('[data-a="ehGo"]'))s.remove();else{const t=(s.querySelector('h3')||{}).textContent||'';if(/Autoevaluaciones/.test(t))s.remove()}});
-      if([...vb.children].some(n=>n.nodeType===1&&n.tagName!=='DATALIST')){const w=document.createElement('div');w.className='sec rgroup';w.id='rendVbt';w.innerHTML='<h2 class="rh">Perfil carga-velocidad (VBT)</h2><p class="small muted" style="margin:2px 0 0">Para el RM por velocidad. Todos los registros, también estos, están en «Por ejercicio».</p>';w.appendChild(vb);out.appendChild(w)}}
+      /* 7.02: el perfil carga-velocidad del ejercicio elegido va dentro de «Por ejercicio» (los demás, ocultos, para que sus gráficas
+         se sigan dibujando sin errores); «Nuevo ejercicio» (cargas con velocidad de un ejercicio sin registros) va debajo */
+      const nuevo=[...vb.querySelectorAll('.sec.card')].find(x=>/^\s*Nuevo ejercicio/.test((x.querySelector('h3')||{}).textContent||''));
+      const cards=[...vb.querySelectorAll('.sec.grid > .card')];const dl=vb.querySelector('datalist');const body=ej&&ej.querySelector('.colbody');
+      if(body){const sel=(ej.querySelector('select[data-u="evoEj"]')||{}).value||P.ui.evoEj||'';const box=document.createElement('div');box.className='rvbt';box.id='rendVbt';
+        let hit=false;
+        cards.forEach(c=>{const h=c.querySelector('h3');const k=nk(h?h.textContent:'');if(k===sel&&!hit){hit=true;if(h)h.remove();box.appendChild(c)}else{c.style.display='none';box.appendChild(c)}});
+        box.insertAdjacentHTML('afterbegin','<h3 class="rh3">Perfil carga-velocidad (VBT)</h3>'+(hit?'':'<p class="small muted" style="margin:0 0 8px">Sin registros con velocidad de este ejercicio. Su perfil necesita al menos 2 cargas con su velocidad media el mismo día.</p>'));
+        if(nuevo){const h=nuevo.querySelector('h3');if(h)h.textContent='Nuevo ejercicio con velocidad';nuevo.querySelectorAll('p').forEach(p=>{if(/en su tarjeta/.test(p.textContent))p.textContent='Para un ejercicio que ya tiene registros, usa «+ Añadir registro» de su perfil carga-velocidad (elígelo arriba).'});box.appendChild(nuevo)}if(dl)box.appendChild(dl);body.appendChild(box)}
+      else if([...vb.children].some(n=>n.nodeType===1&&n.tagName!=='DATALIST')){const w=document.createElement('div');w.className='sec rgroup';w.id='rendVbt';w.innerHTML='<h2 class="rh">Perfil carga-velocidad (VBT)</h2>';w.appendChild(vb);out.appendChild(w)}}
     const vd=rendVal('vald',keep);if(vd){const vs=vd.querySelector('#valdVal');if(vs&&evoHid('f.vald')){vs.classList.add('hidsec');const t=vs.querySelector('h2');if(t&&!t.querySelector('.hidtag'))t.insertAdjacentHTML('beforeend',' <span class="hidtag">Oculto al deportista</span>')}out.appendChild(vd)}}
   else if(ve)out.appendChild(ve);
   if(tests)out.appendChild(tests);if(man)out.appendChild(man);out.appendChild(C);return out}
@@ -85,7 +105,7 @@ V.rendimiento=()=>{if(!P)return '';const ed=canEdit();
   const res=cap==='fuerza'?rendResFuerza(!!box.querySelector('#evoEj'),!!box.querySelector('#valdVal,#valdEvo')):cap==='resistencia'&&ed?rendResResist():'';
   const chips=`<div class="sec chips" role="tablist" aria-label="Capacidad">${REND_CAPS.filter(([k])=>ed||shown.includes(k)||k===cap).map(([k,l])=>`<button class="chip ${k===cap?'on':''}" role="tab" aria-selected="${k===cap}" data-a="evoTab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const acts=`<span class="row" style="gap:8px">${keep.rep?rendFrag(keep.rep).querySelector('[data-a="repOpen"]').outerHTML:''}${ed?'<button class="btn pri" data-a="rendNew">+ Nueva valoración</button>':''}</span>`;
-  const vis=ed?`${keep.vis||''}${keep.valsw?keep.valsw.replace('<h3>Mostrar u ocultar apartados</h3>','<h3>Mostrar u ocultar valoraciones</h3>'):''}`:'';
+  const vis=ed?rendVis(keep):'';
   return `<div class="row sp" style="align-items:flex-start"><div><h1>Rendimiento</h1><p class="lead">${ed?'Valoraciones y evolución juntas, ordenadas por capacidad.':'Tu evolución, ordenada por capacidad.'}</p></div>${acts}</div>${chips}${vis}${res}${box.innerHTML}`};
 
 /* «+ Nueva valoración»: qué se puede registrar, por capacidad */
@@ -96,7 +116,7 @@ A.rendNew=()=>{modal('Nueva valoración',`<p class="small muted" style="margin:0
 A.rendNewGo=d=>{$('#modalRoot').innerHTML='';const k=d.v;const goCap=c=>{P.ui.evoTab=c;touch('__meta');if(TAB!=='rendimiento')go('rendimiento');else render()};
   const focus=(sel,fn)=>setTimeout(()=>{const el=$(sel);if(!el)return;el.scrollIntoView({block:'start',behavior:'auto'});if(fn)fn(el)},0);
   if(k==='rm')return A.ehAdd({k:''});if(k==='nrm')return A.ehAdd({fallo:'1'});if(k==='man')return A.mrNew();
-  if(k==='vbt'){goCap('fuerza');return focus('#rendVbt',()=>{const i=$('#nvDate');if(i)i.focus()})}
+  if(k==='vbt'){P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:evoEj']=true;goCap('fuerza');return focus('#nvDate',el=>el.focus())}
   if(k==='vald'){goCap('fuerza');return focus('#valdVal',()=>{const i=$('#valdFile');if(i)i.click()})}
   if(k==='vam'){goCap('resistencia');A.vamAdd();return focus('[data-a="vamAdd"]')}
   if(k==='umb'){goCap('resistencia');A.umbAdd();return focus('[data-a="umbAdd"]')}};
