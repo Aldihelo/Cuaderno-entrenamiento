@@ -97,7 +97,7 @@ with sync_playwright() as p:
     ok(pg.locator('#visWrap .vban').count()==1 and pg.locator('#visPanel').count()==0,'Banner «Qué ve … en Evolución» cerrado por defecto')
     t=E("$('#visWrap').innerText");ok('Qué ve Laura en Rendimiento' in t and 'apartados visibles' in t and 'Todo' in t,'Resumen en el banner',t)
     pg.click('#visWrap .vban');W(400);ok(pg.locator('#visPanel').count()==1,'Al pulsar se despliegan las opciones')
-    t=E("$('#visPanel').innerText");ok(all(x in t for x in ['Evolución por ejercicio','Registros manuales','Composición corporal','Saltos','Registro de lo realizado','Velocidad y FC','Recuperación de la FC']),'Interruptores por apartado y por registro manual')
+    t=E("$('#visPanel').innerText");ok(all(x in t for x in ['Por ejercicio','Registros manuales','Composición corporal','Saltos','Registro de lo realizado','Velocidad y FC','Recuperación de la FC']),'Interruptores por apartado y por registro manual')
     ok('Hop test simple' in t and 'Counter Movement Jump' in t and 'Y-Balance' not in t and 'Fuerza isométrica' not in t,'Tests: solo los de su lesión y los que tienen resultados (no todo el catálogo)',t[-300:])
     ok('Lesión · Fase 2' in t and 'Con resultados' in t,'Origen de cada test')
     pg.click('#visPanel button[data-a="visSet"][data-k="f.reg"]');W(400);E("A.evoTab({v:'carga'})");W(400)  # v7.01: está en Carga
