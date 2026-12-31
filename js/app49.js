@@ -5,7 +5,7 @@
    - La capacidad es P.ui.evoTab (fuerza | resistencia | bienestar | carga): los botones de capacidad reutilizan A.evoTab.
    - Cada capacidad junta las piezas de las vistas antiguas, que se siguen generando igual (V.evolucion y V.valoraciones),
      sin sus cabeceras ni duplicados:
-       Fuerza: resumen + Por ejercicio (7.02: con el perfil carga-velocidad dentro) + Plataforma (VALD, editable) + tests + registros manuales
+       Fuerza: resumen + RM (7.03; antes «Por ejercicio»; 7.02: con el perfil carga-velocidad dentro) + Plataforma (VALD, editable) + tests + registros manuales
        Resistencia: resumen + VAM + FC y umbrales + evolución de resistencia
        Bienestar: igual. Carga: igual + «Registro de lo realizado» (antes en Fuerza).
    - Fuera: la copia en solo lectura del VALD (valdView(true)) para quien edita, la tarjeta «Ver la evolución» de VBT y la lista
@@ -42,7 +42,8 @@ function rendVal(tab,keep){const prev=P.ui.valTab,po=VALSWOPEN;P.ui.valTab=tab;V
 const REND_VALN={vam:'VAM',vbt:'VBT',umb:'FC y umbrales',vald:'Plataforma (VALD)'};
 /* panel único: el de «Qué ve…» con un grupo más para los apartados de valoración (esos se ocultan para todos) */
 function rendVis(keep){if(!keep.vis)return '';const off=Object.keys(P.ui.valOff||{}).length;const F=rendFrag(keep.vis);
-  if(off){const s=F.querySelector('.vban .small.muted');if(s)s.insertAdjacentText('beforeend',` · ${off} valoraci${off>1?'ones ocultas':'ón oculta'} para todos`)}
+  const ban=F.querySelector('.vban');const sum=ban?((ban.querySelector('.small.muted')||{}).textContent||''):'';
+  if(ban){ban.insertAdjacentHTML('afterend',`<div class="rvhead"><b>Qué ve ${esc(P.name)} en Rendimiento</b><span class="small muted"> · ${esc(sum)}${off?` · ${off} valoraci${off>1?'ones ocultas':'ón oculta'} para todos`:''}</span></div>`);ban.remove()}
   const vo=P.ui.valOff||{};const tabs=VALTABS.map(([k,l])=>{const o=!!vo['t:'+k];return `<div class="vsw"><button type="button" class="tg ${o?'':'on'}" role="switch" aria-checked="${!o}" data-a="valSw" data-k="t:${k}" aria-label="${esc(l)}: ${o?'oculto':'visible'}"><i></i></button><span style="flex:1"><b>${esc(l)}</b></span></div>`}).join('');
   const g=F.querySelector('#visPanel .vgrid');if(g){const secs=(keep.valS||[]).filter(([,L])=>L.length).map(([t,L])=>`<b class="small" style="display:block;margin-top:8px">Apartados de ${esc(REND_VALN[t]||t)}</b>${L.join('')}`).join('');
     g.insertAdjacentHTML('beforeend',`<div class="vgrp rvalgrp"><div class="row sp" style="margin-bottom:6px"><div class="vgt">Valoraciones</div></div><p class="small muted" style="margin:0 0 6px">Estos ocultan el apartado para todos, también para ti (para no ver lo que no usas).</p>${tabs}${secs}</div>`)}
@@ -51,10 +52,12 @@ function rendVis(keep){if(!keep.vis)return '';const off=Object.keys(P.ui.valOff|
 function rendCard(lab,val,sub,warn){return `<div class="rcard${warn?' rwarn':''}"><div class="small muted">${esc(lab)}</div><div class="rbig">${val}</div>${sub?`<div class="small muted">${esc(sub)}</div>`:''}</div>`}
 const RSRC={test:'test o %RM conocido',auto:'autoevaluación',nrm:'test de nRM hasta el fallo',vel:'perfil carga-velocidad'};
 function rendResFuerza(hasEj,hasVald){const cards=[],warns=[];const td=fd(today());
-  if(hasEj){const C=exCatalog();const names=ehNames();const ks=C.main.length?C.main:[...names.keys()];
-    ks.forEach(k=>{const nm=C.disp[k]||names.get(k)||k;const r=rmInfo(nm,td);if(r&&cards.length<4)cards.push(rendCard('RM vigente · '+nm,`${r1(r.rm)} kg`,`${RSRC[r.src]||r.src} · ${fmtDY(r.date)}`))});
+  if(hasEj){/* 7.03: un solo RM, el de los ejercicios marcados «RM», y se alterna entre ellos */
+    const L=(typeof REPO!=='undefined'?REPO:[]).filter(x=>x.rm).map(x=>({k:nk(x.nombre),nm:x.nombre,r:rmInfo(x.nombre,td)})).filter(x=>x.r).sort((a,b)=>a.nm.localeCompare(b.nm,'es'));
+    if(L.length){const cur=L.find(x=>x.k===P.ui.rendRm)||L[0];
+      cards.push(`<div class="rcard rrm"><label class="small muted rrmsel">RM vigente${L.length>1?` <select class="inp sm" data-u="rendRm" aria-label="Ejercicio del RM">${L.map(x=>`<option value="${esc(x.k)}" ${x===cur?'selected':''}>${esc(x.nm)}</option>`).join('')}</select>`:' · '+esc(cur.nm)}</label><div class="rbig">${r1(cur.r.rm)} kg</div><div class="small muted">${esc((RSRC[cur.r.src]||cur.r.src)+' · '+fmtDY(cur.r.date))}</div></div>`)}
     const lim=fd(addD(today(),-28));const seen=new Set();
-    ehAll().filter(r=>r.src==='ses'&&!r.hid&&r.date>=lim).sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{if(seen.has(r.k))return;const e=realEst({name:r.name},r.date,r.load,r.reps);
+    ehAll().filter(r=>r.src==='ses'&&!r.hid&&r.date>=lim&&rmEjOn(r.k)).sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{if(seen.has(r.k))return;const e=realEst({name:r.name},r.date,r.load,r.reps);
       if(e&&e.P!=null&&e.d!=null&&e.d>e.P){seen.add(r.k);warns.push(`<div class="rnote" role="note"><b>${esc(r.name)}: el ${esc(fmtDY(r.date))} hizo ${esc(fmtN(r1(e.d)))} repeticiones con ${esc(fmtN(r1(r.load)))} kg y con su RM eran posibles ${e.P}.</b> Probablemente su RM ha subido: conviene repetir el test.</div>`)}})}
   if(hasVald){const L=P.vald||[];const last=t=>L.filter(x=>(x.tipo||'').toUpperCase()===t).sort((a,b)=>(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||'')))[0];
     const met=(x,bn,u)=>{const k=Object.keys(x.met||{}).find(k=>x.met[k].b===bn&&String(x.met[k].u||'').toLowerCase()===u);return k?x.met[k]:null};
@@ -73,23 +76,30 @@ function rendResResist(){const cards=[];const V0=[...(P.vam||[])].filter(x=>N(x.
 
 function rendFuerza(C,ed,keep){const out=document.createDocumentFragment();const take=sel=>{const n=C.querySelector(sel);if(n)n.remove();return n};
   const ej=take('#evoEj'),tests=take('#testsEvo'),man=take('#manRegs');take('#regLog');const ve=take('#valdEvo');
-  if(ej){const b=ej.querySelector('h2 .coltog');if(b&&b.lastChild&&b.lastChild.nodeType===3)b.lastChild.textContent='Por ejercicio';else{const h=ej.querySelector('h2');if(h&&!h.children.length)h.textContent='Por ejercicio'}out.appendChild(ej)}
+  if(ej)out.appendChild(ej);
   if(ed){const vb=rendVal('vbt',keep);if(vb){[...vb.querySelectorAll('.sec')].forEach(s=>{if(s.querySelector('[data-a="ehGo"]'))s.remove();else{const t=(s.querySelector('h3')||{}).textContent||'';if(/Autoevaluaciones/.test(t))s.remove()}});
-      /* 7.02: el perfil carga-velocidad del ejercicio elegido va dentro de «Por ejercicio» (los demás, ocultos, para que sus gráficas
-         se sigan dibujando sin errores); «Nuevo ejercicio» (cargas con velocidad de un ejercicio sin registros) va debajo */
-      const nuevo=[...vb.querySelectorAll('.sec.card')].find(x=>/^\s*Nuevo ejercicio/.test((x.querySelector('h3')||{}).textContent||''));
+      /* 7.02: el perfil carga-velocidad del ejercicio elegido va dentro del apartado RM (antes «Por ejercicio») (los demás, ocultos, para que sus gráficas
+         se sigan dibujando sin errores) */
       const cards=[...vb.querySelectorAll('.sec.grid > .card')];const dl=vb.querySelector('datalist');const body=ej&&ej.querySelector('.colbody');
       if(body){const sel=(ej.querySelector('select[data-u="evoEj"]')||{}).value||P.ui.evoEj||'';const box=document.createElement('div');box.className='rvbt';box.id='rendVbt';
         let hit=false;
         cards.forEach(c=>{const h=c.querySelector('h3');const k=nk(h?h.textContent:'');if(k===sel&&!hit){hit=true;if(h)h.remove();box.appendChild(c)}else{c.style.display='none';box.appendChild(c)}});
-        box.insertAdjacentHTML('afterbegin','<h3 class="rh3">Perfil carga-velocidad (VBT)</h3>'+(hit?'':'<p class="small muted" style="margin:0 0 8px">Sin registros con velocidad de este ejercicio. Su perfil necesita al menos 2 cargas con su velocidad media el mismo día.</p>'));
-        if(nuevo){const h=nuevo.querySelector('h3');if(h)h.textContent='Nuevo ejercicio con velocidad';nuevo.querySelectorAll('p').forEach(p=>{if(/en su tarjeta/.test(p.textContent))p.textContent='Para un ejercicio que ya tiene registros, usa «+ Añadir registro» de su perfil carga-velocidad (elígelo arriba).'});box.appendChild(nuevo)}if(dl)box.appendChild(dl);body.appendChild(box)}
+        box.insertAdjacentHTML('afterbegin','<h3 class="rh3">Perfil carga-velocidad (VBT)</h3>'+(hit?'':'<p class="small muted" style="margin:0 0 8px">Sin registros con velocidad de este ejercicio. Su perfil necesita al menos 2 cargas con su velocidad media el mismo día («+ Añadir registro»).</p>'));
+        /* 7.03: sin «Nuevo ejercicio» ni el formulario de añadir del perfil: todo se añade con «+ Añadir registro» */
+        box.querySelectorAll('[data-a="vbtAddTo"]').forEach(b=>{const r=b.closest('.row');if(r)r.remove()});if(dl)box.appendChild(dl);body.appendChild(box)}
       else if([...vb.children].some(n=>n.nodeType===1&&n.tagName!=='DATALIST')){const w=document.createElement('div');w.className='sec rgroup';w.id='rendVbt';w.innerHTML='<h2 class="rh">Perfil carga-velocidad (VBT)</h2>';w.appendChild(vb);out.appendChild(w)}}
     const vd=rendVal('vald',keep);if(vd){const vs=vd.querySelector('#valdVal');if(vs&&evoHid('f.vald')){vs.classList.add('hidsec');const t=vs.querySelector('h2');if(t&&!t.querySelector('.hidtag'))t.insertAdjacentHTML('beforeend',' <span class="hidtag">Oculto al deportista</span>')}out.appendChild(vd)}}
   else if(ve)out.appendChild(ve);
   if(tests)out.appendChild(tests);if(man)out.appendChild(man);out.appendChild(C);return out}
-function rendResist(C,ed,keep){const out=document.createDocumentFragment();
-  if(ed){['vam','umb'].forEach(t=>{const v=rendVal(t,keep);if(v)out.appendChild(v)});
+function rendResist(C,ed,keep){const out=document.createDocumentFragment();const rec=C.querySelector('#recEvo'),hist=C.querySelector('#resHist');if(rec&&hist)hist.before(rec);
+  /* 7.03: el histórico se contrae entero (su tabla está fuera del apartado plegable) */
+  if(hist){const hd=hist.firstElementChild;if(hd&&hd.classList.contains('colsec')&&hd.classList.contains('closed'))hist.classList.add('rhclosed')}
+  if(ed){['vam','umb'].forEach(t=>{const v=rendVal(t,keep);if(!v)return;
+      if(t==='vam'){const add=v.querySelector('button[data-a="vamAdd"]');const calc=v.querySelector('.vamcalc');
+        if(add){add.className='btn sm pri icon';add.innerHTML=REND_ICON.plus;add.setAttribute('aria-label','Añadir prueba de VAM');add.title='Añadir prueba'}
+        if(calc){if(add)add.insertAdjacentHTML('beforebegin',`<button type="button" class="btn sm icon${P.ui.vamCalcOn?' on':''}" data-a="vamCalcTog" aria-pressed="${!!P.ui.vamCalcOn}" aria-label="Calculadora de ritmos" title="Calculadora de ritmos">${REND_ICON.calc}</button>`);if(!P.ui.vamCalcOn)calc.remove()}
+        if(add&&add.parentElement)add.parentElement.classList.add('ricons')}
+      out.appendChild(v)});
     if(C.childNodes.length){const h=document.createElement('h2');h.className='rh';h.style.marginTop='26px';h.textContent='Entrenamiento de resistencia';out.appendChild(h)}}
   out.appendChild(C);return out}
 
@@ -104,19 +114,57 @@ V.rendimiento=()=>{if(!P)return '';const ed=canEdit();
   const box=document.createElement('div');box.appendChild(body);
   const res=cap==='fuerza'?rendResFuerza(!!box.querySelector('#evoEj'),!!box.querySelector('#valdVal,#valdEvo')):cap==='resistencia'&&ed?rendResResist():'';
   const chips=`<div class="sec chips" role="tablist" aria-label="Capacidad">${REND_CAPS.filter(([k])=>ed||shown.includes(k)||k===cap).map(([k,l])=>`<button class="chip ${k===cap?'on':''}" role="tab" aria-selected="${k===cap}" data-a="evoTab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const acts=`<span class="row" style="gap:8px">${keep.rep?rendFrag(keep.rep).querySelector('[data-a="repOpen"]').outerHTML:''}${ed?'<button class="btn pri" data-a="rendNew">+ Nueva valoración</button>':''}</span>`;
-  const vis=ed?rendVis(keep):'';
+  /* 7.03: Informe y «Qué ve…» como iconos; el panel se abre debajo */
+  const vsum=keep.vis?((rendFrag(keep.vis).querySelector('.vban .small.muted')||{}).textContent||'').trim():'';const vOn=!!P.ui.visOpen;
+  const eye=ed&&keep.vis?`<button type="button" class="btn icon${vOn?' on':''}" data-a="visTog" aria-expanded="${vOn}" aria-controls="visPanel" aria-label="${esc('Qué ve '+P.name+' en Rendimiento'+(vsum?': '+vsum:''))}" title="${esc('Qué ve '+P.name+(vsum?' · '+vsum:''))}">${REND_ICON.eye}</button>`:'';
+  const rep=keep.rep?`<button type="button" class="btn icon" data-a="repOpen" aria-label="Informe" title="Informe">${REND_ICON.doc}</button>`:'';
+  const acts=`<span class="row" style="gap:8px">${rep}${eye}${ed?'<button class="btn pri" data-a="rendNew">+ Nueva valoración</button>':''}</span>`;
+  const vis=ed&&vOn?rendVis(keep):'';
+  box.querySelectorAll('details').forEach(d=>{if(REND_DET.has(rendDetKey(d)))d.setAttribute('open','');else d.removeAttribute('open')});
   return `<div class="row sp" style="align-items:flex-start"><div><h1>Rendimiento</h1><p class="lead">${ed?'Valoraciones y evolución juntas, ordenadas por capacidad.':'Tu evolución, ordenada por capacidad.'}</p></div>${acts}</div>${chips}${vis}${res}${box.innerHTML}`};
 
 /* «+ Nueva valoración»: qué se puede registrar, por capacidad */
-const REND_NEW=[['fuerza','Fuerza',[['rm','Test o registro con %RM conocido','Con o sin velocidad (VBT). Fija el RM.'],['nrm','Test de nRM (hasta el fallo)',`Carga y repeticiones hasta el fallo; estima el RM con ${RM_NRM_MAX} repeticiones o menos.`],['vbt','Perfil carga-velocidad (VBT)','Varias cargas con su velocidad media.'],['vald','Importar plataforma (VALD)','CSV de VALD Hub y, si quieres, las curvas.'],['man','Registro manual (otros conceptos)','Perímetros, saltos con cinta u otras medidas.']]],
+const REND_NEW=[['fuerza','Fuerza',[['rm','Test o registro con %RM conocido','Con o sin velocidad (VBT). Fija el RM.'],['nrm','Test de nRM (hasta el fallo)',`Carga y repeticiones hasta el fallo; estima el RM con ${RM_NRM_MAX} repeticiones o menos.`],['vald','Importar plataforma (VALD)','CSV de VALD Hub y, si quieres, las curvas.'],['man','Registro manual (otros conceptos)','Perímetros, saltos con cinta u otras medidas.']]],
   ['resistencia','Resistencia',[['vam','Prueba de VAM','Calcula la VAM y los ritmos.'],['umb','Umbral (VT1, VT2, LT1, LT2)','Para las zonas de FC.']]]];
 A.rendNew=()=>{modal('Nueva valoración',`<p class="small muted" style="margin:0">¿Qué quieres registrar? Se guarda en su capacidad. Las autoevaluaciones y los tests del repositorio se programan en una sesión y aparecen aquí al registrarlos.</p>
   ${REND_NEW.map(([,l,L])=>`<h3 class="rnh">${esc(l)}</h3><div class="rnlist">${L.map(([k,t,s])=>`<button type="button" class="rnopt" data-a="rendNewGo" data-v="${k}"><b>${esc(t)}</b><span class="small muted">${esc(s)}</span></button>`).join('')}</div>`).join('')}`,[{l:'Cancelar'}])};
 A.rendNewGo=d=>{$('#modalRoot').innerHTML='';const k=d.v;const goCap=c=>{P.ui.evoTab=c;touch('__meta');if(TAB!=='rendimiento')go('rendimiento');else render()};
   const focus=(sel,fn)=>setTimeout(()=>{const el=$(sel);if(!el)return;el.scrollIntoView({block:'start',behavior:'auto'});if(fn)fn(el)},0);
   if(k==='rm')return A.ehAdd({k:''});if(k==='nrm')return A.ehAdd({fallo:'1'});if(k==='man')return A.mrNew();
-  if(k==='vbt'){P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:evoEj']=true;goCap('fuerza');return focus('#nvDate',el=>el.focus())}
   if(k==='vald'){goCap('fuerza');return focus('#valdVal',()=>{const i=$('#valdFile');if(i)i.click()})}
   if(k==='vam'){goCap('resistencia');A.vamAdd();return focus('[data-a="vamAdd"]')}
   if(k==='umb'){goCap('resistencia');A.umbAdd();return focus('[data-a="umbAdd"]')}};
+
+/* ---------- 7.03: iconos, desplegables contraídos y vuelta a contraer al cambiar de pestaña o capacidad ---------- */
+const REND_ICON={
+  doc:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>',
+  eye:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  plus:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  calc:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>'};
+A.vamCalcTog=()=>{P.ui.vamCalcOn=!P.ui.vamCalcOn;if(P.ui.vamCalcOn&&typeof FOLD!=='undefined'){FOLD['s:rendimiento:Calculadora de ritmos']=0;foldSave()}touch('__meta');render()};
+const REND_DET=new Set();
+const rendDetKey=d=>{const h=d.closest('[id]');return (h?h.id:'')+'|'+((d.querySelector('summary')||{}).textContent||'').replace(/\(\d+\)/,'').trim()};
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||TAB!=='rendimiento'||!d.closest('#main'))return;const k=rendDetKey(d);if(d.open){if(REND_DET.has(k))return;REND_DET.add(k);/* las gráficas de dentro se dibujan al verse */if(d.querySelector('[id]'))requestAnimationFrame(()=>render())}else REND_DET.delete(k)},true);
+/* todo contraído: apartados plegables, tarjetas, plataforma de fuerza, desplegables, calculadora y panel «Qué ve…» */
+function rendReset(){if(P&&P.ui){const so=P.ui.secOpen||{};Object.keys(so).forEach(k=>{if(/^(evo|val):/.test(k))delete so[k]});P.ui.valdOpen={};P.ui.visOpen=false;P.ui.vamCalcOn=false}
+  REND_DET.clear();if(typeof FOLD!=='undefined'){let ch=false;Object.keys(FOLD).forEach(k=>{if(k.startsWith('s:rendimiento:')){delete FOLD[k];ch=true}});if(ch&&typeof foldSave==='function')foldSave()}}
+let REND_PREV=null,REND_PID=null;
+{const _r=render;render=function(){const pid=P&&P.id;if(REND_PREV==='rendimiento'&&(TAB!=='rendimiento'||pid!==REND_PID))rendReset();REND_PREV=TAB;REND_PID=pid;_r()}}
+{const _et=A.evoTab;A.evoTab=d=>{if(TAB==='rendimiento'&&P&&d.v!==P.ui.evoTab)rendReset();return _et(d)}}
+
+/* ---------- 7.03: marca «RM» en el repositorio de ejercicios (columna ejercicios.rm) ---------- */
+{const _rv=V.repositorio;V.repositorio=()=>{const h=_rv();if((RUI().repoTab||'ej')!=='ej'||TAB!=='repositorio')return h;const T=document.createElement('template');T.innerHTML=h;const C=T.content;
+  const tb=C.querySelector('#repoBody');if(!tb)return h;const th=[...tb.closest('table').querySelectorAll('thead th')].find(x=>x.textContent.trim()==='Plano');const adm=isPro();
+  if(th)th.insertAdjacentHTML('afterend','<th title="Ejercicios cuyo RM se sigue en Rendimiento › Fuerza › RM">RM</th>');
+  tb.querySelectorAll('tr[data-rname]').forEach(tr=>{const inp=tr.querySelector('[data-repo]');const r=inp&&REPO.find(x=>x.id===inp.dataset.repo);if(!r)return;const td=th?tr.children[[...th.parentElement.children].indexOf(th)]:null;if(!td)return;
+    td.insertAdjacentHTML('afterend',`<td>${adm?`<button type="button" class="pend rmtg ${r.rm?'on':''}" data-a="repoRm" data-id="${esc(r.id)}" aria-pressed="${!!r.rm}" title="${r.rm?'Se sigue su RM (pulsa para quitar)':'Seguir su RM en Rendimiento'}" aria-label="Seguir el RM de ${esc(r.nombre)}">RM</button>`:(r.rm?'RM':'—')}</td>`)});
+  const em=tb.querySelector('td[colspan]');if(em)em.colSpan=em.colSpan+1;
+  const lead=C.querySelector('p.lead');if(lead)lead.insertAdjacentHTML('beforeend',' Marca <b>RM</b> en los ejercicios cuyo RM quieres seguir: solo esos tienen apartado RM en Rendimiento.');
+  return T.innerHTML}}
+A.repoRm=async d=>{const r=REPO.find(x=>x.id===d.id);if(!r||!isPro())return;if(await repoUpd(r,{rm:!r.rm}))render()};
+
+/* 7.03: pulsar un botón de un apartado contraído (p. ej. «+ Umbral» o la calculadora) lo abre, para que se vea lo añadido
+   (en window y en captura: antes que la delegación de clics, que ya pinta) */
+window.addEventListener('click',e=>{if(typeof TAB==='undefined'||TAB!=='rendimiento'||!e.target.closest)return;const b=e.target.closest('button[data-a],input[data-a]');if(!b||b.matches('[data-fold],.coltog,[data-a="valdTog"]'))return;
+  const sec=b.closest('.sec.card.fold-col');if(sec){const f=sec.querySelector('button[data-fold]');if(f&&typeof FOLD!=='undefined'){FOLD[f.dataset.fold]=0;foldSave()}}
+  const cs=b.closest('.colsec.closed');if(cs&&P){const t=cs.querySelector('.coltog[data-k]');if(t){P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen[t.dataset.k]=true}}},true);
