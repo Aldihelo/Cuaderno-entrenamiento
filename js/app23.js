@@ -9,7 +9,7 @@
      los que ya tienen resultados. «+ Asignar test» abre el catálogo; ✕ o desmarcar quita la asignación.
      Los asignados se sugieren primero en «+ Test» del microciclo. */
 
-const VIS_BASE=[['Fuerza',[['f.ej','Evolución por ejercicio','carga, %RM y RM estimado'],['f.man','Registros manuales',''],['f.reg','Registro de lo realizado','sesiones y similitud']]],
+const VIS_BASE=[['Fuerza',[['f.ej','Por ejercicio','carga, %RM, RM estimado y perfil carga-velocidad'],['f.man','Registros manuales',''],['f.reg','Registro de lo realizado','sesiones y similitud']]],
   ['Resistencia',[['r.vel','Velocidad y FC',''],['r.ef','Eficiencia',''],['r.km','Km por día y por semana',''],['r.cmp','Comparar sesiones de Garmin',''],['r.hist','Histórico',''],['r.vam','Evolución de la VAM',''],['r.rec','Recuperación de la FC','tiempo hasta 130 ppm']]]];
 const VIS_ESENCIAL_OFF=['f.reg','r.ef','r.cmp','r.hist'];
 const RCH={vel:'r.vel',ef:'r.ef',day:'r.km',week:'r.km',cmp:'r.cmp'};

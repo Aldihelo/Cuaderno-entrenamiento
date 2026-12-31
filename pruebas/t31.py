@@ -39,7 +39,7 @@ with sync_playwright() as p:
     opts=E("[...document.querySelectorAll('#evoEj select[data-u=\"evoEj\"] option')].map(o=>o.textContent)")
     ok(all(any(x in o for o in opts) for x in ['Sentadilla','Zancada','Remo']) and not any('Plancha' in o for o in opts),'Evolución por ejercicio: todos los ejercicios con carga (v6.03), no los que no se hicieron',opts)
     pg.select_option('select[data-u="evoEj"]',label='Sentadilla');W(500)
-    tr=pg.locator('#evoEj tbody tr').all_inner_texts()
+    tr=pg.locator('#evoEj .colbody > details tbody tr').all_inner_texts()
     ok(len(tr)==2 and '80 kg' in tr[0] and '75 kg' in tr[1],'Sentadilla: sus dos sesiones con la carga',[t.replace(chr(10),' ')[:80] for t in tr])
     b.close()
 print('ERRORS',errs)
