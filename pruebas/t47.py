@@ -44,12 +44,13 @@ with sync_playwright() as p:
     ok(n>=2 and n==c,'Evolución: todos los apartados aparecen plegados',(n,c))
     pg.locator('#main button.coltog').first.click();W(300)
     ok(E("document.querySelectorAll('#main .colsec.closed').length")==c-1 and E("$('#main button.coltog').getAttribute('aria-expanded')")=='true','Al pulsar se despliega')
-    go('inicio');go('evolucion');ok(E("document.querySelectorAll('#main .colsec.closed').length")==c-1,'Se recuerda lo desplegado')
+    go('inicio');go('evolucion');ok(E("document.querySelectorAll('#main .colsec.closed').length")==c,'Al cambiar de pestaña se vuelve a contraer (v7.03)')
     ok(E("[...document.querySelectorAll('#main .colsec')].some(s=>/Registros manuales|Peso/.test(s.innerText))"),'Los registros manuales también son plegables')
     # VAM
     E("mut(()=>{P.vam=[{id:uid(),date:fd(addD(today(),-10)),kmh:18}]})");E("holdSave('all')");W(1300)
     if mtitle():MB(0)
     go('valoraciones');E("A.valTab&&A.valTab({v:'vam'})");W(400)
+    pg.click('button[data-a="vamCalcTog"]');W(400)  # v7.03: la calculadora es un icono
     t=E("[...document.querySelectorAll('#main .colsec')].map(s=>s.innerText.slice(0,30)+'|'+s.classList.contains('closed'))")
     ok(pg.locator('.vamcalc').count()==1 and not any('Ritmos por' in x for x in t),'Valoraciones › VAM: calculadora de ritmos en lugar de la tabla de ritmos (diseño actual)',t)
     # resumen semanal

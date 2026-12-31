@@ -119,12 +119,7 @@ with sync_playwright() as p:
     pg.click('button[data-a="bioEdit"]');W(400)
     # ---- VBT y registros manuales
     E("P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:evoEj']=true");go('valoraciones');W(400);E("A.valTab({v:'vbt'})");W(400)  # v7.02: dentro de Rendimiento › Fuerza › Por ejercicio
-    ok(pg.locator('#nvPv').count()==0 and pg.locator('#nvE').count()==0 and pg.locator('#nvT').count()==0,'VBT sin %PV ni repeticiones')
-    ok(E("$('#nvLoad').closest('label').nextElementSibling.querySelector('#nvInt')!==null"),'% de intensidad justo después de la carga')
-    pg.fill('#nvEx','Ejercicio inventado');pg.click('button[data-a="vbtAdd"]');W(400)
-    ok(mtitle()=='Elige un ejercicio del repositorio' and E("P.vbt.length")==0,'VBT solo con ejercicios del repositorio');MB(0);W(300)
-    pg.fill('#nvEx','sentadilla trasera');pg.fill('#nvLoad','100');pg.fill('#nvInt','80');pg.click('button[data-a="vbtAdd"]');W(500)
-    ok(E("P.vbt.length")==1 and E("P.vbt[0].ex")=='Sentadilla trasera','Registro VBT con el nombre del repositorio')
+    ok(pg.locator('#nvEx').count()==0 and pg.locator('[data-a="vbtAdd"],[data-a="vbtAddTo"]').count()==0,'Sin «Nuevo ejercicio con velocidad» ni el formulario del perfil: se usa «+ Añadir registro» (v7.03)')
     go('evolucion');W(400);E("A.mrNew()");W(300);pg.fill('#mrNm','Composición');pg.fill('#modalRoot [data-mc="n"]','Peso');MB(1);W(300)
     ok('repositorio' in E("$('#mrErr').textContent") and E("(P.manReg||[]).length")==0,'Registro manual: exige un ejercicio del repositorio')
     pg.fill('#mrNm','Press banca');MB(1);W(400);ok(E("(P.manReg||[]).length")==1,'Registro manual con un ejercicio del repositorio')
