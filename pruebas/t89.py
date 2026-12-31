@@ -22,7 +22,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok(E("!!document.querySelector('#evoEj .colbody #rendVbt')"),f'[{w}] El perfil carga-velocidad está dentro de «Por ejercicio» (v7.02)')
     sel=E("document.querySelector('#evoEj select[data-u=\"evoEj\"]').value")
     vis=E("[...document.querySelectorAll('#rendVbt > .card:not(.sec)')].filter(c=>c.style.display!=='none').length")
-    ok(vis<=1 and 'Nuevo ejercicio con velocidad' in E("document.querySelector('#rendVbt').textContent"),f'[{w}] Solo se ve el perfil del ejercicio elegido, y debajo «Nuevo ejercicio con velocidad»',[sel,vis])
+    ok(vis<=1 and 'Nuevo ejercicio con velocidad' not in E("document.querySelector('#rendVbt').textContent") and not E("!!document.querySelector('#rendVbt [data-a=\"vbtAddTo\"]')"),f'[{w}] Solo se ve el perfil del ejercicio elegido, sin «Nuevo ejercicio con velocidad» ni su formulario (v7.03)',[sel,vis])
     E("P.ui.visOpen=true;render()");W(500)
     ok(E("document.querySelectorAll('.valsw').length")==0 and E("document.querySelectorAll('#visPanel [data-a=\"valSw\"][data-k^=\"t:\"]').length")==4,f'[{w}] Un solo panel: los interruptores de valoraciones están en «Qué ve…» (v7.02)')
     E("P.ui.visOpen=false;render()");W(300)
@@ -30,7 +30,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok(not E("!!document.querySelector('[data-a=\"ehGo\"]')") and 'Autoevaluaciones (registradas' not in E("document.querySelector('main').textContent"),f'[{w}] Sin el enlace «Ver la evolución» ni la lista repetida de autoevaluaciones')
     rs=E("document.querySelector('#rendRes').textContent")
     ok('40,8 cm' in rs and '2800 N' in rs,f'[{w}] El resumen muestra el último CMJ y el IMTP',rs[:200])
-    ok('Por ejercicio' in E("document.querySelector('#evoEj h2').textContent"),f'[{w}] «Evolución por ejercicio» pasa a «Por ejercicio»')
+    ok(E("document.querySelector('#evoEj h2').textContent.replace(/[▸▾]/g,'').trim()").startswith('RM') and 'Por ejercicio' not in E("document.querySelector('#evoEj h2').textContent"),f'[{w}] «Por ejercicio» pasa a llamarse «RM» (v7.03)')
     E("P.ui.evoTab='carga';render()");W(700)
     ok(E("!!document.querySelector('#regLog')"),f'[{w}] «Registro de lo realizado» está en Carga')
     # + Nueva valoración y nRM
