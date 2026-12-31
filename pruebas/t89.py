@@ -13,7 +13,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     E("P.ui.valTab='vam';go('valoraciones')");W(700)
     ok(E("TAB")=='rendimiento' and E("P.ui.evoTab")=='resistencia',f'[{w}] Un enlace antiguo a Valoraciones › VAM lleva a Rendimiento › Resistencia',[E("TAB"),E("P.ui.evoTab")])
     t=E("document.querySelector('main').textContent")
-    ok('Pruebas' in t and 'Umbrales' in t and E("!!document.querySelector('#resHist')"),f'[{w}] Resistencia: VAM, FC y umbrales y el histórico juntos')
+    ok(E("!!document.querySelector('button[data-a=\"vamPrTog\"]')") and 'Umbrales' in t and E("!!document.querySelector('#resHist')"),f'[{w}] Resistencia: pruebas de VAM (icono, v7.03.1), FC y umbrales y el histórico juntos')
     E("P.ui.evoTab='fuerza';go('evolucion')");W(700)
     ok(E("TAB")=='rendimiento' and E("P.ui.evoTab")=='fuerza',f'[{w}] Un enlace antiguo a Evolución lleva a Rendimiento')
     pg.set_input_files('#valdFile',[D+'vald_cmj.csv',D+'vald_imtp.csv']);W(1500);h.MB(1);W(900)

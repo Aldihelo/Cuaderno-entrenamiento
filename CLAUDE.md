@@ -193,9 +193,9 @@ js/app48.js           v6.03: historial único por ejercicio (ehAll: P.vbt + íte
 js/app49.js           v7.01: pestaña Rendimiento (V.rendimiento) = Evolución + Valoraciones por capacidad (P.ui.evoTab);
                       junta V.evolucion/V.valoraciones sin cabeceras ni duplicados; ALIAS y render llevan
                       evolucion/valoraciones aquí; REND_NOVALD quita valdView(true) a quien edita; «+ Nueva valoración»;
-                      7.02: perfil VBT en #evoEj (#rendVbt); valsw en #visPanel; 7.03: REND_ICON (Informe, ojo, +,
-                      calculadora), una tarjeta .rrm (P.ui.rendRm), rendReset al cambiar capacidad/pestaña/deportista,
-                      marca «RM» del repositorio (A.repoRm); rmEjOn (app48) filtra el apartado RM y el resumen
+                      7.02: perfil VBT en #evoEj (#rendVbt); valsw en #visPanel; 7.03: REND_ICON, una tarjeta .rrm (P.ui.rendRm), rendReset (capacidad/pestaña/deportista),
+                      marca «RM» del repositorio (A.repoRm); rmEjOn (app48) filtra RM y resumen;
+                      7.03.1: VAM y calculadora en #vamPan (P.ui.vamPan, .rcaprow)
 js/app09.js           arranque: addProfile, delegación de clics, route(), Object.assign(A,XA), boot()
 supabase/migrations/  SQL aplicado a la base de datos, en orden (fuente de verdad del esquema añadido)
 docs/                 MANUAL.md, CAMBIOS.md (detalle por versión y registro de cambios), PRIVACIDAD.md, auditorías

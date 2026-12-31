@@ -95,10 +95,11 @@ function rendResist(C,ed,keep){const out=document.createDocumentFragment();const
   /* 7.03: el histórico se contrae entero (su tabla está fuera del apartado plegable) */
   if(hist){const hd=hist.firstElementChild;if(hd&&hd.classList.contains('colsec')&&hd.classList.contains('closed'))hist.classList.add('rhclosed')}
   if(ed){['vam','umb'].forEach(t=>{const v=rendVal(t,keep);if(!v)return;
-      if(t==='vam'){const add=v.querySelector('button[data-a="vamAdd"]');const calc=v.querySelector('.vamcalc');
-        if(add){add.className='btn sm pri icon';add.innerHTML=REND_ICON.plus;add.setAttribute('aria-label','Añadir prueba de VAM');add.title='Añadir prueba'}
-        if(calc){if(add)add.insertAdjacentHTML('beforebegin',`<button type="button" class="btn sm icon${P.ui.vamCalcOn?' on':''}" data-a="vamCalcTog" aria-pressed="${!!P.ui.vamCalcOn}" aria-label="Calculadora de ritmos" title="Calculadora de ritmos">${REND_ICON.calc}</button>`);if(!P.ui.vamCalcOn)calc.remove()}
-        if(add&&add.parentElement)add.parentElement.classList.add('ricons')}
+      if(t==='vam'){/* 7.03.1: «Pruebas» y la calculadora salen de los apartados y se abren con sus iconos, junto a las capacidades */
+        const grid=v.querySelector('.sec.grid');const calc=v.querySelector('.vamcalc');const tbl=grid&&grid.querySelector('table');const add=grid&&grid.querySelector('button[data-a="vamAdd"]');
+        keep.vamPr=`<div class="row sp ricons"><h3 style="margin:0">Pruebas de VAM</h3>${add?`<button type="button" class="btn sm pri icon" data-a="vamAdd" aria-label="Añadir prueba de VAM" title="Añadir prueba">${REND_ICON.plus}</button>`:''}</div>${tbl?`<div class="scroll">${tbl.outerHTML}</div><p class="small muted" style="margin:6px 0 0">La prueba marcada es la que usa la calculadora de ritmos.</p>`:'<p class="small muted">Sin pruebas todavía: añade la primera con «+».</p>'}`;
+        if(calc){const h=calc.querySelector('h2,h3');if(h)h.remove();keep.vamCalc=`<h3 style="margin:0 0 6px">Calculadora de ritmos</h3><div class="vamcalc">${calc.innerHTML}</div>`;calc.remove()}
+        if(grid)grid.remove()}
       out.appendChild(v)});
     if(C.childNodes.length){const h=document.createElement('h2');h.className='rh';h.style.marginTop='26px';h.textContent='Entrenamiento de resistencia';out.appendChild(h)}}
   out.appendChild(C);return out}
@@ -113,7 +114,10 @@ V.rendimiento=()=>{if(!P)return '';const ed=canEdit();
   else if(cap==='carga'){body=C;let rl='';REND_NOVALD=true;try{rl=collapsify(regLog2(),'evo')}finally{REND_NOVALD=false}if(rl&&!(evoHid('f.reg')&&!ed)){const F=rendFrag(rl);const el=F.querySelector('#regLog');if(el&&evoHid('f.reg')){el.classList.add('hidsec');const t=el.querySelector('h2,h3');if(t)t.insertAdjacentHTML('beforeend',' <span class="hidtag">Oculto al deportista</span>')}body.appendChild(F)}}else body=C;
   const box=document.createElement('div');box.appendChild(body);
   const res=cap==='fuerza'?rendResFuerza(!!box.querySelector('#evoEj'),!!box.querySelector('#valdVal,#valdEvo')):cap==='resistencia'&&ed?rendResResist():'';
-  const chips=`<div class="sec chips" role="tablist" aria-label="Capacidad">${REND_CAPS.filter(([k])=>ed||shown.includes(k)||k===cap).map(([k,l])=>`<button class="chip ${k===cap?'on':''}" role="tab" aria-selected="${k===cap}" data-a="evoTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const vp=cap==='resistencia'&&ed?P.ui.vamPan:null;const vbtn=(a,on,lab,ic)=>`<button type="button" class="btn icon${on?' on':''}" data-a="${a}" aria-pressed="${on}" aria-controls="vamPan" aria-label="${lab}" title="${lab}">${ic}</button>`;
+  const ricons=cap==='resistencia'&&ed?`<span class="ricons rcapic">${vbtn('vamPrTog',vp==='pr','Pruebas de VAM',REND_ICON.watch)}${keep.vamCalc?vbtn('vamCalcTog',vp==='calc','Calculadora de ritmos',REND_ICON.calc):''}</span>`:'';
+  const chips=`<div class="sec chips" role="tablist" aria-label="Capacidad">${REND_CAPS.filter(([k])=>ed||shown.includes(k)||k===cap).map(([k,l])=>`<button class="chip ${k===cap?'on':''}" role="tab" aria-selected="${k===cap}" data-a="evoTab" data-v="${k}">${l}</button>`).join('')}</div>`;const chipRow=ricons?`<div class="rcaprow">${chips}${ricons}</div>`:chips;
+  const vpan=vp==='pr'?`<div class="card rpan" id="vamPan">${keep.vamPr||''}</div>`:vp==='calc'&&keep.vamCalc?`<div class="card rpan" id="vamPan">${keep.vamCalc}</div>`:'';
   /* 7.03: Informe y «Qué ve…» como iconos; el panel se abre debajo */
   const vsum=keep.vis?((rendFrag(keep.vis).querySelector('.vban .small.muted')||{}).textContent||'').trim():'';const vOn=!!P.ui.visOpen;
   const eye=ed&&keep.vis?`<button type="button" class="btn icon${vOn?' on':''}" data-a="visTog" aria-expanded="${vOn}" aria-controls="visPanel" aria-label="${esc('Qué ve '+P.name+' en Rendimiento'+(vsum?': '+vsum:''))}" title="${esc('Qué ve '+P.name+(vsum?' · '+vsum:''))}">${REND_ICON.eye}</button>`:'';
@@ -121,7 +125,7 @@ V.rendimiento=()=>{if(!P)return '';const ed=canEdit();
   const acts=`<span class="row" style="gap:8px">${rep}${eye}${ed?'<button class="btn pri" data-a="rendNew">+ Nueva valoración</button>':''}</span>`;
   const vis=ed&&vOn?rendVis(keep):'';
   box.querySelectorAll('details').forEach(d=>{if(REND_DET.has(rendDetKey(d)))d.setAttribute('open','');else d.removeAttribute('open')});
-  return `<div class="row sp" style="align-items:flex-start"><div><h1>Rendimiento</h1><p class="lead">${ed?'Valoraciones y evolución juntas, ordenadas por capacidad.':'Tu evolución, ordenada por capacidad.'}</p></div>${acts}</div>${chips}${vis}${res}${box.innerHTML}`};
+  return `<div class="row sp" style="align-items:flex-start"><div><h1>Rendimiento</h1><p class="lead">${ed?'Valoraciones y evolución juntas, ordenadas por capacidad.':'Tu evolución, ordenada por capacidad.'}</p></div>${acts}</div>${chipRow}${vpan}${vis}${res}${box.innerHTML}`};
 
 /* «+ Nueva valoración»: qué se puede registrar, por capacidad */
 const REND_NEW=[['fuerza','Fuerza',[['rm','Test o registro con %RM conocido','Con o sin velocidad (VBT). Fija el RM.'],['nrm','Test de nRM (hasta el fallo)',`Carga y repeticiones hasta el fallo; estima el RM con ${RM_NRM_MAX} repeticiones o menos.`],['vald','Importar plataforma (VALD)','CSV de VALD Hub y, si quieres, las curvas.'],['man','Registro manual (otros conceptos)','Perímetros, saltos con cinta u otras medidas.']]],
@@ -132,7 +136,7 @@ A.rendNewGo=d=>{$('#modalRoot').innerHTML='';const k=d.v;const goCap=c=>{P.ui.ev
   const focus=(sel,fn)=>setTimeout(()=>{const el=$(sel);if(!el)return;el.scrollIntoView({block:'start',behavior:'auto'});if(fn)fn(el)},0);
   if(k==='rm')return A.ehAdd({k:''});if(k==='nrm')return A.ehAdd({fallo:'1'});if(k==='man')return A.mrNew();
   if(k==='vald'){goCap('fuerza');return focus('#valdVal',()=>{const i=$('#valdFile');if(i)i.click()})}
-  if(k==='vam'){goCap('resistencia');A.vamAdd();return focus('[data-a="vamAdd"]')}
+  if(k==='vam'){P.ui.vamPan='pr';goCap('resistencia');A.vamAdd();return focus('[data-a="vamAdd"]')}
   if(k==='umb'){goCap('resistencia');A.umbAdd();return focus('[data-a="umbAdd"]')}};
 
 /* ---------- 7.03: iconos, desplegables contraídos y vuelta a contraer al cambiar de pestaña o capacidad ---------- */
@@ -140,13 +144,16 @@ const REND_ICON={
   doc:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>',
   eye:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   plus:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  watch:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5"/><path d="M10 2.5h4"/><path d="M12 2.5v3.5"/><path d="M18.5 6.5l1.5-1.5"/></svg>',
   calc:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>'};
-A.vamCalcTog=()=>{P.ui.vamCalcOn=!P.ui.vamCalcOn;if(P.ui.vamCalcOn&&typeof FOLD!=='undefined'){FOLD['s:rendimiento:Calculadora de ritmos']=0;foldSave()}touch('__meta');render()};
+/* 7.03.1: un solo panel abierto a la vez (P.ui.vamPan: 'pr' pruebas, 'calc' calculadora) */
+A.vamPrTog=()=>{P.ui.vamPan=P.ui.vamPan==='pr'?null:'pr';render()};
+A.vamCalcTog=()=>{P.ui.vamPan=P.ui.vamPan==='calc'?null:'calc';render()};
 const REND_DET=new Set();
 const rendDetKey=d=>{const h=d.closest('[id]');return (h?h.id:'')+'|'+((d.querySelector('summary')||{}).textContent||'').replace(/\(\d+\)/,'').trim()};
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||TAB!=='rendimiento'||!d.closest('#main'))return;const k=rendDetKey(d);if(d.open){if(REND_DET.has(k))return;REND_DET.add(k);/* las gráficas de dentro se dibujan al verse */if(d.querySelector('[id]'))requestAnimationFrame(()=>render())}else REND_DET.delete(k)},true);
 /* todo contraído: apartados plegables, tarjetas, plataforma de fuerza, desplegables, calculadora y panel «Qué ve…» */
-function rendReset(){if(P&&P.ui){const so=P.ui.secOpen||{};Object.keys(so).forEach(k=>{if(/^(evo|val):/.test(k))delete so[k]});P.ui.valdOpen={};P.ui.visOpen=false;P.ui.vamCalcOn=false}
+function rendReset(){if(P&&P.ui){const so=P.ui.secOpen||{};Object.keys(so).forEach(k=>{if(/^(evo|val):/.test(k))delete so[k]});P.ui.valdOpen={};P.ui.visOpen=false;P.ui.vamPan=null;delete P.ui.vamCalcOn}
   REND_DET.clear();if(typeof FOLD!=='undefined'){let ch=false;Object.keys(FOLD).forEach(k=>{if(k.startsWith('s:rendimiento:')){delete FOLD[k];ch=true}});if(ch&&typeof foldSave==='function')foldSave()}}
 let REND_PREV=null,REND_PID=null;
 {const _r=render;render=function(){const pid=P&&P.id;if(REND_PREV==='rendimiento'&&(TAB!=='rendimiento'||pid!==REND_PID))rendReset();REND_PREV=TAB;REND_PID=pid;_r()}}
