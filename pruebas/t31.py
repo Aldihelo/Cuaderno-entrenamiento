@@ -25,7 +25,8 @@ with sync_playwright() as p:
       L(4,{id:uid(),status:'skipped',name:'Fuerza B',blocks:[]});
       L(20,{id:uid(),status:'done',name:'Fuerza A',rpe:8,dur:70,blocks:[{cat:'fuerza',items:[{name:'Sentadilla',done:true,dSer:5,dReps:'5',dLoad:75,mode:'vbt'}]}]});
       touch(P.id);})()""")
-    E("openProg(S.order[0])");W(500);E("P.ui.secOpen=Object.assign(P.ui.secOpen||{},{'evo:regLog':true,'evo:evoEj':true})");pg.click('#tabs a[href="#evolucion"]');W(700)
+    E("openProg(S.order[0])");W(500);E("P.ui.secOpen=Object.assign(P.ui.secOpen||{},{'evo:regLog':true,'evo:evoEj':true})");pg.click('#tabs a[href="#rendimiento"]');W(700)
+    E("P.ui.evoTab='carga';render()");W(500)  # v7.01: «Registro de lo realizado» está en Rendimiento › Carga
     t=pg.locator('#regLog').inner_text()
     rows=pg.locator('#regLog tbody tr').all_inner_texts()
     ok(len(rows)==2 and '2 sesiones realizadas' in t and '1 no realizada' in t,'Última semana: 2 sesiones realizadas (la no realizada aparte)',[l for l in t.split(chr(10)) if 'realizada' in l])
@@ -34,6 +35,7 @@ with sync_playwright() as p:
     pg.select_option('select[data-u="regRange"]','30');W(500)
     rows=pg.locator('#regLog tbody tr').all_inner_texts()
     ok(len(rows)==3,'Último mes: aparece también la de hace 20 días',len(rows))
+    E("P.ui.evoTab='fuerza';render()");W(500)
     opts=E("[...document.querySelectorAll('#evoEj select[data-u=\"evoEj\"] option')].map(o=>o.textContent)")
     ok(all(any(x in o for o in opts) for x in ['Sentadilla','Zancada','Remo']) and not any('Plancha' in o for o in opts),'Evolución por ejercicio: todos los ejercicios con carga (v6.03), no los que no se hicieron',opts)
     pg.select_option('select[data-u="evoEj"]',label='Sentadilla');W(500)

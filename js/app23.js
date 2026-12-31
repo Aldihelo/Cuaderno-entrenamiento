@@ -28,7 +28,7 @@ A.testAsigOpen=()=>{if(!TESTS.length){modal('Sin tests','<p>Crea antes los tests
   modal(`Asignar test a ${P.name}`,`<p class="small muted" style="margin:0">Elige del catálogo (Repositorio › Tests). Los de su lesión ya están incluidos; para quitarlos, edita la fase de la lesión.</p>
    <input class="inp" id="taQ" placeholder="Buscar test…" aria-label="Buscar test">
    <div id="taL" style="display:grid;gap:2px;max-height:45vh;overflow:auto">${TESTS.map(t=>{const l=les.has(t.id);return `<label class="row tarow" data-n="${esc(nk(t.nombre))}" style="gap:10px;padding:6px 4px;border-bottom:1px solid var(--line)"><input type="checkbox" class="ck" data-id="${esc(t.id)}" ${l||asg.has(t.id)?'checked':''} ${l?'disabled':''}><span style="flex:1">${esc(t.nombre)}${t.bilateral?' <span class="small muted">(por lado)</span>':''}</span>${l?'<span class="small muted">De su lesión</span>':asg.has(t.id)?'<span class="small muted">Asignado</span>':''}</label>`}).join('')}</div>
-   <label class="row" style="gap:8px"><input type="checkbox" class="ck" id="taVis" checked> <span class="small">Los nuevos, visibles para el deportista en Evolución</span></label>`,
+   <label class="row" style="gap:8px"><input type="checkbox" class="ck" id="taVis" checked> <span class="small">Los nuevos, visibles para el deportista en Rendimiento</span></label>`,
    [{l:'Cancelar'},{l:'Guardar',pri:true,f:box=>{const sel=[...box.querySelectorAll('#taL input[data-id]:not([disabled])')].filter(x=>x.checked).map(x=>x.dataset.id);const vis=box.querySelector('#taVis').checked;
      const nuevos=sel.filter(id=>!asg.has(id));mut(()=>{P.testAsig=sel;if(!vis){P.testOcultos=P.testOcultos||{};nuevos.forEach(id=>{P.testOcultos[id]=true})}})}}]);
   const q=$('#taQ');if(q)q.addEventListener('input',()=>{const v=nk(q.value);document.querySelectorAll('#taL .tarow').forEach(r=>{r.style.display=!v||r.dataset.n.includes(v)?'':'none'})})};
@@ -45,7 +45,7 @@ A.visPreset=d=>{mut(()=>{const o={};P.testOcultos=P.testOcultos||{};const tests=
   else{tests.forEach(t=>{delete P.testOcultos[t.k]});if(d.v==='esencial')VIS_ESENCIAL_OFF.forEach(k=>o[k]=true)}P.evoOcultos=o})};
 const vsw=(on,act,k,lab,sub,extra)=>`<div class="vsw"><button type="button" class="tg ${on?'on':''}" role="switch" aria-checked="${on}" data-a="${act}" data-k="${esc(k)}" aria-label="${esc(lab)}: ${on?'visible':'oculto'} para el deportista"><i></i></button><span style="flex:1"><b>${esc(lab)}</b>${sub?`<span class="small muted"> · ${esc(sub)}</span>`:''}</span>${extra||''}</div>`;
 function visPanel(){const st=visState();const open=!!P.ui.visOpen;
-  const ban=`<button type="button" class="vban ${open?'op':''}" data-a="visTog" aria-expanded="${open}" aria-controls="visPanel"><span aria-hidden="true" style="font-size:20px">👁</span><span><span class="ttl">Qué ve ${esc(P.name)} en Evolución</span><br><span class="small muted">${st.vis} de ${st.tot} apartados visibles · ${st.plant==='personalizada'?'selección personalizada':'plantilla «'+st.plant+'»'}</span></span><span class="chev">${open?'Ocultar opciones ▴':'Mostrar opciones ▾'}</span></button>`;
+  const ban=`<button type="button" class="vban ${open?'op':''}" data-a="visTog" aria-expanded="${open}" aria-controls="visPanel"><span aria-hidden="true" style="font-size:20px">👁</span><span><span class="ttl">Qué ve ${esc(P.name)} en Rendimiento</span><br><span class="small muted">${st.vis} de ${st.tot} apartados visibles · ${st.plant==='personalizada'?'selección personalizada':'plantilla «'+st.plant+'»'}</span></span><span class="chev">${open?'Ocultar opciones ▴':'Mostrar opciones ▾'}</span></button>`;
   if(!open)return `<div id="visWrap">${ban}</div>`;
   const regs=manRegs();const tests=athTests();
   const grp=(t,items,btn)=>`<div class="vgrp"><div class="row sp" style="margin-bottom:6px"><div class="vgt">${t}</div>${btn||''}</div>${items.join('')}</div>`;
@@ -82,4 +82,4 @@ function athVisible(){const regs=manRegs();const f=!evoHid('f.ej')||!evoHid('f.r
   const ch=c.querySelector('.sec.chips');const html=visPanel();if(ch)ch.insertAdjacentHTML('afterend',html);else{const h1=c.querySelector('h1');if(h1)h1.insertAdjacentHTML('afterend',html)}
   return tpl.innerHTML}}
 /* el deportista no ve la pestaña si no tiene nada visible */
-{const _r=render;render=function(){_r();if(!P||canEdit()||!ME)return;const v=athVisible();if(v.f||v.r||v.t)return;const a=$('#tabs a[href="#evolucion"]');if(a)a.remove()}}
+{const _r=render;render=function(){_r();if(!P||canEdit()||!ME)return;const v=athVisible();if(v.f||v.r||v.t)return;document.querySelectorAll('#tabs a[href="#evolucion"],#tabs a[href="#rendimiento"]').forEach(a=>a.remove())}}

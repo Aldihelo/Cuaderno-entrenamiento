@@ -1,9 +1,9 @@
 "use strict";
 /* ============ ASCENDR · módulo 21: Evolución reorganizada, fatiga al terminar la sesión y «Mis clases» ============
    - Fatiga al terminar la sesión: escala visual analógica 1–5 con palabras y caras (s.fatiga en cada sesión).
-   - Evolución › Fuerza: evolución por ejercicio (registros VBT + registros manuales de los entrenamientos de los
+   - Rendimiento › Fuerza: evolución por ejercicio (registros VBT + registros manuales de los entrenamientos de los
      ejercicios principales, con %RM por carácter del esfuerzo y RM estimado), registros manuales con nombre y conceptos,
-     registro de lo realizado (sesión y similitud) y tests. Evolución › Resistencia: añade la evolución de la VAM.
+     registro de lo realizado (sesión y similitud) y tests. Rendimiento › Resistencia: añade la evolución de la VAM.
    - El deportista ve su propia Evolución (solo lectura).
    - «Mis clases» pasa del menú a una pestaña junto a «Mis deportistas» (solo el administrador). */
 
@@ -19,7 +19,7 @@ function fatigaBox(date,si,s){const v=N(s.fatiga);
 A.fatSet=d=>{const s=P.log?.[d.d]?.sessions?.[+d.si];if(!s)return;const v=+d.v;mut(()=>{s.fatiga=N(s.fatiga)===v?null:v})};
 const fatTxt=v=>{const f=FATIGA.find(x=>x[0]===N(v));return f?`${f[1]} ${f[2]}`:'—'};
 
-/* ---------- Evolución › Fuerza: evolución por ejercicio ---------- */
+/* ---------- Rendimiento › Fuerza: evolución por ejercicio ---------- */
 function vbtRecs(k){return (P.vbt||[]).filter(e=>e.date&&nk(e.ex)===k&&N(e.load)!=null).map(e=>{const load=N(e.load),rm=rmBest(e);
   return {date:e.date,src:'vbt',load,rm,pct:N(e.int)??(rm?load/rm*100:null),det:N(e.vel)!=null?`${r2(N(e.vel))} m/s`:''}})}
 function manRecs(k,mainSet){if(!mainSet.has(k))return [];const out=[];
@@ -29,7 +29,7 @@ function manRecs(k,mainSet){if(!mainSet.has(k))return [];const out=[];
   return out}
 function evoEjSection(){const C=exCatalog();const mainSet=new Set(C.main);const keys=[...new Set([...(P.vbt||[]).filter(e=>e.ex&&e.date).map(e=>nk(e.ex)),...C.main.filter(k=>manRecs(k,mainSet).length)])].filter(k=>C.disp[k]||true);
   const disp=k=>C.disp[k]||((P.vbt||[]).find(e=>nk(e.ex)===k)||{}).ex||k;
-  if(!keys.length)return `<div class="sec card" id="evoEj"><h2>Evolución por ejercicio</h2><div class="empty" style="margin-top:10px">Aún no hay registros. Aparecen aquí los registros VBT (Valoraciones › VBT) y las cargas anotadas en los entrenamientos de los ejercicios principales.</div></div>`;
+  if(!keys.length)return `<div class="sec card" id="evoEj"><h2>Evolución por ejercicio</h2><div class="empty" style="margin-top:10px">Aún no hay registros. Aparecen aquí los registros VBT (Rendimiento › Fuerza) y las cargas anotadas en los entrenamientos de los ejercicios principales.</div></div>`;
   const one=keys.includes(P.ui.evoEj)?P.ui.evoEj:keys[0];const V0=vbtRecs(one),M0=manRecs(one,mainSet);const all=[...V0,...M0].sort((a,b)=>b.date.localeCompare(a.date));
   const pts=(L,f)=>L.filter(r=>f(r)!=null).map(r=>[+pd(r.date),f(r)]);
   AFTER.push(()=>{lineChart($('#evoEjKg'),[{name:'Carga · VBT',unit:' kg',color:'var(--blue)',pts:pts(V0,r=>r.load)},{name:'RM estimado · VBT',unit:' kg',color:'var(--blue)',dash:true,pts:pts(V0,r=>r.rm)},{name:'Carga · registro manual',unit:' kg',color:'var(--ok)',pts:pts(M0,r=>r.load)},{name:'RM estimado · registro manual',unit:' kg',color:'var(--ok)',dash:true,pts:pts(M0,r=>r.rm)}]);});
@@ -111,7 +111,7 @@ TABS_ATH.push(['evolucion','Evolución']);
   const ti=h.indexOf('<div class="sec card" id="testsEvo">');const tests=ti>=0?h.slice(ti):'';
   return `<h1>Evolución</h1><p class="lead">${canEdit()?'Cargas, %RM y RM estimado de cada ejercicio, registros manuales y sesiones realizadas.':'Tu evolución: cargas, %RM y RM estimado, registros y sesiones realizadas.'}</p>${chips}${evoEjSection()}${manSection()}${regLog2()}${tests}`}}
 /* el deportista solo puede ver su Evolución */
-{const _r=render;render=function(){_r();if(TAB==='evolucion'&&!canEdit())$('#main').querySelectorAll('[data-b]').forEach(x=>{x.disabled=true})}}
+{const _r=render;render=function(){_r();if((TAB==='evolucion'||TAB==='rendimiento')&&!canEdit())$('#main').querySelectorAll('[data-b]').forEach(x=>{x.disabled=true})}}
 
 /* ---------- «Mis clases» junto a «Mis deportistas» ---------- */
 {const _vc=V.clases;V.clases=()=>_vc().replace('<h1>Clases</h1>','<h1>Mis clases</h1>')}
@@ -122,14 +122,14 @@ TABS_ATH.push(['evolucion','Evolución']);
 
 /* ---------- tests: el entrenador elige cuáles ve el deportista ----------
    P.testOcultos = {clave:true} (clave = testId del catálogo o, si no hay, el nombre). Por defecto todos visibles.
-   Un test oculto no aparece en Evolución › Tests del deportista y, en la sesión y en «Mi readaptación», ve el
+   Un test oculto no aparece en Rendimiento › Tests del deportista y, en la sesión y en «Mi readaptación», ve el
    protocolo y si el objetivo está cumplido, pero no el resultado. */
 const testKey=t=>t?(t.testId||t.nombre||''):'';
 const testOculto=k=>!!(k&&P&&P.testOcultos&&P.testOcultos[k]);
 const verTodo=()=>canEdit();
 A.testVis=d=>{const k=d.k;if(!k)return;mut(()=>{P.testOcultos=P.testOcultos||{};if(P.testOcultos[k])delete P.testOcultos[k];else P.testOcultos[k]=true})};
 const visChk=(k,nm)=>`<label class="row tvis" style="gap:6px;font-weight:600"><input type="checkbox" class="ck" data-a="testVis" data-k="${esc(k)}" ${testOculto(k)?'':'checked'} aria-label="${esc(nm)}: visible para el deportista"> <span class="small">${testOculto(k)?'Oculto al deportista':'Visible para el deportista'}</span></label>`;
-/* Evolución › Tests: el deportista solo ve los visibles; el entrenador elige */
+/* Rendimiento › Tests: el deportista solo ve los visibles; el entrenador elige */
 let TVIS=false;
 {const _tr=testResults;testResults=function(p){const R=_tr(p);return TVIS?R.filter(x=>!testOculto(testKey(x.t))):R}}
 {const _ev=V.evolucion;V.evolucion=()=>{TVIS=!verTodo();let h;try{h=_ev()}finally{TVIS=false}

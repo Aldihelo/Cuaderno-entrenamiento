@@ -4,7 +4,7 @@
    - FC y recuperación en cada tarea de resistencia con archivo de Garmin: en cada esfuerzo, FC máx., FC al empezar a
      bajar (final del esfuerzo), FC a 1′ y 3′ (se omiten si empieza otra repetición antes), recuperación en 1′ y tiempo
      hasta 130 ppm. Gráfica con las marcas; el entrenador elige qué esfuerzos contar.
-   - Evolución › Resistencia: recuperación en 1′ por repetición entre sesiones que coinciden (mismo tipo, material,
+   - Rendimiento › Resistencia: recuperación en 1′ por repetición entre sesiones que coinciden (mismo tipo, material,
      trabajo y recuperación; el número de repeticiones y la intensidad pueden cambiar).
    - Final de la sesión: RPE, duración y sRPE, escala de fatiga y comentarios, al final de la tarjeta.
    - Calendario: al pulsar un día, ventana con sus sesiones y comentarios (deportista y entrenador). */
@@ -86,7 +86,7 @@ A.recExcl=d=>{const L=P.log&&P.log[d.d];if(!L)return;let e=null;(L.sessions||[])
   const t=+d.t;mut(()=>{const s=new Set((e.recExcl||[]).map(Number));if(s.has(t))s.delete(t);else s.add(t);e.recExcl=[...s]})};
 {const _el=enduLog;enduLog=function(eb,e,date){const h=_el(eb,e,date);if(!e.trk)return h;const k=h.lastIndexOf('</div>');return k<0?h:h.slice(0,k)+recBox(e,date)+h.slice(k)}}
 
-/* ---------- Evolución › Resistencia: sesiones que coinciden ---------- */
+/* ---------- Rendimiento › Resistencia: sesiones que coinciden ---------- */
 function recKey(e){const R=e.real||e;const m=e.model||(etype(e)==='hiit'?'hiit':'rodaje');const nt=v=>{const p=parseTD(v);return p?(p.d!=null?'d'+r2(p.d):'t'+r2(p.t)):''};
   const el=nk(R.element||e.element||'');
   if(m==='hiit'){const w=R.work||e.work||R.td||e.td,r=R.rest||e.rest||R.setRest||e.setRest;return {k:['hiit',el,nt(w),nt(r)].join('|'),lab:['HIIT',R.element||e.element,w?fmtTD(w)||w:'',r?'rec. '+(fmtTD(r)||r):''].filter(Boolean).join(' · ')}}

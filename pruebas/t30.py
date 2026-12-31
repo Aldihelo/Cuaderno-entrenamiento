@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok(pg.locator('#regUsers tbody tr').count()==4,'Sin perfiles: lista de usuarios registrados visible',pg.locator('#regUsers tbody tr').count())
     pg.locator('#regUsers button[data-a="addUserAth"]').nth(1).click();W(200);MB();W(2500)
     ok(E("TAB")=='programacion' and E("P.email")=='laura@x.com','Añadir usuario registrado abre su programación',E("P.name+' '+P.email"))
-    ok('← Mis deportistas' in nav() and 'Laura' in nav() and 'Valoraciones' in nav() and 'Resumen' in nav(),'Pestañas del deportista con su nombre',nav())
+    ok('← Mis deportistas' in nav() and 'Laura' in nav() and 'Rendimiento' in nav() and 'Resumen' in nav(),'Pestañas del deportista con su nombre',nav())
     ok(E("__DB.deportistas.find(d=>d.email==='laura@x.com').user_id")=='u2','La ficha queda enlazada a su cuenta')
     # volver y añadir más
     pg.click('#tabs a.athback');W(600)
@@ -46,18 +46,18 @@ with sync_playwright() as p:
     marta=E("Object.values(S.profiles).find(p=>p.name==='Marta').id");laura=E("Object.values(S.profiles).find(p=>p.name==='Laura').id")
     pg.locator('main table.t tbody tr',has_text='Marta').first.locator('td').first.click();W(600)
     ok(E("TAB")=='programacion' and E("P.name")=='Marta','Pulsar la fila del deportista lo abre',E("P.name"))
-    pg.click('#tabs a[href="#evolucion"]');W(500)
+    pg.click('#tabs a[href="#rendimiento"]');W(500)
     E("P.manual=P.manual||[];P.manual.push({id:'m1',name:'CMJ',unit:'cm',rows:[{date:'2026-12-01',v:40}]});touch(P.id);render()");W(300)
     E(f"(()=>{{const s=$('#profSel');s.value='{laura}';s.dispatchEvent(new Event('change',{{bubbles:true}}))}})()");W(900)
-    ok(E("TAB")=='evolucion' and E("P.name")=='Laura','Cambiar de deportista con el selector mantiene la pestaña',E("TAB+' '+P.name"))
+    ok(E("TAB")=='rendimiento' and E("P.name")=='Laura','Cambiar de deportista con el selector mantiene la pestaña',E("TAB+' '+P.name"))
     ok(E(f"S.profiles['{laura}'].manual.length")==0 and E(f"S.profiles['{marta}'].manual.length")==1,'Los datos de cada deportista son independientes')
-    for k in ['inicio','programacion','entrenamiento','evolucion','valoraciones']:
+    for k in ['inicio','programacion','entrenamiento','rendimiento']:
         pg.click(f'#tabs a[href="#{k}"]');W(400)
-    ok(E("TAB")=='valoraciones' and 'Laura' in nav(),'Todas las pestañas del deportista funcionan',nav())
+    ok(E("TAB")=='rendimiento' and 'Laura' in nav(),'Todas las pestañas del deportista funcionan',nav())
     pg.screenshot(path=SALIDA+'/ath_nav.png')
     # recarga: sigue dentro del deportista
     db=E("JSON.stringify(__DB)");pg.add_init_script("window.__DB="+db);pg.reload();W(800);login('admin@x.com')
-    ok(E("TAB")=='valoraciones' and 'Laura' in nav(),'Al recargar sigue en la ficha del deportista',E("TAB")+' '+nav())
+    ok(E("TAB")=='rendimiento' and 'Laura' in nav(),'Al recargar sigue en la ficha del deportista',E("TAB")+' '+nav())
     pg.click('#tabs a.athback');W(500)
     pg.screenshot(path=SALIDA+'/misdep.png',full_page=True)
     # menú: Deportistas y usuarios sigue accesible
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     out()
     # deportista: Inicio y Entrenamiento como siempre
     login('laura@x.com')
-    ok(nav()=='Inicio | Entrenamiento | Evolución','Deportista: solo su Inicio y Entrenamiento',nav())
+    ok(nav()=='Inicio | Entrenamiento | Rendimiento','Deportista: su Inicio, Entrenamiento y Rendimiento (v7.01: antes Evolución)',nav())
     out()
     b.close()
 print('ERRORS',errs)

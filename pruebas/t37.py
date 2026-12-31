@@ -60,8 +60,10 @@ with sync_playwright() as p:
     ok('70 %' in t and '128,6 kg' in t.replace('.',','),'VBT: carga, %RM y RM estimado',t)
     opts=E("[...document.querySelectorAll('select[data-u=evoEj] option')].map(o=>o.textContent)");ok(any('Press banca' in o for o in opts),'Se puede alternar entre ejercicios',opts)
     ok(E("!!document.querySelector('#evoEjKg path, #evoEjKg polyline, #evoEjKg circle')"),'Gráficas dibujadas')
+    E("A.evoTab({v:'carga'})");W(400)  # v7.01: en Rendimiento › Carga
     t=E("$('#regLog').innerText");ok('Similitud' in t and 'Ejercicios realizados' not in t and 'Fuerza' in t,'Registro de lo realizado: sesión y similitud',t[:200])
     # registros manuales
+    E("A.evoTab({v:'fuerza'})");W(400)
     ok('CMJ' in E("$('#manRegs').innerText"),'Los registros antiguos se conservan (CMJ)')
     pg.click('button[data-a="mrNew"]');W(300);MB(1);ok('nombre' in E("$('#mrErr').textContent"),'Exige nombre')
     E("REPO.push({id:'rc',nombre:'Composición corporal',planos:[]})");pg.fill('#mrNm','Composición corporal');MB(1);ok('concepto' in E("$('#mrErr').textContent"),'Exige al menos un concepto')
@@ -86,8 +88,8 @@ with sync_playwright() as p:
     pg.locator('.fatiga').first.screenshot(path=SALIDA+'/fatiga.png')
     out()
     login('laura@x.com')
-    tabs=E("[...document.querySelectorAll('#tabs a')].map(a=>a.textContent)");ok('Evolución' in tabs,'Deportista: pestaña Evolución',tabs)
-    go('evolucion');t=main();ok('Evolución por ejercicio' in t and 'Composición corporal' in t and not pg.locator('button[data-a="mrNew"]').count() and not pg.locator('button[data-a="mrAddVals"]').count(),'Ve su evolución y registros, sin poder añadir')
+    tabs=E("[...document.querySelectorAll('#tabs a')].map(a=>a.textContent)");ok('Rendimiento' in tabs,'Deportista: pestaña Rendimiento (antes Evolución)',tabs)
+    go('evolucion');t=main();ok('Por ejercicio' in t and 'Composición corporal' in t and not pg.locator('button[data-a="mrNew"]').count() and not pg.locator('button[data-a="mrAddVals"]').count(),'Ve su evolución y registros, sin poder añadir')
     ok('Mis clases' not in tabs,'Sin «Mis clases»')
     go('entrenamiento');ok(pg.locator('.fatb.on[data-v="4"]').count()==1,'Ve su fatiga registrada');out()
     login('pepe@x.com');ok('Mis clases' not in E("[...document.querySelectorAll('#tabs a')].map(a=>a.textContent).join()"),'Entrenador: sin «Mis clases»')

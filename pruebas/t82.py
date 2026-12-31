@@ -42,8 +42,10 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     E("A.dsiCut()");W(300);h.MB(1);W(600)
     ok('Equilibrado' in E("document.querySelector('#vvDsiBox').textContent"),f'[{w}] «Por defecto» recupera 0,60 y 0,80')
     ok(E("document.documentElement.scrollWidth<=innerWidth+1") or w>400,f'[{w}] Sin desbordamiento')
+    E("XA.viewAs()");W(900)  # v7.01: la copia en solo lectura es la del deportista
     E("P.ui.evoTab='fuerza';P.ui.secOpen=P.ui.secOpen||{};P.ui.secOpen['evo:valdEvo']=true;P.ui.valdOpen={'dsi':true};go('evolucion')");W(800)
-    ok(E("!!document.querySelector('#veDsiBox')&&!document.querySelector('#veDsiBox [data-a=\"dsiCut\"]')"),f'[{w}] Evolución › Fuerza muestra el DSI sin el botón de cortes')
+    ok(E("!!document.querySelector('#veDsiBox')&&!document.querySelector('#veDsiBox [data-a=\"dsiCut\"]')"),f'[{w}] El deportista ve el DSI sin el botón de cortes')
+    E("XA.viewAs()");W(900)
     print('errores js:',errs[:3]);ok(not errs,f'[{w}] Sin errores de JavaScript',errs[:2])
     print(f"{sum(h.res)}/{len(h.res)}")
     b.close()

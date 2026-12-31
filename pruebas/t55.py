@@ -118,7 +118,7 @@ with sync_playwright() as p:
     pg.locator('.d24row.solo button.on').click();W(300);ok(pg.locator('.d24row button:visible').count()==11,'Al pulsarlo se ve la escala entera')
     pg.click('button[data-a="bioEdit"]');W(400)
     # ---- VBT y registros manuales
-    go('valoraciones');W(400);pg.click('button[data-a="valTab"][data-v="vbt"]');W(400)
+    go('valoraciones');W(400);E("A.valTab({v:'vbt'})");W(400)  # v7.01: Rendimiento › Fuerza
     ok(pg.locator('#nvPv').count()==0 and pg.locator('#nvE').count()==0 and pg.locator('#nvT').count()==0,'VBT sin %PV ni repeticiones')
     ok(E("$('#nvLoad').closest('label').nextElementSibling.querySelector('#nvInt')!==null"),'% de intensidad justo después de la carga')
     pg.fill('#nvEx','Ejercicio inventado');pg.click('button[data-a="vbtAdd"]');W(400)

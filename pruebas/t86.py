@@ -48,7 +48,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     # VBT sin gráfica repetida
     E("P.ui.valTab='vbt';go('valoraciones')");W(800)
     vt=E("document.querySelector('main').textContent")
-    ok('RM estimado en el tiempo' not in vt and 'Evolución por ejercicio' in vt,f'[{w}] Valoraciones › VBT sin la gráfica de RM y con enlace',vt[:100])
+    ok('RM estimado en el tiempo' not in vt and 'Por ejercicio' in vt and 'Perfil carga-velocidad (VBT)' in vt,f'[{w}] VBT sin la gráfica de RM, junto a «Por ejercicio» (v7.01)',vt[:100])
     E("A.ehGo()");W(900)
     ok(E("!!document.querySelector('#evoEj svg *')"),f'[{w}] El enlace lleva a la evolución con su gráfica',E("(document.querySelector('#evoEj svg')||{}).outerHTML?.slice(0,300)"))
     ok(w>400 or E("document.documentElement.scrollWidth<=innerWidth+1"),f'[{w}] Sin desbordamiento horizontal',E("[document.documentElement.scrollWidth,innerWidth]"))

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     hits=[];pg.on('response',lambda r: hits.append((r.url,r.from_service_worker)))
     pg.reload();W(1500)
     js=[h for h in hits if '/js/app' in h[0]]
-    ok(len(js)==48 and all(h[1] for h in js),'Al recargar, la app sale de la copia (sin esperar a la red)',(len(js),sum(1 for h in js if h[1])))
+    ok(len(js)==NJS and all(h[1] for h in js),'Al recargar, la app sale de la copia (sin esperar a la red)',(len(js),sum(1 for h in js if h[1])))
     ctx.set_offline(True);pg.reload();W(1500)
     ok(pg.locator('#authForm').count()==1 and E("typeof APP_VER")=='string','Sin conexión también abre')
     ctx.set_offline(False);pg.reload();W(1200)

@@ -1,5 +1,5 @@
 "use strict";
-/* ===== Evolución › Fuerza =====
+/* ===== Rendimiento › Fuerza =====
    - «Registro de lo realizado»: sesiones realizadas de la última semana (desplegable: último mes),
      con sus ejercicios, similitud con el plan y carga sRPE.
    - «Carga realizada y evaluaciones»: se puede elegir cualquier ejercicio principal o secundario programado.

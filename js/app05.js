@@ -177,7 +177,7 @@ V.evolucion=()=>{
   const ev=P.vbt.filter(e=>nk(e.ex)===one&&e.date);
   AFTER.push(()=>lineChart($('#evoLoad'),[{name:'Carga realizada',unit:' kg',pts:R.filter(r=>nk(r.name)===one&&r.load!=null).map(r=>[+pd(r.date),r.load])},{name:'Carga en evaluación',unit:' kg',color:'var(--warn)',pts:ev.filter(e=>N(e.load)!=null).map(e=>[+pd(e.date),N(e.load)])},{name:'RM estimado',unit:' kg',color:'var(--red)',dash:true,pts:ev.filter(e=>rmBest(e)!=null).map(e=>[+pd(e.date),rmBest(e)])}]));
   return `<h1>Evolución</h1><p class="lead">Lo realmente hecho (registrado en Entrenamiento), junto a las evaluaciones del mismo ejercicio.</p>${etabs}
-  ${R.length?'':`<div class="empty sec">Aún no hay datos realizados. En Entrenamiento, registra una sesión desde el plan y ajusta la carga y la intensidad realizadas. Si solo anotas la carga, el %RM se calcula con el último RM evaluado en Valoraciones › VBT.</div>`}
+  ${R.length?'':`<div class="empty sec">Aún no hay datos realizados. En Entrenamiento, registra una sesión desde el plan y ajusta la carga y la intensidad realizadas. Si solo anotas la carga, el %RM se calcula con el último RM evaluado en Rendimiento › Fuerza.</div>`}
   <div class="sec grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))">
    <div class="card"><h3>Intensidad realizada (%RM)</h3><div class="chips" style="margin-top:8px">${withPct.map(k=>`<button class="chip ${pick.includes(k)?'on':''}" data-a="evoPick" data-v="${esc(k)}">${esc(disp[k])}</button>`).join('')||'<span class="small muted">Sin ejercicios con %RM realizado.</span>'}</div><div class="fig"><svg id="evoPct"></svg></div>
     <div class="legend">${pick.map((k,i)=>`<span><i style="background:${COLORS[i%COLORS.length]}"></i>${esc(disp[k])}</span>`).join('')}</div></div>
@@ -186,7 +186,7 @@ V.evolucion=()=>{
   </div>
   ${R.length?`<div class="sec"><h2>Registro de lo realizado</h2><div class="scroll" style="margin-top:10px"><table class="t"><thead><tr><th>Fecha</th><th>Sesión</th><th>Ejercicio</th><th>Planificado</th><th class="n">Carga real</th><th class="n">%RM real</th><th class="n">%PV real</th><th class="n">C.E. real</th></tr></thead><tbody>
   ${[...R].reverse().map(r=>`<tr><td style="white-space:nowrap"><button class="btn sm ghost" style="color:var(--blue)" data-a="calDay" data-v="${r.date}">${fmtDY(r.date)}</button></td><td>${esc(r.s.name)}</td><td><b>${esc(r.name)}</b></td><td class="small muted">${esc(planText(r.it))}</td><td class="n">${r.load==null?'—':r1(r.load)}</td><td class="n calc">${r.pct==null?'—':r1(r.pct)+(r.auto?'*':'')}</td><td class="n">${r.pv==null?'—':r.pv+' %'}</td><td class="n">${r.ceE==null?'—':`${r.ceE}(${r.ceT??'?'})`}</td></tr>`).join('')}
-  </tbody></table></div><p class="small muted">* %RM calculado con la carga real y el RM estimado más reciente de ese ejercicio (Valoraciones › VBT).</p></div>`:''}`;
+  </tbody></table></div><p class="small muted">* %RM calculado con la carga real y el RM estimado más reciente de ese ejercicio (Rendimiento › Fuerza).</p></div>`:''}`;
 };
 
 /* ---------- Garmin (.tcx / .gpx) ---------- */

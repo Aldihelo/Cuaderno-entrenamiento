@@ -122,7 +122,7 @@ A.wOpen=d=>{WOPEN[d.v]=!WOPEN[d.v];render()};
 
 /* ---------- pestañas: la activa, a la vista; marcas de pantalla para el CSS ---------- */
 let TABSEEN='';
-const LEADOFF=['entrenamiento','programacion','evolucion','valoraciones','inicio','general','deportistas','mio','clases','repositorio'];
+const LEADOFF=['entrenamiento','programacion','evolucion','valoraciones','rendimiento','inicio','general','deportistas','mio','clases','repositorio'];
 {const _r=render;render=function(){_r();try{const b=document.body;b.classList.toggle('hl',!!(ME&&P&&LEADOFF.includes(TAB)));
   const t=$('#tabs');const on=t&&t.querySelector('a.on');const key=TAB+'|'+(P?P.id:'');if(on&&MOB()&&key!==TABSEEN){TABSEEN=key;t.scrollLeft=Math.max(0,on.offsetLeft-(t.clientWidth-on.offsetWidth)/2)}}catch(e){console.error(e)}}}
 

@@ -182,3 +182,19 @@ input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
 .modal .box{grid-auto-rows:max-content}
 /* v6.04 · más repeticiones de las posibles con el RM actual: aviso de RM desfasado */
 .regt .est.rmup{color:var(--warn);white-space:normal;font-weight:600}
+/* v7.01 · Rendimiento: resumen por capacidad, avisos y «+ Nueva valoración» */
+.rh{font-size:18px;margin:0 0 10px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rbig{font-size:24px;font-weight:800;line-height:1.2;margin:2px 0}
+.rnote{margin-top:10px;background:var(--card);border:1px solid var(--warn);border-radius:12px;padding:10px 14px}
+.rnote b{color:var(--warn)}
+.rgroup>.rh{margin-top:6px}
+
+.rnh{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.rnlist{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rnopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:52px;font:inherit;cursor:pointer}
+.rnopt:last-child{border-bottom:0}.rnopt:hover,.rnopt:focus-visible{background:var(--soft)}
+/* el «Mostrar opciones» del banner no usa el ancho fijo de las flechas de los apartados plegables */
+.vban .chev{width:auto;flex:none}
+@media (max-width:700px){.vban .chev{width:100%}}

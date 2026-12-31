@@ -106,7 +106,7 @@ function testFilter(sel){const box=$('#modalRoot');const items=[...box.querySele
 
 /* ---------- v5.07 (sw 5.07.1) · nota de cada test realizado (t.nota en la sesión) ----------
    La escribe quien introduce los resultados; el deportista la ve debajo del resultado, salvo si el test está oculto.
-   En Evolución › Tests sale la columna «Nota» (app19.js). */
+   En Rendimiento › Tests sale la columna «Nota» (app19.js). */
 {const _sc=sessCard;sessCard=function(date,si,s){const h=_sc(date,si,s);const T=s.tests||[];if(!T.length||s.status==='skipped')return h;
   const tpl=document.createElement('template');tpl.innerHTML=h;const blk=[...tpl.content.querySelectorAll('.blk')].find(b=>b.querySelector('.blktitle')?.textContent==='Tests');if(!blk)return h;
   const cards=[...blk.children].filter(c=>c.classList.contains('card'));const ed=isAdmin()&&!ASATH;

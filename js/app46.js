@@ -1,12 +1,12 @@
 "use strict";
 /* ============ ASCENDR · módulo 46 (v6.01): gráficas de carga y resistencia y plataforma de fuerza (VALD) ============
-   - Evolución › Carga (pestaña nueva):
+   - Rendimiento › Carga (pestaña nueva):
      · «Forma, fatiga y estado»: medias móviles exponenciales de la carga sRPE diaria (daySRPE), constantes de 42 y 7 días
        (k = 1 − e^(−1/N), como el PMC de TrainingPeaks); estado = forma − fatiga. Con carga prevista en el microciclo,
        proyección discontinua hasta 4 semanas. Desactivada por defecto: el entrenador la activa por deportista (P.pmcOn).
      · «Planificado frente a realizado»: carga sRPE semanal prevista (RPE previsto × min previstos de cada sesión del
        microciclo: d.rpeP, d.minP) frente a la realizada.
-   - Evolución › Resistencia, gráficas nuevas: zonas de FC por semana (3 zonas: umbrales VT1/LT1 y VT2/LT2 o, si no,
+   - Rendimiento › Resistencia, gráficas nuevas: zonas de FC por semana (3 zonas: umbrales VT1/LT1 y VT2/LT2 o, si no,
      82 % y 87 % de la FC máx.), desacoplamiento de los rodajes continuos de ≥ 30 min y mejores velocidades sostenidas
      (1–60 min; últimos 90 días frente a los 9 meses anteriores). Se calculan con los archivos de Garmin.
    - Plataforma de fuerza (VALD): Valoraciones › «Plataforma (VALD)» importa el CSV de VALD Hub (Results Export ›
@@ -33,7 +33,7 @@ function barsSvg(el,items,o={}){if(!el)return;
   const ro=new ResizeObserver(draw);ro.observe(el);ROs.push(ro)}
 const v46tile=(v,l,sub)=>`<div class="tile"><b>${v}</b><span>${esc(l)}${sub?`<br><span class="small muted">${esc(sub)}</span>`:''}</span></div>`;
 function v46tracks(rows){const miss=rows.filter(o=>o.r.trk&&!TR[o.r.trk]&&!TRL[o.r.trk]);
-  if(miss.length){miss.forEach(o=>{TRL[o.r.trk]=1});Promise.all(miss.map(o=>loadTrack(o.r.trk))).then(()=>{if(TAB==='evolucion')render()})}
+  if(miss.length){miss.forEach(o=>{TRL[o.r.trk]=1});Promise.all(miss.map(o=>loadTrack(o.r.trk))).then(()=>{if(TAB==='evolucion'||TAB==='rendimiento')render()})}
   return rows.filter(o=>o.r.trk&&!TR[o.r.trk]).length}
 
 /* ---------- carga prevista y realizada ---------- */
@@ -82,7 +82,7 @@ function planDoneCard(){const pl=planLoadMap();const t=today(),m0=monday(t);cons
     <div class="scroll" style="margin-top:8px"><table class="t"><thead><tr><th>Semana</th><th class="n">Prevista (UA)</th><th class="n">Realizada (UA)</th><th class="n">% realizado</th></tr></thead><tbody>${tr}</tbody></table></div>
     <p class="small muted" style="margin:6px 0 0">En verde, ±10 % de lo previsto; en ámbar, entre el 10 y el 20 %; en rojo, más del 20 %. La semana en curso no se colorea.</p></div>`)}
 
-/* ---------- Evolución › Carga ---------- */
+/* ---------- Rendimiento › Carga ---------- */
 const AV0=athVisible;
 athVisible=function(){const v=AV0();if(!v.f&&(P.vald||[]).length&&!evoHid('f.vald'))v.f=true;if(!v.f&&!v.r&&!v.t&&cargaVis())v.t=true;return v};
 VIS_BASE[0][1].push(['f.vald','Plataforma de fuerza (VALD)','CMJ, IMTP…']);
@@ -91,7 +91,7 @@ Object.assign(RCH,{zon:'r.zon',dec:'r.dec',best:'r.best'});
 VIS_ESENCIAL_OFF.push('r.dec');
 {const _vk=visKeys;visKeys=function(){return [..._vk(),'c.pmc','c.plan']}}
 {const _vp=visPanel;visPanel=function(){const h=_vp();if(!P.ui.visOpen)return h;
-  const g=`<div class="vgrp"><div class="row sp" style="margin-bottom:6px"><div class="vgt">Carga</div></div>${vsw(!evoHid('c.pmc'),'visSet','c.pmc','Forma, fatiga y estado',P.pmcOn?'':'desactivada: actívala en Evolución › Carga')}${vsw(!evoHid('c.plan'),'visSet','c.plan','Planificado frente a realizado','')}</div>`;
+  const g=`<div class="vgrp"><div class="row sp" style="margin-bottom:6px"><div class="vgt">Carga</div></div>${vsw(!evoHid('c.pmc'),'visSet','c.pmc','Forma, fatiga y estado',P.pmcOn?'':'desactivada: actívala en Rendimiento › Carga')}${vsw(!evoHid('c.plan'),'visSet','c.plan','Planificado frente a realizado','')}</div>`;
   const k=h.indexOf('<div class="vgrp"><div class="row sp" style="margin-bottom:6px"><div class="vgt">Tests');return k<0?h:h.slice(0,k)+g+h.slice(k)}}
 function v46chips(C,on){const ed=canEdit();if(!ed&&!cargaVis())return;let ch=C.querySelector('.sec.chips');
   if(!ch){const v=AV0();const L=[];if(v.f||v.t)L.push(['fuerza','Fuerza']);if(v.r)L.push(['resistencia','Resistencia']);
@@ -114,11 +114,11 @@ function v46chips(C,on){const ed=canEdit();if(!ed&&!cargaVis())return;let ch=C.q
   const body=document.createElement('template');body.innerHTML=collapsify(pmcCard()+planDoneCard(),'evo');C.appendChild(body.content);
   return tpl.innerHTML}}
 
-/* ---------- Evolución › Resistencia: zonas, desacoplamiento y mejores ritmos ---------- */
+/* ---------- Rendimiento › Resistencia: zonas, desacoplamiento y mejores ritmos ---------- */
 function zonesHR(){const U=(P.umbrales||[]).filter(u=>N(u.hr)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   const a=U.find(u=>u.tipo==='VT1'||u.tipo==='LT1'),b=U.find(u=>u.tipo==='VT2'||u.tipo==='LT2');
   if(a&&b&&N(a.hr)<N(b.hr))return {a:N(a.hr),b:N(b.hr),src:`umbrales: ${a.tipo} ${Math.round(N(a.hr))} ppm y ${b.tipo} ${Math.round(N(b.hr))} ppm`};
-  const f=fcMax(P);if(f)return {a:f.v*.82,b:f.v*.87,src:`82 % y 87 % de la FC máx. (${Math.round(f.v)} ppm, ${f.src==='manual'?'anotada':'la más alta registrada'}); con umbrales VT1/LT1 y VT2/LT2 en Valoraciones se usan esos`};return null}
+  const f=fcMax(P);if(f)return {a:f.v*.82,b:f.v*.87,src:`82 % y 87 % de la FC máx. (${Math.round(f.v)} ppm, ${f.src==='manual'?'anotada':'la más alta registrada'}); con umbrales VT1/LT1 y VT2/LT2 en Rendimiento › Resistencia se usan esos`};return null}
 function v46rows(){let ft=P.ui.resF||'all';if(!['all','carrera','hiit'].includes(ft))ft='all';const from=P.ui.resFrom||'',to=P.ui.resTo||'';return {rows:resRows(ft).rows.filter(o=>(!from||o.r.date>=from)&&(!to||o.r.date<=to)),from,to}}
 const BEST_D=[1,3,5,10,20,30,60];const BESTC={};
 function bestOf(id){if(BESTC[id])return BESTC[id];const p=TR[id];if(!p||p.length<2)return null;const res={};
@@ -126,7 +126,7 @@ function bestOf(id){if(BESTC[id])return BESTC[id];const p=TR[id];if(!p||p.length
   return BESTC[id]=res}
 const RES_NEW={
   zon(){const Z=zonesHR();const {rows,from,to}=v46rows();const t=today();
-    if(!Z)return {sub:'Tiempo semanal en cada zona de FC.',extra:`<div class="empty" style="margin-top:8px">Falta la FC máxima o los umbrales. Anótalos en Valoraciones › FC y umbrales.</div>`,none:true};
+    if(!Z)return {sub:'Tiempo semanal en cada zona de FC.',extra:`<div class="empty" style="margin-top:8px">Falta la FC máxima o los umbrales. Anótalos en Rendimiento › Resistencia.</div>`,none:true};
     const end=monday(to?pd(to):t);const start=from?monday(pd(from)):addD(end,-7*11);const W=[];for(let d=start;d<=end&&W.length<53;d=addD(d,7))W.push(fd(d));
     const rr=rows.filter(o=>o.r.trk&&o.r.date>=W[0]&&o.r.date<=fd(addD(pd(W.at(-1)),6)));const pend=v46tracks(rr);
     const acc={};W.forEach(k=>acc[k]=[0,0,0]);
@@ -259,14 +259,14 @@ function valdView(ro){const L=P.vald||[];const sid=ro?'valdEvo':'valdVal',p=ro?'
   const list=[...L].sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
   const regs=ro?'':vfold('regs','Pruebas importadas',`${L.length+FL.length}`,()=>(L.length?`<div class="scroll"><table class="t"><thead><tr><th>Fecha</th><th>Hora</th><th>Test</th><th class="n">Rep.</th><th class="n">Peso</th><th class="n">Métricas</th><th>Curva</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(fmtDY(x.fecha))}</td><td>${esc(x.hora||'—')}</td><td>${esc(x.tipo)}</td><td class="n">${x.reps??'—'}</td><td class="n">${x.bw!=null?r1(x.bw)+' kg':'—'}</td><td class="n">${Object.keys(x.met).length}</td><td>${ftOf(x)?'<span class="tag st-done">Sí</span>':'—'}</td><td><button class="btn sm ghost" data-a="valdDel" data-id="${x.id}" aria-label="Eliminar el ${esc(x.tipo)} del ${esc(fmtDY(x.fecha))}">✕</button></td></tr>`).join('')}</tbody></table></div>`:'')+ftRegs());
   return `<div class="sec card" id="${sid}"><div class="row sp"><h2>Plataforma de fuerza (VALD)</h2>${imp}</div>${folds}${dsi}${regs}</div>`}
-/* Valoraciones › Plataforma (VALD) */
+/* Rendimiento › Fuerza › Plataforma (VALD) */
 VALTABS.push(['vald','Plataforma (VALD)']);
 {const _va=V.valoraciones;V.valoraciones=()=>{const off=(P&&P.ui.valOff)||{};const on=!!P&&P.ui.valTab==='vald'&&!off['t:vald'];let h;if(on){P.ui.valTab='vam';try{h=_va()}finally{P.ui.valTab='vald'}}else h=_va();
   const tpl=document.createElement('template');tpl.innerHTML=h;const ch=tpl.content.querySelector('.sec.chips');
   if(ch&&!off['t:vald']){ch.insertAdjacentHTML('beforeend',`<button class="chip ${on?'on':''}" data-a="valTab" data-v="vald">Plataforma (VALD)</button>`);if(on)ch.querySelectorAll('.chip').forEach(c=>{if(c.dataset.v!=='vald')c.classList.remove('on')})}
   if(!on)return tpl.innerHTML;let n=ch?ch.nextSibling:null;while(n){const nx=n.nextSibling;if(!(n.nodeType===1&&n.classList.contains('valsw')))n.remove();n=nx}
   const w=document.createElement('template');w.innerHTML=valdView(false);tpl.content.appendChild(w.content);return tpl.innerHTML}}
-/* Evolución › Fuerza: la misma vista, en solo lectura */
+/* Rendimiento › Fuerza: la misma vista, en solo lectura */
 {const _rl=regLog2;regLog2=function(){const h=_rl();return (P.vald||[]).length?h+valdView(true):h}}
 
 /* ---------- valores a mano y DSI (6.01, revisión) ---------- */

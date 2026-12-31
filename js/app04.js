@@ -20,7 +20,7 @@ V.resistencia=()=>{
     sub=from?`Km por semana (lunes a domingo) · del ${fmtDY(fd(monday(pd(from))))} a la semana del ${fmtDY(fd(e))}`:`Km por semana (lunes a domingo) · 20 semanas hasta la del ${fmtDY(fd(e))}`;AFTER.push(()=>barChart($('#resChart'),items))}
   if(ch==='cmp'){
     let sel=(P.ui.cmpSel||[]).filter(id=>withTrk.some(o=>o.r.trk===id));if(!sel.length)sel=withTrk.slice(0,2).map(o=>o.r.trk);
-    const miss=sel.filter(id=>!TR[id]&&!TRL[id]);miss.forEach(id=>{TRL[id]=1;loadTrack(id).then(()=>{if(TAB==='evolucion')render()})});
+    const miss=sel.filter(id=>!TR[id]&&!TRL[id]);miss.forEach(id=>{TRL[id]=1;loadTrack(id).then(()=>{if(TAB==='evolucion'||TAB==='rendimiento')render()})});
     const m=P.ui.cmpM||'sp',xm=P.ui.cmpX||'t';
     const ser=sel.map(id=>{const o=withTrk.find(x=>x.r.trk===id);const pts=TR[id]||[];const s=trSeries(pts);return {name:fmtD(o.r.date)+' · '+(o.r.type==='hiit'?'HIIT':'Carrera'),unit:m==='sp'?' km/h':' ppm',pts:(m==='sp'?s.sp:s.hr).map(p=>[xm==='t'?p[0]:p[2],p[1]])}});
     AFTER.push(()=>lineChart($('#resChart'),ser,{fix:m==='sp'?[7,17]:null,xfmt:xm==='t'?(v=>mmss(v)):(v=>r1(v)+' km')}));
