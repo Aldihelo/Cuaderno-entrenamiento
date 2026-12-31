@@ -2,7 +2,7 @@ from rutas import *
 from playwright.sync_api import sync_playwright
 import json
 mock=open(MOCK,encoding='utf-8').read()
-URL='http://localhost:8765/index.html'
+URL=os.environ.get('ASCENDR_URL','http://localhost:8765/index.html')
 def start(p,w=390,h=844,mobile=True):
     b=p.chromium.launch(**CHROME)
     kw=dict(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1)
