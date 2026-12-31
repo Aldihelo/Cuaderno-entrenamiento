@@ -49,11 +49,13 @@ with sync_playwright() as p:
     ok(E("P.log[fd(today())].sessions[0].fatiga")==4 and pg.locator('.fatb.on[data-v="4"]').count()==1,'Marcar 4 «Muy cansado»')
     save('log');ok(E("__DB.registros[0].datos.sessions[0].fatiga")==4,'Guardado con el entrenamiento')
     # evolución
-    E("P.ui.secOpen=Object.assign(P.ui.secOpen||{},{'evo:evoEj':true,'evo:regLog':true,'evo:manRegs':true})");go('evolucion');E("A.evoTab({v:'fuerza'})");W(500)
+    go('evolucion');E("A.evoTab({v:'fuerza'})");E("P.ui.secOpen=Object.assign(P.ui.secOpen||{},{'evo:evoEj':true,'evo:regLog':true,'evo:manRegs':true});render()");W(500)  # v7.03: cambiar de capacidad contrae
     t=main();ok('Manual' not in E("[...document.querySelectorAll('[data-a=evoTab]')].map(b=>b.textContent).join()") ,'Sin pestaña «Manual» (los registros están en Fuerza)')
     ok('Intensidad realizada' not in t and 'Carga realizada y evaluaciones' not in t,'Quitadas las gráficas antiguas')
+    E("[...ehNames().values()].forEach(n=>{const r={id:'rm_'+nk(n),nombre:n,rm:true,propietario:ME.id};REPO.push(r);(window.__DB&&__DB.ejercicios||[]).push(r)});render()");W(400)  # v7.03: solo los ejercicios marcados «RM»
     ok(pg.locator('#evoEj').count()==1,'Evolución por ejercicio')
     pg.select_option('select[data-u="evoEj"]',E("nk('Sentadilla')"));W(500)
+    E("document.querySelectorAll('#evoEj details').forEach(d=>d.open=true)");W(600)  # v7.03: el historial sale contraído
     t=E("$('#evoEj').innerText")
     ok('Sesión' in t and 'VBT' in t,'Mezcla registros VBT y lo anotado en el entrenamiento (historial único, v6.03)',t[:300])
     ok('6(8)' in t and '125 kg' not in t,'Sesión con C.E. 6(8): se ve, pero desde la v6.04 no estima el RM (antes daba 125 kg)',t[:400])
@@ -89,7 +91,7 @@ with sync_playwright() as p:
     out()
     login('laura@x.com')
     tabs=E("[...document.querySelectorAll('#tabs a')].map(a=>a.textContent)");ok('Rendimiento' in tabs,'Deportista: pestaña Rendimiento (antes Evolución)',tabs)
-    go('evolucion');t=main();ok('Por ejercicio' in t and 'Composición corporal' in t and not pg.locator('button[data-a="mrNew"]').count() and not pg.locator('button[data-a="mrAddVals"]').count(),'Ve su evolución y registros, sin poder añadir')
+    go('evolucion');t=main();ok('RM' in t and 'Composición corporal' in t and not pg.locator('button[data-a="mrNew"]').count() and not pg.locator('button[data-a="mrAddVals"]').count(),'Ve su evolución y registros, sin poder añadir')
     ok('Mis clases' not in tabs,'Sin «Mis clases»')
     go('entrenamiento');ok(pg.locator('.fatb.on[data-v="4"]').count()==1,'Ve su fatiga registrada');out()
     login('pepe@x.com');ok('Mis clases' not in E("[...document.querySelectorAll('#tabs a')].map(a=>a.textContent).join()"),'Entrenador: sin «Mis clases»')
