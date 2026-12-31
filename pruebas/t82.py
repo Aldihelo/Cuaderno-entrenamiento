@@ -33,6 +33,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     ok('sin DE' in t,f'[{w}] Avisa de que no tiene DE (falta la del CMJ)')
     ok(E("document.querySelectorAll('#vvDsiBox svg path').length>=3"),f'[{w}] Indicador con 3 franjas')
     ok(E("document.querySelectorAll('#vvDsiBox tbody tr').length")==1,f'[{w}] Una fila (el CMJ de 2027 no tiene IMTP ese día)')
+    E("(()=>{const v=document.querySelector('#valdVal');const s=v&&v.closest('.sec.card.fold-col');if(s)s.querySelector('button[data-fold]').click()})()");W(600)  # v7.03: la plataforma sale contraída
     ok(E("document.querySelectorAll('#vvDsi path').length>=2"),f'[{w}] Gráfica de evolución con los cortes')
     E("A.dsiCut()");W(300);E("document.querySelector('#dcL').value='0,8';document.querySelector('#dcH').value='0,7'");h.MB(2);W(300)
     ok(len(E("document.querySelector('#dcE').textContent"))>5,f'[{w}] Valida los cortes')

@@ -30,7 +30,7 @@ class H:
         s.pg.goto(URL);s.W(500)
         for n,e in [('Alba','admin@x.com'),('Nico','nico@x.com'),('Ana López','ana@x.com')]:
             s.signup(n,e);s.out()
-        s.E("__DB.usuarios[0].rol='admin';__DB.usuarios.find(u=>u.email==='nico@x.com').rol='entrenador';__DB.bibliotecas=__DB.bibliotecas||[];__DB.usuarios.forEach(u=>__DB.bibliotecas.push({usuario_id:u.id,origen:'copia'}))")
+        s.E("__DB.usuarios[0].rol='admin';__DB.usuarios.find(u=>u.email==='nico@x.com').rol='entrenador';__DB.bibliotecas=__DB.bibliotecas||[];__DB.usuarios.forEach(u=>__DB.bibliotecas.push({usuario_id:u.id,origen:'copia'}));__DB.usuarios.filter(u=>u.rol==='admin'||u.rol==='entrenador').forEach(u=>__DB.ejercicios.push(...['Sentadilla trasera con barra','Press banca','Remo con barra','Peso muerto'].map((n,i)=>({id:'exrm'+u.id+i,nombre:n,descripcion:'',video:'',rm:true,propietario:u.id}))))")  # v7.03: ejercicios marcados «RM» en el repositorio
         nico,ana=s.U('nico@x.com'),s.U('ana@x.com')
         mon=s.E("fd(monday(today()))");wd=s.E("(new Date().getDay()+6)%7")
         items=[{'id':'i1','role':'ppal','name':'Sentadilla trasera con barra','ser':3,'reps':'8','load':'100','rm':75,'int':'rm','ctl':'pv','pv':20,'mode':'vbt','xv':{'contr':'exc'}},

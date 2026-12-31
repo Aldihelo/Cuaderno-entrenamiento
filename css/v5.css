@@ -202,3 +202,16 @@ input.pvlow{outline:1px dashed var(--warn);outline-offset:1px}
 .rvbt{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .rh3{font-size:16px;margin:0 0 8px}
 .rvbt>.card,.rvbt>.sec.card{margin-top:8px}
+/* v7.03 · iconos (Informe, «Qué ve…», + y calculadora), RM único del resumen, casilla «Hasta el fallo» y marca RM del repositorio */
+.btn.icon{min-width:44px;min-height:44px;padding:0 10px;justify-content:center;display:inline-flex;align-items:center}
+.btn.icon.on{border-color:var(--gold);color:var(--gold)}
+.btn.sm.icon{min-width:36px;min-height:36px;padding:0 8px}
+.ricons{display:flex;align-items:center;gap:6px}
+.rvhead{margin:14px 0 0}
+#visWrap .vpanel{margin-top:6px}
+.rrmsel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rrmsel select{width:auto;max-width:100%;min-height:32px;padding:2px 8px}
+.ehchk{display:flex;align-items:flex-start;gap:8px;margin:4px 0 0;cursor:pointer}
+.ehchk input{width:auto;margin:3px 0 0;flex:none}
+.rmtg{font-weight:700;min-width:44px}
+#resHist.rhclosed>:not(:first-child){display:none}

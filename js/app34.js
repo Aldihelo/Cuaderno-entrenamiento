@@ -30,7 +30,7 @@ function foldBlocks(C){
     title.insertAdjacentHTML('afterbegin',foldBtn(key,col))})}
 function foldSections(C){
   C.querySelectorAll('.sec.card').forEach((sec,i)=>{const h=sec.querySelector('h2,h3');if(!h||sec.classList.contains('clgrp')||sec.classList.contains('colsec')||h.closest('.card')!==sec||h.closest('.blk')||h.closest('details'))return;let hd=h;while(hd.parentElement&&hd.parentElement!==sec)hd=hd.parentElement;if(hd.parentElement!==sec)return;
-    if(sec.children.length<2)return;const key='s:'+TAB+':'+(sec.id||h.textContent.trim().slice(0,60));const col=!!FOLD[key];
+    if(sec.children.length<2)return;const key='s:'+TAB+':'+(sec.id||h.textContent.trim().slice(0,60));const col=TAB==='rendimiento'?FOLD[key]!==0:!!FOLD[key];/* 7.03: en Rendimiento, contraídas mientras no se abran */
     hd.classList.add('fold-hd');sec.classList.toggle('fold-col',col);h.insertAdjacentHTML('afterbegin',foldBtn(key,col))})}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-fold]');if(!b)return;e.preventDefault();e.stopPropagation();
   const k=b.dataset.fold;const box=b.closest('.blk,.sec.card');if(!box)return;const col=!box.classList.contains('fold-col');

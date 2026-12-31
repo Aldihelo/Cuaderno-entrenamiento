@@ -36,9 +36,11 @@ with sync_playwright() as p:
     rows=pg.locator('#regLog tbody tr').all_inner_texts()
     ok(len(rows)==3,'Último mes: aparece también la de hace 20 días',len(rows))
     E("P.ui.evoTab='fuerza';render()");W(500)
+    E("[...ehNames().values()].forEach(n=>{const r={id:'rm_'+nk(n),nombre:n,rm:true,propietario:ME.id};REPO.push(r);(window.__DB&&__DB.ejercicios||[]).push(r)});render()");W(400)  # v7.03: solo los ejercicios marcados «RM»
     opts=E("[...document.querySelectorAll('#evoEj select[data-u=\"evoEj\"] option')].map(o=>o.textContent)")
     ok(all(any(x in o for o in opts) for x in ['Sentadilla','Zancada','Remo']) and not any('Plancha' in o for o in opts),'Evolución por ejercicio: todos los ejercicios con carga (v6.03), no los que no se hicieron',opts)
     pg.select_option('select[data-u="evoEj"]',label='Sentadilla');W(500)
+    E("document.querySelectorAll('#evoEj details').forEach(d=>d.open=true)");W(600)  # v7.03: el historial sale contraído
     tr=pg.locator('#evoEj .colbody > details tbody tr').all_inner_texts()
     ok(len(tr)==2 and '80 kg' in tr[0] and '75 kg' in tr[1],'Sentadilla: sus dos sesiones con la carga',[t.replace(chr(10),' ')[:80] for t in tr])
     b.close()

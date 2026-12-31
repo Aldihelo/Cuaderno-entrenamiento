@@ -65,6 +65,7 @@ for (w,hh,mob) in [(1280,900,False),(390,844,True)]:
     tb=E("document.querySelector('#valdVal table').textContent")
     ok('Mejora' in tb and 'Sin cambio' in tb,f'[{w}] La comparación marca mejoras y cambios dentro del ruido',tb[:200])
     ok(E("[...document.querySelectorAll('#valdVal tbody tr')].find(r=>r.textContent.includes('Altura de salto')).textContent.includes('1,5')"),f'[{w}] Umbral de la altura: 1,5 cm')
+    E("(()=>{const v=document.querySelector('#valdVal');const s=v&&v.closest('.sec.card.fold-col');if(s)s.querySelector('button[data-fold]').click()})()");W(600)  # v7.03: la plataforma sale contraída
     ok(E("document.querySelectorAll('#vvAsym0 rect').length")==2,f'[{w}] Asimetrías: 2 barras')
     ok(E("document.querySelectorAll('#vvEvo0 path').length>=3"),f'[{w}] Evolución con ± DE')
     ok(w>400 or E("document.documentElement.scrollWidth<=innerWidth+1"),f'[{w}] Sin desbordamiento en Plataforma',E("[document.documentElement.scrollWidth,innerWidth]"))

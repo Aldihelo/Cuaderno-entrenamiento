@@ -102,7 +102,7 @@ with sync_playwright() as p:
     t=E("$('#lesSec').innerText");ok('80 %' in t and 'del test Hop test simple' in t,'El objetivo vinculado al test se actualiza solo (LSI 80 de 90)',t[-300:])
     go('evolucion');t=E("$('#testsEvo') && $('#testsEvo').innerText")
     ok(t and 'Hop test simple' in t and '120' in t,'Evolución › Tests: resultados y LSI',t and t[:200])
-    pg.click('#visWrap .vban');W(400)
+    pg.click('button[data-a="visTog"]');W(400)
     ok(pg.locator('#visPanel button[data-a="testVis"][aria-checked="true"]').count()==1,'Evolución › «Qué ve…»: el test, visible por defecto')
     pg.locator('#visPanel button[data-a="testVis"]').first.click();W(800);E("dirty.add(P.id);flush()");W(1200)
     ok(E("Object.keys(P.testOcultos||{}).length")==1 and pg.locator('#visPanel button[data-a="testVis"][aria-checked="false"]').count()==1,'Ocultar el test al deportista')

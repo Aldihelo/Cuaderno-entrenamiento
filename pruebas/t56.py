@@ -74,6 +74,9 @@ with sync_playwright() as p:
     # ---- valoraciones: VBT para el RM, interruptores, VAM
     go('valoraciones');W(400)
     E("mut(()=>{P.vam.push({id:'v1',date:fd(today()),kmh:18,note:''});P.vbt.push({id:'q1',date:fd(addD(today(),-1)),ex:'Press banca',load:80,int:80,v:0.5});P.vbt.push({id:'q2',date:fd(addD(today(),-1)),ex:'Zancada búlgara',load:40,int:80,v:0.5})})");W(500)
+    ok(pg.locator('.vamcalc').count()==0 and pg.locator('button[data-a="vamCalcTog"]').count()==1,'VAM: la calculadora de ritmos es un icono y está oculta hasta pulsarlo (v7.03)')
+    ok(pg.locator('button.icon[data-a="vamAdd"]').count()==1,'VAM: «Añadir prueba» es un icono «+» (v7.03)')
+    pg.click('button[data-a="vamCalcTog"]');W(400)
     ok(pg.locator('.vamcalc').count()==1 and 'Ritmos por' not in pg.inner_text('#main'),'VAM: calculadora en lugar de la tabla')
     i=pg.locator('input[data-u="vamPct"]');i.fill('90');i.dispatch_event('change');W(300)
     i=pg.locator('input[data-u="vamM"]');i.fill('400');i.dispatch_event('change');W(300)
